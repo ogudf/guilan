@@ -1,4 +1,4 @@
-# 03. Mundos e blocos
+# 1. Mundos e blocos
 
 Há dois tipos: `world.World` são os blocos (dados puros); `server.World` é o mundo em execução, com jogadores e entidades. `s.NewWorld` transforma o primeiro no segundo, e os blocos passam a ser do servidor.
 
@@ -95,7 +95,7 @@ func salvar(w *server.World) { // goroutine do mundo
 }
 ```
 
-Limites e perdas do formato: [MCA.md](MCA.md). Não grave por cima de um mundo vanilla que queira manter.
+Limites e perdas do formato: [MCA.md](../MCA.md). Não grave por cima de um mundo vanilla que queira manter.
 
 ## Opções do mundo
 
@@ -113,7 +113,7 @@ func opcoes(w *server.World) {
 ## Juntando
 
 ```go
-func setup03(s *server.Server) error {
+func setupMundosBlocos(s *server.Server) error {
 	w, err := s.NewWorld("arena", modelo.Clone())
 	if err != nil {
 		return err

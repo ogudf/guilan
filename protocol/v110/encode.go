@@ -75,6 +75,15 @@ func named[T any](d *Dialect, name string, body func(c *Codec, w *p.Writer, v *T
 func play(d *Dialect) {
 	const s = p.StatePlay
 	Drop[p.UpdateTags](d, s)
+	named(d, "resource_pack_send", func(_ *Codec, w *p.Writer, v *p.ResourcePack) {
+		w.String(v.URL)
+		w.String(v.Hash)
+	})
+	Drop[p.ResourcePackRemove](d, s)
+	d.Read(s, "resource_pack_receive", func(_ *Codec, r *p.Reader) p.Packet {
+		r.String(64) // the hash, gone in 1.10
+		return &p.ResourcePackStatus{Status: r.VarInt()}
+	})
 	Drop[p.DeclareCommands](d, s)
 	Drop[p.UpdateViewPosition](d, s)
 	Drop[p.UpdateViewDistance](d, s)

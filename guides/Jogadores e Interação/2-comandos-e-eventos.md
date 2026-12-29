@@ -1,4 +1,4 @@
-# 05. Comandos e eventos
+# 2. Comandos e eventos
 
 ## Comandos
 
@@ -79,7 +79,7 @@ Cada hook é uma lista: faça `append`. Os do motor (anticheat, moderação) rod
 | `Attack`, `Interact`, `Swing`, `Stab` | entidades |
 | `Click`, `Closed` | janelas |
 | `Chat`, `Action`, `ClientCommand`, `Activity`, `SkinChanged` | diversos |
-| `Packet`, `Inbound` | pacotes ([guia 15](15-pacotes-e-versoes.md)) |
+| `Packet`, `Inbound` | pacotes ([Pacotes e versões](../Testes%20e%20Protocolo/2-pacotes-e-versoes.md)) |
 | `CanSee`, `Listed` | visibilidade e sugestões |
 
 ## Proteger o spawn
@@ -164,7 +164,7 @@ func registrar(s *server.Server) (parar func()) {
 ## Juntando
 
 ```go
-func setup05(s *server.Server) error {
+func setupComandosEventos(s *server.Server) error {
 	w, err := s.NewWorld("spawn", world.NewFlat(32, 64))
 	if err != nil {
 		return err

@@ -138,7 +138,8 @@ func (t Text) legacy(b *strings.Builder, inherited string) {
 	}
 	if t.Text != "" {
 		if color != "" {
-			b.WriteString("§" + string(ColorCode(color)))
+			b.WriteString("§");
+			b.WriteString(string(ColorCode(color)))
 		} else {
 			b.WriteString("§r")
 		}

@@ -80,6 +80,20 @@ func (g *release) texts(d *v110.Dialect) {
 	if g.version < release1203 {
 		return
 	}
+	on(d, "add_resource_pack", func(c *v110.Codec, w *p.Writer, v *p.ResourcePack) {
+		w.UUID(v.ID)
+		w.String(v.URL)
+		w.String(v.Hash)
+		w.Bool(v.Required)
+		g.optText(c, w, v.Prompt)
+	})
+	on(d, "remove_resource_pack", func(_ *v110.Codec, w *p.Writer, v *p.ResourcePackRemove) {
+		w.Bool(true) // one pack, not all of them
+		w.UUID(v.ID)
+	})
+	d.Read(play, "resource_pack_receive", func(_ *v110.Codec, r *p.Reader) p.Packet {
+		return &p.ResourcePackStatus{ID: r.UUID(), Status: r.VarInt()}
+	})
 	on(d, "kick_disconnect", func(c *v110.Codec, w *p.Writer, v *p.Disconnect) { g.text(c, w, v.Reason) })
 	on(d, "system_chat", func(c *v110.Codec, w *p.Writer, v *p.Chat) {
 		g.text(c, w, v.Message)

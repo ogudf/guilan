@@ -45,6 +45,16 @@ func join(c *v110.Codec, v *p.JoinGame) ([][]byte, error) {
 
 // packets sets the packets whose layout changed or that are new.
 func packets(d *v110.Dialect) {
+	// 1.17 added "required" and the prompt; 1.20.3 replaces both handlers.
+	named(d, "resource_pack_send", func(w *p.Writer, v *p.ResourcePack) {
+		w.String(v.URL)
+		w.String(v.Hash)
+		w.Bool(v.Required)
+		w.Bool(v.Prompt != nil)
+		if v.Prompt != nil {
+			w.String(d.Text(*v.Prompt))
+		}
+	})
 	// Client Settings appended "disable text filtering".
 	settings := d.Decoder(p.StatePlay, "settings")
 	d.Read(p.StatePlay, "settings", func(c *v110.Codec, r *p.Reader) p.Packet {

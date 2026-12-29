@@ -48,6 +48,8 @@ type Options struct {
 	// IdleKick disconnects a networked player who does nothing for this long
 	// (see Hooks.Activity and Player.SetIdleExempt); 0 never does.
 	IdleKick time.Duration
+	// PackTimeout is how long RequirePack waits for an answer; 0 is 2 minutes.
+	PackTimeout time.Duration
 	// Claim, if set, also reserves a networked nick outside this server, for
 	// servers that players move between (see Player.MoveTo).
 	Claim func(name string) (release func(), ok bool)

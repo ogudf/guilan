@@ -1,4 +1,4 @@
-# 08. Combate
+# 2. Combate
 
 O motor valida o ataque (alcance, visão, anticheat) e avisa em `Hooks.Attack`. **Dano, morte e respawn são do jogo.** As fórmulas vanilla estão em `guilan/items`.
 
@@ -133,11 +133,11 @@ func arco(s *server.Server) {
 ## Juntando
 
 ```go
-func setup08(s *server.Server) error {
+func setupCombate(s *server.Server) error {
 	if _, err := s.NewWorld("arena", world.NewFlat(32, 64)); err != nil {
 		return err
 	}
-	// Os jogadores só se veem com a lista do tab: veja o guia 04.
+	// Os jogadores só se veem com a lista do tab: veja o guia "Jogadores".
 	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) { e.GameMode = protocol.Survival })
 	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
 		for i, nome := range []string{data.ItemIronSword, data.ItemBow} {

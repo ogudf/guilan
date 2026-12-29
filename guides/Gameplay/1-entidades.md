@@ -1,4 +1,4 @@
-# 07. Entidades
+# 1. Entidades
 
 Tudo o que se vê num mundo é uma `*server.Entity` (jogadores a embutem). Todos os métodos são da goroutine do mundo.
 
@@ -49,7 +49,7 @@ func zumbi(w *server.World, em protocol.Location) {
 		z.Follow(alvo.Entity, 0.15, 1.2)
 		if espera == 0 && alvo.Location().Distance(z.Location().Vec3) < 1.8 {
 			espera = server.TickRate
-			alvo.Damage(3, z) // só tira vida; a morte é com o jogo (guia 08)
+			alvo.Damage(3, z) // só tira vida; a morte é com o jogo (guia "Combate")
 			alvo.Knockback(z.Location().Vec3, 0.4)
 		}
 	}
@@ -146,7 +146,7 @@ Também há `EntitiesIn(caixa)`, `Nearest(pos, raio, filtro)`, `EntityHit(origem
 ## Juntando
 
 ```go
-func setup07(s *server.Server) error {
+func setupEntidades(s *server.Server) error {
 	w, err := s.NewWorld("spawn", world.NewFlat(32, 64))
 	if err != nil {
 		return err

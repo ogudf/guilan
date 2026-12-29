@@ -23,6 +23,7 @@ type Player struct {
 	s        *Server
 	sess     link
 	net      *mcnet.Session // nil for virtual players
+	pack     packState
 	name     string
 	online   bool
 	virtual  bool
@@ -168,6 +169,15 @@ func (p *Player) CanTransfer() bool {
 // Any goroutine.
 func (p *Player) RedirectTo(host string, port uint16, kick protocol.Text) bool {
 	return p.net != nil && !p.gone.Load() && p.net.TransferTo(host, port, kick)
+}
+
+// Address is the host and port the client typed to connect, "" and 0 for
+// virtual players. Any goroutine.
+func (p *Player) Address() (host string, port uint16) {
+	if p.net == nil {
+		return "", 0
+	}
+	return p.net.Address()
 }
 
 // Online reports a Mojang verified account (any goroutine).

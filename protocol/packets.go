@@ -180,6 +180,39 @@ type SpectateTeleport struct{ Target UUID }
 // Disconnect kicks a player in play (or config) state.
 type Disconnect struct{ Reason Text }
 
+// ResourcePack asks the client to download and use a resource pack. Every
+// version; Required and Prompt are 1.17+. See server.Player.RequirePack.
+type ResourcePack struct {
+	ID       UUID // identifies the pack for removal, 1.20.3+
+	URL      string
+	Hash     string // SHA-1 of the file, 40 hex digits
+	Required bool   // declining disconnects the client
+	Prompt   *Text  // shown on the confirmation screen
+}
+
+// ResourcePackRemove drops a pack sent before. 1.20.3+; older clients keep it
+// until another one replaces it.
+type ResourcePackRemove struct{ ID UUID }
+
+// The client's answers about a resource pack. Values above PackAccepted are
+// other failures or progress (1.20.3+).
+const (
+	PackLoaded int32 = iota
+	PackDeclined
+	PackFailed
+	PackAccepted
+	PackDownloaded
+	PackBadURL
+	PackReloadFailed
+	PackDiscarded
+)
+
+// ResourcePackStatus is serverbound, the answer about a pack.
+type ResourcePackStatus struct {
+	ID     UUID // zero before 1.20.3
+	Status int32
+}
+
 // Transfer tells a 1.20.5+ client to reconnect to Host:Port.
 type Transfer struct {
 	Host string

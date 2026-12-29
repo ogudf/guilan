@@ -1,4 +1,4 @@
-# 12. Vários servidores num processo
+# 2. Vários servidores num processo
 
 Um `guilan.Group` junta servidores, cada um com porta, configuração, hooks e comandos próprios. O jogador passa de um para outro **sem reconectar**.
 

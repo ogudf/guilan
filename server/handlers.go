@@ -79,6 +79,9 @@ func (p *Player) tick() {
 
 func (p *Player) handle(pk protocol.Packet) {
 	p.noteActivity(pk)
+	if v, ok := pk.(*protocol.ResourcePackStatus); ok {
+		p.packStatus(v) // before the hooks: no game can skip it
+	}
 	for _, h := range p.s.Hooks.Packet {
 		if !h(p, pk) {
 			return

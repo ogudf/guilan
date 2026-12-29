@@ -1,4 +1,4 @@
-# 01. Primeiro servidor
+# 1. Primeiro servidor
 
 Um jogo é um programa que chama `guilan.Start`. Em `Config.Setup` você recebe o `*server.Server`, cria mundos, registra hooks e comandos. A porta só abre depois que `Setup` volta.
 
@@ -44,8 +44,8 @@ func setup(s *server.Server) error {
 ## O que já vem ligado
 
 - Todas as versões de cliente suportadas (importar `guilan` registra os codecs).
-- Moderação: `/setadmin`, `/setmod`, `/banir` etc. ([guia 10](10-salas-times-moderacao.md)).
-- `/build` para admins ([guia 13](13-construcao.md)).
+- Moderação: `/setadmin`, `/setmod`, `/banir` etc. ([Salas, times e moderação](../Partidas%20e%20Rede/1-salas-times-moderacao.md)).
+- `/build` para admins ([Construção](../Mundos%20e%20Constru%C3%A7%C3%A3o/2-construcao.md)).
 - `/ajuda`, além de `/plugins` e `/version` (que listam plugins fictícios, só de enfeite).
 
 ## O que se liga em `Config`
@@ -66,8 +66,8 @@ func configCompleta(setup func(*server.Server) error) guilan.Config {
 		},
 		Containers: true,                    // baús, fornalhas, funis
 		Drops:      true,                    // itens no chão
-		AntiCheat:  anticheat.DefaultConfig, // guia 11
-		AntiBot:    antibot.DefaultConfig,   // guia 11
+		AntiCheat:  anticheat.DefaultConfig, // guia "Contas, antibot e anticheat"
+		AntiBot:    antibot.DefaultConfig,   // guia "Contas, antibot e anticheat"
 	}
 }
 ```

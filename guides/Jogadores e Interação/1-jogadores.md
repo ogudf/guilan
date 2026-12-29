@@ -1,4 +1,4 @@
-# 04. Jogadores
+# 1. Jogadores
 
 ## Entrada
 
@@ -76,7 +76,37 @@ func status(p *server.Player) string {
 }
 ```
 
-O anticheat precisa saber o que o jogo permite (velocidade, voo): veja `Config.Movement` no [guia 11](11-contas-e-protecao.md).
+`p.RemoveEffect(nome)` encerra um efeito só, e `p.Experience()` devolve pontos e nível.
+
+## Recargas
+
+`Cooldown` arma uma recarga com o nome que você quiser e devolve `false` enquanto ela não termina. `ItemCooldown` acinzenta o item no cliente.
+
+```go
+func pulo(p *server.Player) {
+	if !p.Cooldown("pulo", 5*server.TickRate) {
+		p.ActionBar(protocol.C("red", fmt.Sprintf("Espere %d s", p.CooldownLeft("pulo")/server.TickRate+1)))
+		return
+	}
+	p.ItemCooldown(data.ItemFeather, 5*server.TickRate)
+	p.SetVelocity(protocol.Vec3{Y: 0.9})
+}
+```
+
+`ResetCooldown` encerra a recarga na hora.
+
+## Bloco falso
+
+`SetFakeBlock` mostra a um jogador um bloco que o mundo não tem, até `ClearFakeBlock`. O movimento continua valendo contra o mundo real.
+
+```go
+func marcar(p *server.Player, pos protocol.BlockPos) {
+	p.SetFakeBlock(pos, mcdata.State(data.BlockGlass))
+	p.World().After(3*server.TickRate, func() { p.ClearFakeBlock(pos) })
+}
+```
+
+O anticheat precisa saber o que o jogo permite (velocidade, voo): veja `Config.Movement` no [Contas, antibot e anticheat](../Contas%20e%20Seguran%C3%A7a/1-contas-e-protecao.md).
 
 ## Mover e expulsar
 
@@ -125,7 +155,7 @@ func boneco(s *server.Server, w *server.World) error {
 ## Juntando
 
 ```go
-func setup04(s *server.Server) error {
+func setupJogadores(s *server.Server) error {
 	w, err := s.NewWorld("lobby", world.NewFlat(32, 64))
 	if err != nil {
 		return err

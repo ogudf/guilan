@@ -1,4 +1,4 @@
-# 11. Contas, antibot e anticheat
+# 1. Contas, antibot e anticheat
 
 ## Contas
 
@@ -136,14 +136,14 @@ func anticheatLigado(c *guilan.Config) {
 ## Juntando
 
 ```go
-func setup11(s *server.Server) error {
+func setupContasProtecao(s *server.Server) error {
 	_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
 	soAutenticados(s)
 	return err
 }
 
-func iniciar11(addr string) (*guilan.Host, error) {
-	cfg := guilan.Config{Addr: addr, Setup: setup11, AntiBot: antibotAjustado,
+func iniciarProtegido(addr string) (*guilan.Host, error) {
+	cfg := guilan.Config{Addr: addr, Setup: setupContasProtecao, AntiBot: antibotAjustado,
 		Accounts: &guilan.Accounts{DB: auth.DefaultDB(), Online: true}}
 	anticheatLigado(&cfg)
 	h, err := guilan.Start(cfg)

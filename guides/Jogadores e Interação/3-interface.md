@@ -1,4 +1,4 @@
-# 06. Interface
+# 3. Interface
 
 ## Texto
 
@@ -124,10 +124,38 @@ func holograma(w *server.World) {
 
 Para mostrar um holograma só a alguns, use `h.VisibleTo` ou `h.Hide(p)` / `h.Show(p)`.
 
+## Resource packs
+
+Clientes 1.17+ baixam o pacote da URL que você mandar; os mais antigos não recebem nada. `Hash` é o SHA-1 do arquivo (40 dígitos hexadecimais) e, com `Required`, recusar desconecta. A resposta chega como `ResourcePackStatus` em `Hooks.Packet`.
+
+```go
+func texturas(s *server.Server, url, sha1 string) {
+	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+		aviso := protocol.T("Este servidor usa texturas próprias.")
+		p.Send(&protocol.ResourcePack{URL: url, Hash: sha1, Prompt: &aviso})
+	})
+	s.Hooks.Packet = append(s.Hooks.Packet, func(p *server.Player, pk protocol.Packet) bool {
+		if r, ok := pk.(*protocol.ResourcePackStatus); ok {
+			switch r.Status {
+			case protocol.PackLoaded:
+				p.Message(protocol.C("green", "Texturas carregadas."))
+			case protocol.PackDeclined, protocol.PackFailed:
+				p.Message(protocol.C("red", "Você está sem as texturas."))
+			}
+		}
+		return true
+	})
+}
+```
+
+`ResourcePack.ID` identifica o pacote para retirá-lo com `ResourcePackRemove` (1.20.3+; antes disso ele fica até outro substituir).
+
+Se você serve o arquivo na mesma máquina, `p.Address()` devolve o host e a porta que o cliente digitou para conectar, útil para montar a URL (`""` para jogadores virtuais).
+
 ## Juntando
 
 ```go
-func setup06(s *server.Server) error {
+func setupInterface(s *server.Server) error {
 	w, err := s.NewWorld("spawn", world.NewFlat(32, 64))
 	if err != nil {
 		return err
@@ -142,6 +170,7 @@ func setup06(s *server.Server) error {
 			particulas(p.World(), p.Location().Add(protocol.Vec3{X: 2, Y: 1}))
 		})
 	})
+	texturas(s, "https://exemplo.com/texturas.zip", strings.Repeat("0", 40))
 	holograma(w) // Setup roda antes do Start, então ainda ninguém mais usa w
 	return nil
 }

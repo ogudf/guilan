@@ -1,4 +1,4 @@
-# 09. Itens, inventário e menus
+# 3. Itens, inventário e menus
 
 ## ItemStack
 
@@ -134,7 +134,7 @@ func chover(d *drops.Manager, w *server.World, em protocol.Vec3) {
 ## Juntando
 
 ```go
-func setup09(s *server.Server) error {
+func setupItensMenus(s *server.Server) error {
 	if _, err := s.NewWorld("spawn", world.NewFlat(32, 64)); err != nil {
 		return err
 	}

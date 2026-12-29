@@ -1,4 +1,4 @@
-# 15. Pacotes e versões
+# 2. Pacotes e versões
 
 A lógica do jogo trabalha com **pacotes semânticos** (`guilan/protocol`) e IDs próprios do motor. Cada codec traduz para a versão do cliente. Você quase nunca precisa saber a versão.
 
@@ -23,8 +23,8 @@ func esperaDoItem(p *server.Player, item string, ticks int32) {
 	p.Send(&protocol.SetCooldown{Item: mcdata.ItemID(item), Ticks: ticks})
 }
 
-// Bloco falso, visto só por este cliente.
-func blocoFantasma(p *server.Player, pos protocol.BlockPos) {
+// Bloco falso, que some quando o chunk é reenviado. Para um que dure, veja SetFakeBlock em Jogadores.
+func blocoPassageiro(p *server.Player, pos protocol.BlockPos) {
 	p.Send(&protocol.BlockChange{Pos: pos, State: mcdata.State(data.BlockGlass)})
 }
 ```
@@ -53,7 +53,7 @@ Para entidades que você controla só por pacotes, reserve um ID com `s.NewEntit
 
 ## Versões
 
-Suportadas: as listadas em `protocol.Versions()` (veja a tabela em [protocol](../protocol/)). `p.Protocol()` dá a do cliente, 0 para virtuais.
+Suportadas: as listadas em `protocol.Versions()` (veja a tabela em [protocol](../../protocol/)). `p.Protocol()` dá a do cliente, 0 para virtuais.
 
 ```go
 func aviso(p *server.Player) {
@@ -72,7 +72,7 @@ Blocos, itens e entidades que a versão não conhece são trocados por substitut
 ## Juntando
 
 ```go
-func setup15(s *server.Server) error {
+func setupPacotesVersoes(s *server.Server) error {
 	if _, err := s.NewWorld("spawn", world.NewFlat(16, 64)); err != nil {
 		return err
 	}
@@ -83,7 +83,7 @@ func setup15(s *server.Server) error {
 			chuva(p, true)
 			noite(p)
 			esperaDoItem(p, data.ItemEnderPearl, 100)
-			blocoFantasma(p, protocol.BlockPos{X: 1, Y: 64, Z: 1})
+			blocoPassageiro(p, protocol.BlockPos{X: 1, Y: 64, Z: 1})
 		})
 	})
 	return nil

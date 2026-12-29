@@ -1,6 +1,6 @@
-# 13. Construção (`/build`)
+# 2. Construção (`/build`)
 
-Todo servidor tem as ferramentas. Um admin digita `/build on`, recebe a hotbar (varinha, blocos, operações, copiar, desfazer, esquemas, regras) e `/build off` devolve o inventário. Uso detalhado em [CONSTRUCAO.md](CONSTRUCAO.md).
+Todo servidor tem as ferramentas. Um admin digita `/build on`, recebe a hotbar (varinha, blocos, operações, copiar, desfazer, esquemas, regras) e `/build off` devolve o inventário. Uso detalhado em [CONSTRUCAO.md](../CONSTRUCAO.md).
 
 ## Ajustar
 
@@ -17,7 +17,7 @@ func comConstrucao(addr string) (*guilan.Host, error) {
 				p.Inventory().Set(server.SlotHotbar+8, protocol.Stack(mcdata.ItemID(data.ItemCompass), 1))
 			},
 		},
-		Setup: setup13,
+		Setup: setupConstrucao,
 	})
 }
 ```
@@ -27,7 +27,7 @@ func comConstrucao(addr string) (*guilan.Host, error) {
 `LoadSpawn` devolve o mundo que os admins salvaram, ou o seu padrão se não houver.
 
 ```go
-func setup13(s *server.Server) error {
+func setupConstrucao(s *server.Server) error {
 	blocos := edit.LoadSpawn("dados", s.Log(), func() *world.World { return world.NewFlat(32, 64) })
 	_, err := s.NewWorld("spawn", blocos)
 	return err

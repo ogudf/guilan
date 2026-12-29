@@ -16,6 +16,9 @@ func New() *v110.Dialect {
 	d.WritePitch = (*p.Writer).F32
 	d.Meta.Insert(5)
 	d.Meta.NoGravity = 5
+	d.Read(p.StatePlay, "resource_pack_receive", func(_ *v110.Codec, r *p.Reader) p.Packet {
+		return &p.ResourcePackStatus{Status: r.VarInt()}
+	})
 	// Types of their own only from 1.11 on.
 	d.Variants["stray"] = v110.Variant{As: "skeleton", Offset: 1, Type: v110.MetaVarInt, Value: 2}
 	d.Variants["husk"] = v110.Variant{As: "zombie", Offset: 2, Type: v110.MetaVarInt, Value: 6}

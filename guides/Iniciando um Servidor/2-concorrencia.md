@@ -1,4 +1,4 @@
-# 02. Concorrência
+# 2. Concorrência
 
 Leia antes de escrever qualquer lógica.
 
@@ -74,7 +74,7 @@ func contagem(w *server.World, segundos int, fim func()) {
 	})
 }
 
-func setup02(s *server.Server) error {
+func setupConcorrencia(s *server.Server) error {
 	w, err := s.NewWorld("spawn", world.NewFlat(16, 64))
 	if err != nil {
 		return err
