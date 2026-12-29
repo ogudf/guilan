@@ -30,6 +30,9 @@ type World struct {
 	// is on by default. It reaches past TrackRange. Set it on the world
 	// goroutine or before the first player arrives.
 	NoLocatorBar bool
+	// Rules are the world's own limits; set them on the world goroutine or
+	// before the first player arrives.
+	Rules Rules
 
 	name     string
 	s        *Server
@@ -262,6 +265,8 @@ func (w *World) remove(p *Player) {
 		w.actor.guard(func() { h(p, w) }, w.panicked)
 	}
 	p.unmount()
+	p.visit++
+	p.fakes = nil
 	for _, o := range w.players {
 		if o != p {
 			o.unsee(p.Entity)

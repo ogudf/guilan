@@ -65,6 +65,9 @@ type UseEvent struct {
 	Hand   protocol.Hand
 	Item   protocol.ItemStack
 	Block  *protocol.PlayerPlace
+	// Repeat marks the use in the air that a client sends after one on a
+	// block it did nothing with: the same click, already seen with Block set.
+	Repeat bool
 }
 
 // ChatEvent is a chat line; cancel to deliver it yourself.

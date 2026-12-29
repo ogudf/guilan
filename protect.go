@@ -100,7 +100,19 @@ func (h *Host) movement(p *server.Player) (out anticheat.Movement) {
 			return m
 		}
 	}
-	return anticheat.Movement{Flying: p.CanFly()}
+	return effectMovement(p)
+}
+
+// effectMovement is what the server's own abilities and effects let p do.
+func effectMovement(p *server.Player) anticheat.Movement {
+	level := func(name string) int {
+		if a, ok := p.Effect(name); ok {
+			return int(a) + 1
+		}
+		return 0
+	}
+	return anticheat.Movement{Flying: p.CanFly(), SpeedFactor: items.SpeedFactor(level("speed"), level("slowness")),
+		JumpBoost: level("jump_boost"), SlowFall: level("slow_falling") > 0, Levitating: level("levitation") > 0}
 }
 
 func (h *Host) violation(p *server.Player, v anticheat.Violation) {

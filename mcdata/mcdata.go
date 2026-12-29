@@ -320,3 +320,9 @@ func ParticleID(name string) (int32, bool) {
 	v, ok := registries["particle_type"][trim(name)]
 	return v, ok
 }
+
+// LookupItem is ItemID for names that come from outside the code.
+func LookupItem(name string) (int32, bool) {
+	id, ok := registries["item"][trim(name)]
+	return id, ok
+}

@@ -141,6 +141,7 @@ func (p *Player) streamChunks() {
 					p.chunks[k] = true
 					if !p.virtual {
 						p.Send(p.Entity.world.Blocks.Snapshot(k))
+						p.sendFakes(&k)
 					}
 				}
 			}

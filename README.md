@@ -82,6 +82,15 @@ Moderação e `/build` vêm sempre. O resto é opcional:
 | [containers](containers/) | baús, fornalhas, funis |
 | [drops](drops/) | itens no chão |
 | [menu](menu/) | menus em janela de baú |
+| [combat](combat/) | combate do vanilla pronto: dano, fogo, escudo, queda |
+| [mobs](mobs/) | mobs que perseguem, barra de vida e renascimento |
+| [regions](regions/) | áreas com regras de entrada, saída e passagem |
+| [sidebar](sidebar/) | placar lateral em camadas |
+| [tablist](tablist/) | lista de jogadores e avisos de entrada e saída |
+| [ranking](ranking/) | rankings e placares |
+| [store](store/) | dados de jogadores, salvos sem perder progresso |
+| [format](format/) | números curtos e tempos |
+| [envfile](envfile/) | configuração por arquivo `.env` |
 | [rooms](rooms/) | salas com lotação |
 | [teams](teams/) | times do Minecraft |
 | [edit](edit/) | ferramentas de construção (`/build`) |

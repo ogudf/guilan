@@ -451,7 +451,8 @@ func (s *Server) join(p *Player, at *JoinEvent) {
 		p.Send(&protocol.UpdateViewDistance{Distance: int32(p.viewDist)})
 	} else {
 		p.Send(&protocol.JoinGame{EntityID: p.eid(), GameMode: ev.GameMode, Worlds: worlds, World: ev.World.name,
-			MaxPlayers: int32(limit), ViewDistance: int32(s.opt.ViewDistance)})
+			MaxPlayers: int32(limit), ViewDistance: int32(s.opt.ViewDistance),
+			OnlineMode: p.net != nil && p.net.Encrypted()})
 		// The name on the client's F3 screen, as a length-prefixed string.
 		p.Send(&protocol.PluginMessage{Channel: "minecraft:brand", Data: []byte("\x06guilan")})
 		p.Send(&protocol.UpdateTags{})

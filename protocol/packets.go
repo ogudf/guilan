@@ -194,6 +194,9 @@ type JoinGame struct {
 	MaxPlayers   int32
 	ViewDistance int32
 	Flat         bool
+	// OnlineMode makes 26.2+ clients draw the heads of the player list; older
+	// ones draw them whenever the connection is encrypted.
+	OnlineMode bool
 }
 
 // Respawn moves the client to another world (client drops its chunks,

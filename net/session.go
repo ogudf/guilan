@@ -35,6 +35,7 @@ type Session struct {
 	host      string // address the client connected to
 	port      uint16
 	resumed   bool
+	encrypted bool
 	threshold int
 	log       *slog.Logger
 
@@ -77,6 +78,9 @@ func (s *Session) Address() (host string, port uint16) { return s.host, s.port }
 
 // Resumed reports a login that Config.Resume vouched for.
 func (s *Session) Resumed() bool { return s.resumed }
+
+// Encrypted reports whether the connection is encrypted, verified or not.
+func (s *Session) Encrypted() bool { return s.encrypted }
 
 // Transfer sends the client to Address again, which reaches whoever accepts
 // there now; kick is shown if the client does not leave. It reports false, doing

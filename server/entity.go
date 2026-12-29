@@ -34,8 +34,11 @@ type Entity struct {
 	// Events, on the world goroutine. All are optional. OnAttack and
 	// OnInteract run after Hooks.Attack and Hooks.Interact unless cancelled;
 	// OnInteract may run once for each hand.
-	OnAttack    func(*InteractEvent)
-	OnInteract  func(*InteractEvent)
+	OnAttack   func(*InteractEvent)
+	OnInteract func(*InteractEvent)
+	// OnClick runs once per click with either button, main hand only; sweeps
+	// do not count. It runs after OnAttack or OnInteract, unless cancelled.
+	OnClick     func(*InteractEvent)
 	OnDamage    func(*DamageEvent)
 	OnDeath     func(e, source *Entity)    // source may be nil
 	OnHitBlock  func(*Entity, world.Hit)   // needs Physics

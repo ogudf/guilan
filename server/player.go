@@ -81,12 +81,23 @@ type Player struct {
 	useTicks            int
 	moved, settings     bool
 
+	blockUse  blockUse
+	cooldowns map[string]int // key: tick it ends
+	fakes     map[protocol.BlockPos]uint16
+	visit     int // worlds left, to drop timers of an earlier stay
+
 	stale        bool // was in a manual world
 	ticks        int
 	activeAt     int // ticks at the last activity
 	idleExempt   atomic.Bool
 	keepAliveID  int64
 	keepAliveAge int // ticks waiting for the answer, 0 none
+}
+
+type blockUse struct {
+	at   int
+	hand protocol.Hand
+	set  bool
 }
 
 type effect struct {

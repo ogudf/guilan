@@ -64,6 +64,10 @@ func (p *Player) tick() {
 	if p.using {
 		p.useTicks++
 	}
+	p.tickRules()
+	if p.ticks%10 == 0 {
+		p.sendFakes(nil)
+	}
 	for id, e := range p.effects {
 		if e.ticks > 0 {
 			if e.ticks--; e.ticks == 0 {
@@ -242,8 +246,7 @@ func (p *Player) handleMove(m *protocol.PlayerMove) {
 	p.dy = ev.To.Y - p.loc.Y
 	p.stride, p.strideAt = math.Hypot(ev.To.X-p.loc.X, ev.To.Z-p.loc.Z), p.ticks
 	p.loc, p.onGround = ev.To, ev.OnGround
-	if p.loc.Y < -64 && len(p.Entity.world.moves) == 0 {
-		p.Teleport(nil, p.Entity.world.Blocks.Spawn)
+	if p.checkVoid() {
 		return
 	}
 	if !valid {
@@ -335,15 +338,25 @@ func (p *Player) handleUseEntity(v *protocol.UseEntity) {
 	switch v.Action {
 	case protocol.UseInteract:
 		p.fire(ev, p.s.Hooks.Interact, t.OnInteract)
+		if v.Hand == protocol.MainHand {
+			p.click(ev)
+		}
 	case protocol.UseInteractAt:
 	default:
 		// Read before the hooks, which may change the sword or move the target.
 		sweeps, box := p.sweeps(), t.Box()
 		p.swungAt = p.ticks
 		p.fire(ev, p.s.Hooks.Attack, t.OnAttack)
+		p.click(ev)
 		if sweeps && !ev.Cancelled {
 			p.sweep(t, box, v.Hand)
 		}
+	}
+}
+
+func (p *Player) click(ev *InteractEvent) {
+	if t := ev.Target; t.OnClick != nil && !ev.Cancelled && t.Alive() {
+		t.guard(func() { t.OnClick(ev) })
 	}
 }
 
@@ -407,7 +420,7 @@ func (p *Player) handleDig(v *protocol.PlayerDig) {
 		p.Send(&protocol.DigAck{Pos: v.Pos, State: w.Block(v.Pos), Status: v.Status, Success: ok})
 	}
 	mode := p.GameMode()
-	allowed := p.canAct() && mode != protocol.Adventure && p.inReach(v.Pos)
+	allowed := p.canAct() && mode != protocol.Adventure && p.inReach(v.Pos) && !p.protected()
 	ev := &DigEvent{Player: p, Pos: v.Pos, State: state, Status: v.Status, Cancel: Cancel{!allowed}}
 	if allowed && v.Status != protocol.DigCancel {
 		for _, h := range p.s.Hooks.Dig {
@@ -508,6 +521,7 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 		deny()
 		return
 	}
+	p.blockUse = blockUse{at: p.ticks, hand: v.Hand, set: true}
 	use := &UseEvent{Player: p, Hand: v.Hand, Item: item, Block: v}
 	for _, h := range p.s.Hooks.Use {
 		h(use)
@@ -531,7 +545,7 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 			state = mcdata.With(state, "facing", "down")
 		}
 	}
-	if p.GameMode() == protocol.Adventure || target.Y < 0 || target.Y >= world.Height || !replaceable(w.Block(target)) || w.Block(v.Pos) == 0 {
+	if p.protected() || p.GameMode() == protocol.Adventure || target.Y < 0 || target.Y >= world.Height || !replaceable(w.Block(target)) || w.Block(v.Pos) == 0 {
 		deny()
 		return
 	}
@@ -576,7 +590,9 @@ func (p *Player) handleUse(hand protocol.Hand) {
 		return
 	}
 	item, _ := p.inv.Hand(hand)
-	ev := &UseEvent{Player: p, Hand: hand, Item: item}
+	ev := &UseEvent{Player: p, Hand: hand, Item: item,
+		Repeat: p.blockUse.set && p.blockUse.hand == hand && p.ticks-p.blockUse.at <= 1}
+	p.blockUse.set = false
 	for _, h := range p.s.Hooks.Use {
 		h(ev)
 	}

@@ -122,7 +122,7 @@ func (g *release) join(c *v110.Codec, v *p.JoinGame) ([][]byte, error) {
 	w.Bool(false)            // limited crafting
 	g.spawnInfo(w, v.World, v.GameMode, -1, v.Flat)
 	if g.version >= release262 {
-		w.Bool(false) // online mode
+		w.Bool(v.OnlineMode)
 	}
 	w.Bool(false) // enforces secure chat
 	return loaded(c, w.B)

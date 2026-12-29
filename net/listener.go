@@ -542,7 +542,7 @@ func (l *Listener) login(c net.Conn, br *bufio.Reader, ip netip.Addr, version in
 		}
 	}
 
-	s := &Session{conn: c, codec: codec, w: conn, br: br, ip: ip, host: from.host, port: from.port, resumed: resumed, threshold: threshold, log: l.cfg.Log,
+	s := &Session{conn: c, codec: codec, w: conn, br: br, ip: ip, host: from.host, port: from.port, resumed: resumed, encrypted: encrypted, threshold: threshold, log: l.cfg.Log,
 		raw: make(chan []byte, rawQueue), out: make(chan protocol.Packet, outQueue), wire: make(chan []byte, writeQueue),
 		done: make(chan struct{}), detached: make(chan struct{})}
 	s.use.since = time.Now()

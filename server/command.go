@@ -29,7 +29,9 @@ type Command struct {
 	Aliases []string
 	Help    string
 	OpOnly  bool // operators and console only
-	Secret  bool // arguments must never be logged or relayed (login)
+	// PlayerOnly refuses the console: Run always gets a Player.
+	PlayerOnly bool
+	Secret     bool // arguments must never be logged or relayed (login)
 	// Allow, if set, hides the command from players it refuses; the console
 	// always may. Any goroutine.
 	Allow func(*Player) bool
@@ -115,6 +117,10 @@ func (c *Commands) dispatch(p *Player, line string, reply func(protocol.Text)) {
 	cmd := c.lookup(name)
 	if cmd == nil || !cmd.allows(p) {
 		reply(protocol.C("red", "Comando desconhecido. Use /ajuda."))
+		return
+	}
+	if cmd.PlayerOnly && p == nil {
+		reply(protocol.C("red", "Só jogadores."))
 		return
 	}
 	cmd.Run(&CommandContext{Server: c.s, Player: p, Name: strings.ToLower(name), Args: strings.Fields(rest), Line: strings.TrimSpace(rest), reply: reply})
