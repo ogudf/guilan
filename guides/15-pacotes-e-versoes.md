@@ -25,7 +25,7 @@ func esperaDoItem(p *server.Player, item string, ticks int32) {
 
 // Bloco falso, visto só por este cliente.
 func blocoFantasma(p *server.Player, pos protocol.BlockPos) {
-	p.Send(&protocol.BlockChange{Pos: pos, State: mcdata.State("glass")})
+	p.Send(&protocol.BlockChange{Pos: pos, State: mcdata.State(data.BlockGlass)})
 }
 ```
 
@@ -82,7 +82,7 @@ func setup15(s *server.Server) error {
 			aviso(p)
 			chuva(p, true)
 			noite(p)
-			esperaDoItem(p, "ender_pearl", 100)
+			esperaDoItem(p, data.ItemEnderPearl, 100)
 			blocoFantasma(p, protocol.BlockPos{X: 1, Y: 64, Z: 1})
 		})
 	})

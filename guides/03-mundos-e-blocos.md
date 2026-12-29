@@ -11,12 +11,12 @@ Blocos são `uint16` (estados), obtidos por nome em `guilan/mcdata`.
 ```go
 func arenaDePedra() *world.World {
 	w := world.New()
-	piso := mcdata.State("stone_bricks")
+	piso := mcdata.State(data.BlockStoneBricks)
 	w.Fill(protocol.BlockPos{X: -15, Y: 63, Z: -15}, protocol.BlockPos{X: 15, Y: 63, Z: 15}, piso)
 
 	// Propriedades de bloco.
-	w.SetBlock(protocol.BlockPos{X: 0, Y: 64, Z: 5}, mcdata.StateWith("oak_stairs", "facing", "north"))
-	w.SetBlock(protocol.BlockPos{X: 1, Y: 64, Z: 5}, mcdata.With(mcdata.State("oak_log"), "axis", "x"))
+	w.SetBlock(protocol.BlockPos{X: 0, Y: 64, Z: 5}, mcdata.StateWith(data.BlockOakStairs, data.PropFacing, data.ValueNorth))
+	w.SetBlock(protocol.BlockPos{X: 1, Y: 64, Z: 5}, mcdata.With(mcdata.State(data.BlockOakLog), data.PropAxis, data.ValueX))
 
 	w.Spawn = protocol.At(0.5, 64, 0.5)
 	return w
@@ -37,8 +37,8 @@ func blocoDoUsuario(spec string) (uint16, error) {
 func mexer(w *server.World) { // goroutine do mundo
 	p := protocol.BlockPos{X: 3, Y: 64, Z: 3}
 	antes := w.Block(p)
-	w.SetBlock(p, mcdata.State("gold_block")) // os jogadores são avisados no fim do tick
-	w.Sound("block.note_block.pling", p.Center(), 1, 1)
+	w.SetBlock(p, mcdata.State(data.BlockGoldBlock)) // os jogadores são avisados no fim do tick
+	w.Sound(data.SoundBlockNoteBlockPling, p.Center(), 1, 1)
 	w.After(3*server.TickRate, func() {
 		w.BreakEffect(p, w.Block(p), nil) // partículas e som de quebra
 		w.SetBlock(p, antes)

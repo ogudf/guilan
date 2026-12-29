@@ -12,7 +12,7 @@ func entrada(s *server.Server, lobby *server.World) {
 		e.GameMode = protocol.Survival          // o padrão é Adventure
 	})
 	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
-		p.Inventory().Set(server.SlotHotbar, protocol.Stack(mcdata.ItemID("compass"), 1))
+		p.Inventory().Set(server.SlotHotbar, protocol.Stack(mcdata.ItemID(data.ItemCompass), 1))
 		p.Message(protocol.C("gold", "Bem-vindo, "+p.Name()+"!"))
 		p.Do(func() { p.World().Message(protocol.T(p.Name() + " chegou.")) })
 	})
@@ -64,7 +64,7 @@ func preparar(p *server.Player) {
 	p.SetHealth(20) // meios corações
 	p.SetFood(20)   // acima de 6 pode correr
 	p.ClearEffects()
-	p.AddEffect("speed", 1, 30*server.TickRate, true) // nível II por 30 s
+	p.AddEffect(data.EffectSpeed, 1, 30*server.TickRate, true) // nível II por 30 s
 	p.AddExperience(17)
 	p.SetFlight(true, false) // pode voar, começa no chão
 }

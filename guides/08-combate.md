@@ -98,11 +98,11 @@ func arco(s *server.Server) {
 		if !usando {
 			return
 		}
-		tiro, ok := items.ArrowShot(p.Inventory().HeldItem(), protocol.Stack(mcdata.ItemID("arrow"), 1), ticks)
+		tiro, ok := items.ArrowShot(p.Inventory().HeldItem(), protocol.Stack(mcdata.ItemID(data.ItemArrow), 1), ticks)
 		if !ok {
 			return // fraco demais, ou não é um arco
 		}
-		flecha, err := p.World().Launch("arrow", p.Eye(), p.Location().Direction().Mul(tiro.Speed), p.Entity)
+		flecha, err := p.World().Launch(data.EntityArrow, p.Eye(), p.Location().Direction().Mul(tiro.Speed), p.Entity)
 		if err != nil {
 			return
 		}
@@ -113,7 +113,7 @@ func arco(s *server.Server) {
 			}
 			e.Remove()
 		}
-		p.World().Sound("entity.arrow.shoot", p.Eye(), 1, 1)
+		p.World().Sound(data.SoundEntityArrowShoot, p.Eye(), 1, 1)
 	})
 }
 ```
@@ -140,11 +140,11 @@ func setup08(s *server.Server) error {
 	// Os jogadores só se veem com a lista do tab: veja o guia 04.
 	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) { e.GameMode = protocol.Survival })
 	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
-		for i, nome := range []string{"iron_sword", "bow"} {
+		for i, nome := range []string{data.ItemIronSword, data.ItemBow} {
 			p.Inventory().Set(server.SlotHotbar+i, protocol.Stack(mcdata.ItemID(nome), 1))
 		}
-		p.Inventory().Set(server.SlotChestplate, protocol.Stack(mcdata.ItemID("iron_chestplate"), 1))
-		p.Inventory().Set(server.SlotMain, protocol.Stack(mcdata.ItemID("arrow"), 64))
+		p.Inventory().Set(server.SlotChestplate, protocol.Stack(mcdata.ItemID(data.ItemIronChestplate), 1))
+		p.Inventory().Set(server.SlotMain, protocol.Stack(mcdata.ItemID(data.ItemArrow), 64))
 	})
 	corpoACorpo(s)
 	arco(s)

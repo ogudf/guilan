@@ -14,7 +14,7 @@ func comConstrucao(addr string) (*guilan.Host, error) {
 			// Nunca em partidas.
 			Editable: func(w *server.World) bool { return !strings.HasPrefix(w.Name(), "guilan:partida") },
 			Left: func(p *server.Player) {
-				p.Inventory().Set(server.SlotHotbar+8, protocol.Stack(mcdata.ItemID("compass"), 1))
+				p.Inventory().Set(server.SlotHotbar+8, protocol.Stack(mcdata.ItemID(data.ItemCompass), 1))
 			},
 		},
 		Setup: setup13,

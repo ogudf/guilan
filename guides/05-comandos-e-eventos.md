@@ -33,7 +33,7 @@ func comandos(s *server.Server) {
 		// Candidatos para o último argumento (Tab).
 		Complete: func(c *server.CommandContext) []string {
 			if len(c.Args) == 1 {
-				return []string{"stone", "iron_sword", "bow", "arrow", "golden_apple"}
+				return []string{data.ItemStone, data.ItemIronSword, data.ItemBow, data.ItemArrow, data.ItemGoldenApple}
 			}
 			return nil
 		},
@@ -111,7 +111,7 @@ Modo `Adventure` já impede cavar e colocar. Largar itens vem **cancelado** por 
 
 ```go
 func bussola(s *server.Server) {
-	id := mcdata.ItemID("compass")
+	id := mcdata.ItemID(data.ItemCompass)
 	s.Hooks.Use = append(s.Hooks.Use, func(e *server.UseEvent) {
 		if e.Item.ID != id || e.Hand != protocol.MainHand {
 			return

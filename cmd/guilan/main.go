@@ -15,6 +15,7 @@ import (
 	"github.com/ogudf/guilan"
 	"github.com/ogudf/guilan/antibot"
 	"github.com/ogudf/guilan/anticheat"
+	"github.com/ogudf/guilan/data"
 	"github.com/ogudf/guilan/edit"
 	"github.com/ogudf/guilan/mcdata"
 	"github.com/ogudf/guilan/protocol"
@@ -66,6 +67,6 @@ func kit(p *server.Player) {
 			{"beef", 64}, {"cherry_planks", 64}} {
 			p.Inventory().Set(server.SlotHotbar+i, protocol.Stack(mcdata.ItemID(it.name), it.count))
 		}
-		p.Inventory().Set(server.SlotMain, protocol.Stack(mcdata.ItemID("iron_pickaxe"), 1))
+		p.Inventory().Set(server.SlotMain, protocol.Stack(mcdata.ItemID(data.ItemIronPickaxe), 1))
 	})
 }

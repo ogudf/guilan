@@ -6,17 +6,17 @@
 func espadaLendaria() protocol.ItemStack {
 	nome := protocol.C("light_purple", "Lâmina do Alvorecer")
 	nome.NoItalic = true
-	it := protocol.Stack(mcdata.ItemID("diamond_sword"), 1)
+	it := protocol.Stack(mcdata.ItemID(data.ItemDiamondSword), 1)
 	it.Name = &nome
 	it.Lore = []protocol.Text{protocol.C("gray", "Forjada ontem.")}
-	it.Enchants = []protocol.Enchant{{ID: "sharpness", Level: 3}, {ID: "fire_aspect", Level: 1}}
+	it.Enchants = []protocol.Enchant{{ID: data.EnchantSharpness, Level: 3}, {ID: data.EnchantFireAspect, Level: 1}}
 	it.Unbreakable = true
 	return it
 }
 
 func armaduraTingida() protocol.ItemStack {
 	cor := int32(0xff3030)
-	it := protocol.Stack(mcdata.ItemID("leather_chestplate"), 1)
+	it := protocol.Stack(mcdata.ItemID(data.ItemLeatherChestplate), 1)
 	it.Color = &cor
 	return it
 }
@@ -34,7 +34,7 @@ func kit(p *server.Player) {
 	inv.Clear()
 	inv.Set(server.SlotHotbar, espadaLendaria())
 	inv.Set(server.SlotChestplate, armaduraTingida())
-	sobra := inv.Add(protocol.Stack(mcdata.ItemID("cooked_beef"), 16))
+	sobra := inv.Add(protocol.Stack(mcdata.ItemID(data.ItemCookedBeef), 16))
 	if !sobra.Empty() {
 		p.Message(protocol.T("Inventário cheio."))
 	}
@@ -54,17 +54,17 @@ func lojaMenu(p *server.Player) menu.Menu {
 		Rows:  3,
 		Build: func() map[int]menu.Button {
 			return map[int]menu.Button{
-				11: {Item: protocol.Stack(mcdata.ItemID("arrow"), quantidade), OnClick: func(c menu.Click) {
-					p.Inventory().Add(protocol.Stack(mcdata.ItemID("arrow"), quantidade))
+				11: {Item: protocol.Stack(mcdata.ItemID(data.ItemArrow), quantidade), OnClick: func(c menu.Click) {
+					p.Inventory().Add(protocol.Stack(mcdata.ItemID(data.ItemArrow), quantidade))
 				}},
-				13: {Item: protocol.Stack(mcdata.ItemID("paper"), quantidade), OnClick: func(c menu.Click) {
+				13: {Item: protocol.Stack(mcdata.ItemID(data.ItemPaper), quantidade), OnClick: func(c menu.Click) {
 					if c.Right {
 						quantidade = max(1, quantidade-1)
 					} else {
 						quantidade = min(64, quantidade+1)
 					}
 				}},
-				15: {Item: protocol.Stack(mcdata.ItemID("barrier"), 1), OnClick: func(c menu.Click) {
+				15: {Item: protocol.Stack(mcdata.ItemID(data.ItemBarrier), 1), OnClick: func(c menu.Click) {
 					c.Menus.Close(c.Viewer)
 				}},
 			}
@@ -124,8 +124,8 @@ Com `Config.Drops: true`, blocos quebrados e itens largados caem, se juntam, sã
 
 ```go
 func chover(d *drops.Manager, w *server.World, em protocol.Vec3) {
-	d.Drop(w, em, protocol.Stack(mcdata.ItemID("emerald"), 3))
-	d.Toss(w, em, protocol.Vec3{Y: 0.5}, protocol.Stack(mcdata.ItemID("diamond"), 1), server.TickRate)
+	d.Drop(w, em, protocol.Stack(mcdata.ItemID(data.ItemEmerald), 3))
+	d.Toss(w, em, protocol.Vec3{Y: 0.5}, protocol.Stack(mcdata.ItemID(data.ItemDiamond), 1), server.TickRate)
 }
 ```
 

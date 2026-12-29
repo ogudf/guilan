@@ -28,7 +28,7 @@ Ações de clique: `run_command`, `suggest_command`, `open_url`. Texto vindo de 
 func anunciar(p *server.Player) {
 	p.Title(protocol.C("green", "Vitória!"), protocol.T("+10 pontos"), 10, 60, 20) // ticks
 	p.ActionBar(protocol.C("yellow", "Sequência: 3"))
-	p.PlaySound("entity.player.levelup", p.Location().Vec3, 1, 1) // só ele ouve
+	p.PlaySound(data.SoundEntityPlayerLevelup, p.Location().Vec3, 1, 1) // só ele ouve
 }
 ```
 
@@ -38,9 +38,9 @@ func anunciar(p *server.Player) {
 
 ```go
 func particulas(w *server.World, em protocol.Vec3) {
-	w.Broadcast(&protocol.Particles{Name: "flame", Pos: em, Offset: protocol.Vec3{X: .5, Y: .5, Z: .5}, Count: 40})
-	w.Broadcast(&protocol.Particles{Name: "dust", Pos: em, Color: [3]float32{1, 0, 0}, Scale: 1.5, Count: 20})
-	w.Broadcast(&protocol.Particles{Name: "block", Pos: em, Block: mcdata.State("stone"), Count: 30})
+	w.Broadcast(&protocol.Particles{Name: data.ParticleFlame, Pos: em, Offset: protocol.Vec3{X: .5, Y: .5, Z: .5}, Count: 40})
+	w.Broadcast(&protocol.Particles{Name: data.ParticleDust, Pos: em, Color: [3]float32{1, 0, 0}, Scale: 1.5, Count: 20})
+	w.Broadcast(&protocol.Particles{Name: data.ParticleBlock, Pos: em, Block: mcdata.State(data.BlockStone), Count: 30})
 }
 ```
 

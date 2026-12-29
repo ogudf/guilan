@@ -14,7 +14,7 @@ func jogoDeTeste(s *server.Server) error {
 	}})
 	s.Commands.Register(server.Command{Name: "ouro", Run: func(c *server.CommandContext) {
 		if c.Player != nil {
-			c.Player.World().SetBlock(protocol.BlockPos{X: 2, Y: 64, Z: 2}, mcdata.State("gold_block"))
+			c.Player.World().SetBlock(protocol.BlockPos{X: 2, Y: 64, Z: 2}, mcdata.State(data.BlockGoldBlock))
 		}
 	}})
 	return err
@@ -50,7 +50,7 @@ func TestJogo(t *testing.T) {
 	// Mudança de bloco vista pelo cliente.
 	bot.Chat("/ouro")
 	pos := protocol.BlockPos{X: 2, Y: 64, Z: 2}
-	if err := bot.Wait(5*time.Second, func() bool { return bot.Blocks[pos] == mcdata.State("gold_block") }); err != nil {
+	if err := bot.Wait(5*time.Second, func() bool { return bot.Blocks[pos] == mcdata.State(data.BlockGoldBlock) }); err != nil {
 		t.Fatal(err)
 	}
 

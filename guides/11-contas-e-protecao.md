@@ -117,7 +117,7 @@ func anticheatLigado(c *guilan.Config) {
 		return cfg
 	}
 	c.Movement = func(p *server.Player) (anticheat.Movement, bool) {
-		amp, rapido := p.Effect("speed")
+		amp, rapido := p.Effect(data.EffectSpeed)
 		if !rapido {
 			return anticheat.Movement{}, false // false: usa o padrão
 		}

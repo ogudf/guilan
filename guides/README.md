@@ -2,6 +2,8 @@
 
 Como fazer um jogo em cima de `guilan`, com exemplos. Para assinaturas completas, use `go doc github.com/ogudf/guilan/server` (ou o pacote que interessar) num projeto que já importe o motor. O que cada pacote faz está no README da pasta dele.
 
+Os exemplos usam as constantes de [`data`](../data/) para nomes de blocos, itens, entidades, sons e afins (`data.ItemCompass` no lugar de `"compass"`).
+
 ## Ordem de leitura
 
 | Guia | Assunto |

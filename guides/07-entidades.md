@@ -7,7 +7,7 @@ Tudo o que se vê num mundo é uma `*server.Entity` (jogadores a embutem). Todos
 ```go
 func criar(w *server.World) {
 	// Nome fixo no código: NewEntity (pânico se desconhecido).
-	v := server.NewEntity("villager", protocol.At(2.5, 64, 2.5))
+	v := server.NewEntity(data.EntityVillager, protocol.At(2.5, 64, 2.5))
 	v.Invulnerable = true
 	v.SetCustomName(protocol.C("green", "Vendedor"), true)
 	v.OnInteract = func(e *server.InteractEvent) {
@@ -33,9 +33,9 @@ Sem `Physics`, a entidade fica onde você a põe. `MoveTo` e `Follow` andam em l
 
 ```go
 func zumbi(w *server.World, em protocol.Location) {
-	z := server.NewEntity("zombie", em)
+	z := server.NewEntity(data.EntityZombie, em)
 	z.Physics = server.MobPhysics()
-	z.SetEquipment(protocol.EquipHead, protocol.Stack(mcdata.ItemID("leather_helmet"), 1))
+	z.SetEquipment(protocol.EquipHead, protocol.Stack(mcdata.ItemID(data.ItemLeatherHelmet), 1))
 	espera := 0
 	z.Tick = func(z *server.Entity) {
 		if espera > 0 {
@@ -77,7 +77,7 @@ func zumbi(w *server.World, em protocol.Location) {
 ```go
 func bolaDeNeve(p *server.Player) {
 	w := p.World()
-	bola, err := w.Launch("snowball", p.Eye(), p.Location().Direction().Mul(1.5), p.Entity)
+	bola, err := w.Launch(data.EntitySnowball, p.Eye(), p.Location().Direction().Mul(1.5), p.Entity)
 	if err != nil {
 		return
 	}
@@ -87,7 +87,7 @@ func bolaDeNeve(p *server.Player) {
 		e.Remove()
 	}
 	bola.OnHitBlock = func(e *server.Entity, hit world.Hit) {
-		e.World().Sound("block.snow.break", hit.Point, 1, 1)
+		e.World().Sound(data.SoundBlockSnowBreak, hit.Point, 1, 1)
 		e.Remove()
 	}
 }
@@ -97,7 +97,7 @@ func bolaDeNeve(p *server.Player) {
 
 ```go
 func montaria(w *server.World, em protocol.Location) {
-	porco := server.NewEntity("pig", em)
+	porco := server.NewEntity(data.EntityPig, em)
 	porco.Invulnerable = true
 	porco.OnInteract = func(e *server.InteractEvent) {
 		porco.AddPassenger(e.Player.Entity) // agachar desmonta
@@ -115,7 +115,7 @@ Parecem jogadores, com skin, mas não contam como online e não têm eventos de 
 ```go
 func manequim(w *server.World) {
 	m := server.NewMannequin(protocol.At(-2.5, 64, 2.5), "Recordista", nil) // nil = skin padrão
-	m.SetEquipment(protocol.EquipMainHand, protocol.Stack(mcdata.ItemID("diamond_sword"), 1))
+	m.SetEquipment(protocol.EquipMainHand, protocol.Stack(mcdata.ItemID(data.ItemDiamondSword), 1))
 	w.Spawn(m)
 }
 ```
