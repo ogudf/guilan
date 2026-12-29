@@ -77,6 +77,7 @@ Moderação e `/build` vêm sempre. O resto é opcional:
 | [protocol](protocol/) | pacotes e um codec por versão |
 | [net](net/) | conexões, criptografia, compressão |
 | [mcdata](mcdata/) | blocos, itens e entidades por nome |
+| [data](data/) | constantes com todos os nomes (blocos, itens, entidades, sons...) |
 | [items](items/) | regras do vanilla para itens e combate |
 | [containers](containers/) | baús, fornalhas, funis |
 | [drops](drops/) | itens no chão |
