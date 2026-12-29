@@ -104,3 +104,7 @@ go test ./...
 ```
 
 Os testes que precisam de PostgreSQL são pulados se ele não estiver no ar.
+
+## Licença
+
+[MIT](LICENSE)
