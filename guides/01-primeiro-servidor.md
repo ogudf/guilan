@@ -1,0 +1,90 @@
+# 01. Primeiro servidor
+
+Um jogo é um programa que chama `guilan.Start`. Em `Config.Setup` você recebe o `*server.Server`, cria mundos, registra hooks e comandos. A porta só abre depois que `Setup` volta.
+
+```go
+package main
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/protocol"
+	"github.com/ogudf/guilan/server"
+	"github.com/ogudf/guilan/world"
+)
+
+func main() {
+	h, err := guilan.Start(guilan.Config{Addr: ":25565", Setup: setup})
+	if err != nil {
+		slog.Error("start", "err", err)
+		os.Exit(1)
+	}
+	slog.Info("ouvindo", "addr", h.Addr())
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	// Comandos no terminal; volta com "parar", "stop" ou Ctrl+C.
+	server.Console(ctx, func() *server.Server { return h.Server }, os.Stdin, os.Stdout)
+	h.Stop(protocol.T("Servidor desligado."), 5*time.Second)
+}
+
+func setup(s *server.Server) error {
+	// O primeiro mundo é onde se entra. Setup precisa criar pelo menos um.
+	_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
+	return err
+}
+```
+
+## O que já vem ligado
+
+- Todas as versões de cliente suportadas (importar `guilan` registra os codecs).
+- Moderação: `/setadmin`, `/setmod`, `/banir` etc. ([guia 10](10-salas-times-moderacao.md)).
+- `/build` para admins ([guia 13](13-construcao.md)).
+- `/ajuda`, além de `/plugins` e `/version` (que listam plugins fictícios, só de enfeite).
+
+## O que se liga em `Config`
+
+```go
+func configCompleta(setup func(*server.Server) error) guilan.Config {
+	return guilan.Config{
+		Addr:  ":25565",
+		Setup: setup,
+		Server: server.Options{
+			ViewDistance: 6,                            // chunks; padrão 8
+			MaxPlayers:   func() int { return 100 },    // 0 ou nil = sem limite
+			IdleKick:     20 * time.Minute,             // 0 = nunca
+		},
+		// Lido a cada conexão e ping: pode mudar em execução.
+		Net: func() mcnet.Options {
+			return mcnet.Options{MOTD: "[gold:Meu jogo] [gray:em teste]", MaxPlayers: 100, LAN: true}
+		},
+		Containers: true,                    // baús, fornalhas, funis
+		Drops:      true,                    // itens no chão
+		AntiCheat:  anticheat.DefaultConfig, // guia 11
+		AntiBot:    antibot.DefaultConfig,   // guia 11
+	}
+}
+```
+
+`mcnet` é o apelido usual de `guilan/net`:
+
+```go
+import mcnet "github.com/ogudf/guilan/net"
+```
+
+## Host
+
+| Uso | Para quê |
+|---|---|
+| `h.Server` | o servidor |
+| `h.Addr()` | endereço real (com `"127.0.0.1:0"` a porta é sorteada) |
+| `h.Stop(motivo, prazo)` | expulsa todos e encerra. Não chame de dentro de uma goroutine de mundo |
+| `h.Drops`, `h.Containers`, `h.Guard` | gerentes dos módulos; `nil` se desligados |
+| `h.Roles` | quem é admin ou moderador |
+| `h.Build` | ferramentas de construção |

@@ -1,0 +1,6 @@
+.env
+.env.bad
+item.key
+*.log
+/mundos/
+/esquemas/

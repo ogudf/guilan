@@ -1,0 +1,148 @@
+# 04. Jogadores
+
+## Entrada
+
+`PreJoin` decide como o jogador entra; `Join` roda logo depois. Os dois rodam no coordenador, **antes de o jogador ter mundo** (`p.World()` é nil). Em `Join` você pode mexer direto no jogador, ou usar `p.Do`, que espera ele chegar.
+
+```go
+func entrada(s *server.Server, lobby *server.World) {
+	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) {
+		e.World = lobby
+		e.Location = protocol.At(0.5, 64, 0.5) // zero = spawn do mundo
+		e.GameMode = protocol.Survival          // o padrão é Adventure
+	})
+	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+		p.Inventory().Set(server.SlotHotbar, protocol.Stack(mcdata.ItemID("compass"), 1))
+		p.Message(protocol.C("gold", "Bem-vindo, "+p.Name()+"!"))
+		p.Do(func() { p.World().Message(protocol.T(p.Name() + " chegou.")) })
+	})
+	s.Hooks.Quit = append(s.Hooks.Quit, func(p *server.Player) {
+		s.Broadcast(protocol.C("gray", p.Name()+" saiu."))
+	})
+}
+```
+
+## Lista de jogadores (obrigatório)
+
+O motor **não envia `PlayerInfo`**. Sem isso os jogadores não se enxergam. Este é o mínimo:
+
+```go
+func listaDeJogadores(s *server.Server) {
+	entrada := func(p *server.Player) protocol.PlayerInfoEntry {
+		return protocol.PlayerInfoEntry{UUID: p.ID(), Name: p.Name(), Properties: p.Properties(),
+			GameMode: p.GameMode(), Ping: int32(p.Ping())}
+	}
+	um := func(p *server.Player) *protocol.PlayerInfo {
+		return &protocol.PlayerInfo{Action: protocol.InfoAdd, Entries: []protocol.PlayerInfoEntry{entrada(p)}}
+	}
+	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+		for _, o := range s.Players() { // inclui o próprio p
+			p.Send(um(o))
+			if o != p {
+				o.Send(um(p))
+			}
+		}
+	})
+	s.Hooks.Quit = append(s.Hooks.Quit, func(p *server.Player) {
+		s.SendAll(&protocol.PlayerInfo{Action: protocol.InfoRemove,
+			Entries: []protocol.PlayerInfoEntry{{UUID: p.ID()}}})
+	})
+	// Skin trocada: recriar a entrada.
+	s.Hooks.SkinChanged = append(s.Hooks.SkinChanged, func(p *server.Player) { s.SendAll(um(p)) })
+}
+```
+
+Registre este hook **antes** dos que mostram o jogador a alguém. Se usar `guilan/rooms`, ele já cuida da lista.
+
+## Estado do jogador
+
+Tudo na goroutine do mundo.
+
+```go
+func preparar(p *server.Player) {
+	p.SetGameMode(protocol.Survival)
+	p.SetHealth(20) // meios corações
+	p.SetFood(20)   // acima de 6 pode correr
+	p.ClearEffects()
+	p.AddEffect("speed", 1, 30*server.TickRate, true) // nível II por 30 s
+	p.AddExperience(17)
+	p.SetFlight(true, false) // pode voar, começa no chão
+}
+
+func status(p *server.Player) string {
+	l := p.Location()
+	return fmt.Sprintf("%s ping=%dms protocolo=%d pos=%.1f,%.1f,%.1f agachado=%t correndo=%t",
+		p.Name(), p.Ping(), p.Protocol(), l.X, l.Y, l.Z, p.Sneaking(), p.Sprinting())
+}
+```
+
+O anticheat precisa saber o que o jogo permite (velocidade, voo): veja `Config.Movement` no [guia 11](11-contas-e-protecao.md).
+
+## Mover e expulsar
+
+```go
+func mover(p *server.Player, destino *server.World) {
+	p.Teleport(nil, protocol.At(10.5, 64, 10.5))    // mesmo mundo
+	p.Teleport(destino, destino.Blocks.Spawn)       // troca ao fim do handler
+}
+
+func moverDeFora(p *server.Player, w *server.World) {
+	p.Transfer(w, protocol.At(0.5, 64, 0.5)) // qualquer goroutine
+}
+
+func expulsar(p *server.Player) { p.Kick(protocol.C("red", "Partida encerrada.")) }
+```
+
+## Congelar (login, fila)
+
+`SetRestricted` imobiliza e esconde; só os comandos listados funcionam.
+
+```go
+func congelar(p *server.Player)    { p.SetRestricted(true, "pronto") }
+func descongelar(p *server.Player) { p.SetRestricted(false) }
+```
+
+## Jogadores virtuais
+
+Aparecem e combatem como os outros, sem conexão. Você os controla com `Input`. É a base do bot do PvP.
+
+```go
+func boneco(s *server.Server, w *server.World) error {
+	p, err := s.AddVirtualPlayer("Treino", nil, w, protocol.At(3.5, 64, 0.5), protocol.Survival)
+	if err != nil {
+		return err
+	}
+	// Liste-o no tab (veja acima), senão os clientes não o desenham.
+	p.Do(func() {
+		w.Every(2*server.TickRate, func() { p.Input(&protocol.ArmSwing{Hand: protocol.MainHand}) })
+	})
+	return nil
+}
+```
+
+`Hooks.Join` roda para eles também; use `p.Virtual()` para distinguir. `Send` para um virtual não faz nada.
+
+## Juntando
+
+```go
+func setup04(s *server.Server) error {
+	w, err := s.NewWorld("lobby", world.NewFlat(32, 64))
+	if err != nil {
+		return err
+	}
+	listaDeJogadores(s) // primeiro
+	entrada(s, w)
+	s.Commands.Register(server.Command{Name: "preparar", Run: func(c *server.CommandContext) {
+		if p := c.Player; p != nil {
+			preparar(p)
+			c.Reply(protocol.T(status(p)))
+		}
+	}})
+	s.Commands.Register(server.Command{Name: "boneco", Run: func(c *server.CommandContext) {
+		if err := boneco(c.Server, w); err != nil {
+			c.Reply(protocol.C("red", err.Error()))
+		}
+	}})
+	return nil
+}
+```
