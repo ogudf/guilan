@@ -114,7 +114,8 @@ func New() *v110.Dialect {
 	})
 	item := d.Item
 	d.Item = func(c *v110.Codec, id int32) (int32, int16) {
-		if id >= mcdata.ExtBase && mcdata.ItemName(id) == disc && c.Protocol() >= 757 {
+		// Also the discs it stands in for.
+		if c.Protocol() >= 757 && mcdata.Show(mcdata.ItemContent, c.Protocol(), mcdata.ItemName(id)) == disc {
 			return discID, 0
 		}
 		return item(c, id)

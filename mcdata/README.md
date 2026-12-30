@@ -4,7 +4,21 @@ Registro de blocos, itens, entidades, efeitos, encantamentos, sons e partículas
 
 Cada versão declara o que trouxe e o que mostrar a quem não tem (`Step`), para um cliente antigo ver um substituto parecido.
 
+Os nomes são sempre os da versão mais nova (`short_grass`, `iron_chain`); os antigos continuam aceitos, e quem joga numa versão anterior recebe o nome e o número que ela conhece.
+
+Os itens que as tabelas dos codecs não têm ficam em `items.json.gz`. Para atualizar, junte os relatórios do gerador de dados de cada `server.jar` (ver [gen/main.go](gen/main.go)) e rode `go run ./gen pasta/dos/relatorios`. O substituto de um item novo é declarado em [added.go](added.go).
+
 Para gravar blocos em arquivo, use `Spec` e `ParseSpec` em vez do número do estado. `State` e `ItemID` entram em pânico com nome desconhecido; para texto digitado por alguém, use `LookupState`.
+
+## Receitas e conquistas
+
+Receitas, conquistas e tags de itens da última versão suportada, tiradas do jar oficial do cliente. O motor envia e verifica as conquistas (veja [server](../server/README.md#conquistas)); as receitas por enquanto são só dados.
+
+Para atualizar, depois de acrescentar a versão em [data](../data/), rode `go run ./gen caminho/do/client.jar` nesta pasta. O gerador recusa um jar que não seja da versão mais nova, e o teste falha se os dados ficarem para trás.
+
+Ficam de fora as receitas especiais (tingimento, fogos, reparo, poções, enfeites e cópias), que não têm ingredientes e resultado fixos.
+
+`RecipesFor(protocolo)` devolve as receitas do livro de um cliente. Se ele não tem o resultado, ou nenhum item aceito em alguma casa, a receita fica de fora: nada de substituto no livro. Importe [protocol/all](../protocol/all/) para que as versões declarem seus itens.
 
 ## Exemplo
 
@@ -39,6 +53,45 @@ Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
 
 ### Tipos
 
+#### Added
+
+```go
+type Added struct {
+	Items []AddedItem
+	IDs   map[int32]map[string]int32
+}
+```
+
+Formato de `items.json.gz`, compartilhado com o gerador: os itens e o número de cada um por protocolo.
+
+#### AddedItem
+
+```go
+type AddedItem struct {
+	Name  string
+	Since int32
+	Max   int
+}
+```
+
+Item acrescentado: protocolo que o trouxe e pilha máxima.
+
+#### Advancement
+
+```go
+type Advancement struct {
+	ID, Parent string
+	Display    *Display // nil: never shown, such as the recipe unlocks
+	Criteria   map[string]Criterion
+	// Requirements is met when every group has one criterion done.
+	Requirements [][]string
+	Recipes      []string // recipes it unlocks
+	Experience   int
+}
+```
+
+Uma conquista do jogo.
+
 #### Box
 
 ```go
@@ -49,6 +102,42 @@ Caixa de colisão relativa à origem do bloco.
 
 - `func Collision(state uint16) []Box`  
   Caixas de um estado. Não modifique.
+
+#### Criterion
+
+```go
+type Criterion struct {
+	Trigger    string          `json:"trigger"`
+	Conditions json.RawMessage `json:"conditions"`
+}
+```
+
+Algo a fazer; as condições são as dos arquivos do jogo.
+
+#### Display
+
+```go
+type Display struct {
+	Icon string
+	// Components are those of the icon, as in the game's files.
+	Components         map[string]json.RawMessage
+	Title, Description string // translation keys
+	Frame              string // "task", "goal" or "challenge"
+	Background         string // texture, only on the root of a tab
+	Toast, Chat        bool
+	Hidden             bool
+}
+```
+
+Como uma conquista é desenhada.
+
+#### Ingredient
+
+```go
+type Ingredient []string
+```
+
+Itens aceitos em uma casa; vazio é casa vazia.
 
 #### Kind
 
@@ -108,6 +197,27 @@ type Property2 struct {
 
 Propriedade de bloco no formato de arquivo.
 
+#### Recipe
+
+```go
+type Recipe struct {
+	ID              string // "minecraft:stick"
+	Type            string
+	Group, Category string
+	// Width and Height are the size of a Shaped pattern.
+	Width, Height int
+	// Ingredients are row by row when Shaped (Width*Height of them), and
+	// template, base and addition when Smithing.
+	Ingredients []Ingredient
+	Result      string
+	Count       int
+	Time        int // ticks of cooking
+	Experience  float64
+}
+```
+
+Uma receita do jogo.
+
 #### Release
 
 ```go
@@ -138,12 +248,20 @@ Conteúdo que uma versão introduziu: nome → o que a anterior mostra no lugar 
 
 ### Funções
 
+- `func Advancements() []Advancement`  
+  Conquistas, por ID. Não modifique.
 - `func BlockID(state uint16) int32`  
   ID de registro do bloco de um estado.
 - `func BlockName(state uint16) string`  
   Nome do bloco de um estado.
 - `func BlockNames() []string`  
   Todos os blocos, ordenados.
+- `func BookVersion() string`  
+  Versão de onde vêm receitas e conquistas.
+- `func Current(name string) string`  
+  Nome que o conteúdo tem na versão mais nova.
+- `func Former(protocol int32, name string) string`  
+  Nome que um cliente do protocolo conhece.
 - `func EffectID(name string) int8`  
   ID do efeito; desconhecido dá panic.
 - `func EffectName(id int8) string`  
@@ -188,6 +306,8 @@ Conteúdo que uma versão introduziu: nome → o que a anterior mostra no lugar 
   Inverso de `ItemID`.
 - `func ItemNames() []string`  
   Todos os itens.
+- `func ItemTag(name string) []string`  
+  Itens de uma tag, como `planks`; nil se não existe.
 - `func Legacy(state uint16) uint16`  
   Estado 1.17 mostrado no lugar de um mais novo.
 - `func LegacyBlockID(id int32) int32`  
@@ -216,6 +336,10 @@ Conteúdo que uma versão introduziu: nome → o que a anterior mostra no lugar 
   Valor de uma propriedade; "" se não houver.
 - `func PropertyValues() map[string][]string`  
   Cada propriedade e seus valores possíveis.
+- `func Recipes() []Recipe`  
+  Todas as receitas, por ID. Não modifique.
+- `func RecipesFor(protocol int32) []Recipe`  
+  Receitas do livro de um cliente do protocolo.
 - `func ResolveEntity(id int32, table func(int32) (int32, bool)) (int32, bool)`  
   ID de rede de um tipo, tentando substitutos.
 - `func Show(kind Kind, protocol int32, name string) string`  
@@ -242,6 +366,22 @@ Conteúdo que uma versão introduziu: nome → o que a anterior mostra no lugar 
   Muda uma propriedade; inválidos deixam como está.
 
 ### Constantes
+
+```go
+const (
+	Shaped       = "crafting_shaped"
+	Shapeless    = "crafting_shapeless"
+	Transmute    = "crafting_transmute"
+	Stonecutting = "stonecutting"
+	Smelting     = "smelting"
+	Blasting     = "blasting"
+	Smoking      = "smoking"
+	Campfire     = "campfire_cooking"
+	Smithing     = "smithing_transform"
+)
+```
+
+Tipos de receita.
 
 ```go
 const (

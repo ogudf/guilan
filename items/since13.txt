@@ -56,7 +56,7 @@ candle
 cartography_table
 cat_spawn_egg
 cave_spider_spawn_egg
-chain
+iron_chain
 chicken_spawn_egg
 chiseled_deepslate
 chiseled_nether_bricks
@@ -326,7 +326,7 @@ salmon_spawn_egg
 sandstone_wall
 scaffolding
 sculk_sensor
-scute
+turtle_scute
 sea_pickle
 seagrass
 sheep_spawn_egg

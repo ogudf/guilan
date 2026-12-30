@@ -30,6 +30,9 @@ type World struct {
 	// is on by default. It reaches past TrackRange. Set it on the world
 	// goroutine or before the first player arrives.
 	NoLocatorBar bool
+	// NoAdvancements turns advancements off in this world: the screen empties
+	// and none are earned. Set it before the first player arrives.
+	NoAdvancements bool
 	// Rules are the world's own limits; set them on the world goroutine or
 	// before the first player arrives.
 	Rules Rules

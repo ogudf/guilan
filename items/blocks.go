@@ -152,7 +152,7 @@ func shift(p, d protocol.BlockPos) protocol.BlockPos {
 // Replaceable reports a block a placement or fluid may overwrite.
 func Replaceable(state uint16) bool {
 	switch mcdata.BlockName(state) {
-	case "air", "water", "lava", "fire", "grass", "tall_grass", "fern", "dead_bush", "vine":
+	case "air", "water", "lava", "fire", "short_grass", "tall_grass", "fern", "dead_bush", "vine":
 		return true
 	}
 	return state == 0

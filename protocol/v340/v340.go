@@ -55,6 +55,7 @@ func New() *v110.Dialect {
 
 	old := d.SoundName
 	d.SoundName = func(name string) string { return old(soundNames.Replace(name)) }
+	advancements(d)
 	return d
 }
 

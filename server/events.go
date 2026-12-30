@@ -144,7 +144,11 @@ type Hooks struct {
 	Closed        []func(*Player, byte)
 	ClientCommand []func(*Player, int32)
 	SkinChanged   []func(*Player) // refresh the tab entry here
-	Tick          []func(*World)
+	// Criterion runs for each criterion newly done: save the row here, without
+	// blocking (see Player.Async). Advancement runs when one is completed.
+	Criterion   []func(*Player, AdvancementProgress)
+	Advancement []func(p *Player, id string)
+	Tick        []func(*World)
 	// WorldRemoved runs once a removed world has sent its players away: drop
 	// what was kept for it.
 	WorldRemoved []func(*World)

@@ -215,8 +215,16 @@ func (e *Entity) Damage(amount float32, source *Entity) bool {
 	if p := e.player; p != nil {
 		p.Send(hurt)
 		p.SetHealth(p.health - ev.Amount)
-		if p.health <= 0 && e.OnDeath != nil {
-			e.guard(func() { e.OnDeath(e, source) })
+		if p.health <= 0 {
+			if source != nil && source.player != nil && source != e {
+				source.player.killed(e)
+			}
+			if source != nil && source != e {
+				p.killedBy()
+			}
+			if e.OnDeath != nil {
+				e.guard(func() { e.OnDeath(e, source) })
+			}
 		}
 		return true
 	}
@@ -250,6 +258,9 @@ func (e *Entity) die(source *Entity) {
 	}
 	e.Dismount()
 	living := e.living()
+	if living && source != nil && source.player != nil {
+		source.player.killed(e)
+	}
 	if living {
 		w.SendViewers(e, &protocol.EntityStatus{EntityID: e.id, Status: protocol.StatusDeath})
 	}

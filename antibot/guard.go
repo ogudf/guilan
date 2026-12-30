@@ -37,6 +37,10 @@ type Config struct {
 	RegistrationsPerIP int // per hour
 	DuplicateAccounts  int // accounts sending the same text that get it blocked
 	DuplicateWindow    time.Duration
+	MovementStrikes    int // falls against gravity in MovementWindow that remove a player
+	MovementWindow     time.Duration
+	MovementSilence    time.Duration  // time without a position packet that removes a player
+	ProbeEvery         time.Duration  // attack mode: how often each player is pushed to see if it moves
 	Allow              []netip.Prefix // exempt from every limit
 }
 
@@ -49,7 +53,8 @@ func DefaultAllow() []netip.Prefix {
 	return out
 }
 
-// DefaultConfig returns limits far above what a real player does.
+// DefaultConfig returns limits far above what a real player does. Nobody is
+// exempt; see DefaultAllow.
 func DefaultConfig() Config {
 	return Config{
 		Enabled:   true,
@@ -62,7 +67,8 @@ func DefaultConfig() Config {
 		Strikes: 30, BanTime: 10 * time.Minute,
 		RegistrationsPerIP: 3,
 		DuplicateAccounts:  3, DuplicateWindow: 30 * time.Second,
-		Allow: DefaultAllow(),
+		MovementStrikes: 10, MovementWindow: 30 * time.Second,
+		MovementSilence: 30 * time.Second, ProbeEvery: 30 * time.Second,
 	}
 }
 
@@ -112,6 +118,7 @@ type ipState struct {
 	strikeStart, banned  time.Time
 	registrations        []time.Time
 	verified, lastActive time.Time
+	suspect              time.Time // until then, joining requires verification
 }
 
 type message struct {
@@ -353,10 +360,16 @@ func (g *Guard) NeedsVerification(ip netip.Addr) bool {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	now := g.now()
-	if allowed(c, ip) || !g.underAttack(c, now) {
+	if allowed(c, ip) {
 		return false
 	}
 	s := g.ips[key(ip)]
+	if s != nil && now.Before(s.suspect) {
+		return true
+	}
+	if !g.underAttack(c, now) {
+		return false
+	}
 	return s == nil || now.Sub(s.verified) >= time.Hour
 }
 
@@ -367,8 +380,28 @@ func (g *Guard) Verified(ip netip.Addr) {
 	defer g.mu.Unlock()
 	now := g.now()
 	if s := g.state(c, ip, now); s != nil {
-		s.verified = now
+		s.verified, s.suspect = now, time.Time{}
 	}
+}
+
+// Exempt reports that no check applies to ip.
+func (g *Guard) Exempt(ip netip.Addr) bool { return allowed(g.cfg(), ip) }
+
+// Failed records that a player from ip did not move like a real client: it
+// counts a strike, and joining again requires the falling check.
+func (g *Guard) Failed(ip netip.Addr) {
+	c := g.cfg()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	now := g.now()
+	if allowed(c, ip) {
+		return
+	}
+	s := g.state(c, ip, now)
+	if s != nil {
+		s.verified, s.suspect = time.Time{}, now.Add(time.Hour)
+	}
+	g.strike(c, s, now)
 }
 
 // Register reports whether ip may create another account, and counts it.
@@ -448,6 +481,14 @@ func (g *Guard) Unban(ip netip.Addr) {
 	if s := g.ips[key(ip)]; s != nil {
 		s.banned, s.strikes = time.Time{}, 0
 	}
+}
+
+// Attack reports whether attack mode is on.
+func (g *Guard) Attack() bool {
+	c := g.cfg()
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	return g.underAttack(c, g.now())
 }
 
 // Stats returns a copy of the counters.

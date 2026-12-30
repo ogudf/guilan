@@ -5,9 +5,10 @@ Segura enxurradas de conexões antes que cheguem ao jogo.
 - limites de conexão por IP e globais, com modo de ataque e banimentos temporários em memória;
 - verificação de queda: o jogador novo é solto no vazio e precisa cair como um cliente de verdade cairia (`Verifier`). Conta ticks do cliente, então lag não reprova ninguém;
 - chat e comandos (menos login) só depois de andar um pouco (`Gate`);
+- vigia de movimento o jogo inteiro (`Monitor`): no ar o jogador tem de cair com a gravidade do cliente, precisa continuar mandando a posição e, em ataque, obedecer a um empurrão leve (um pulinho visível);
 - bloqueio do mesmo texto longo repetido por muitas contas.
 
-`guilan.Start` usa o pacote quando `Config.AntiBot` é definido. `DefaultConfig` tem limites bem acima do que um jogador real faz, e redes locais ficam liberadas.
+`guilan.Start` usa o pacote quando `Config.AntiBot` é definido. `DefaultConfig` tem limites bem acima do que um jogador real faz, e ninguém fica isento: para liberar localhost e redes locais, use `c.Allow = antibot.DefaultAllow()`.
 
 ## Exemplo
 
@@ -85,11 +86,15 @@ type Config struct {
 	RegistrationsPerIP int
 	DuplicateAccounts  int
 	DuplicateWindow    time.Duration
+	MovementStrikes    int
+	MovementWindow     time.Duration
+	MovementSilence    time.Duration
+	ProbeEvery         time.Duration
 	Allow              []netip.Prefix
 }
 ```
 
-Os limites; valor numérico zero desliga o limite. Por IP: conexões simultâneas (`ConnPerIP`), conexões, pings e logins por segundo (`*Rate`/`*Burst`); `GlobalLogin*` soma todos os IPs. Modo ataque: `AttackLogins` tentativas em `AttackWindow` o ligam, `AttackCalm` de calma o desliga, `PingMemory` é quão recente precisa ser o ping e `ReconnectWindow` o prazo para entrar de novo. `Strikes` recusas em um minuto banem o IP por `BanTime`. `RegistrationsPerIP` é por hora; `DuplicateAccounts` contas mandando o mesmo texto em `DuplicateWindow` o bloqueiam. `Allow` isenta de tudo.
+Os limites; valor numérico zero desliga o limite. Por IP: conexões simultâneas (`ConnPerIP`), conexões, pings e logins por segundo (`*Rate`/`*Burst`); `GlobalLogin*` soma todos os IPs. Modo ataque: `AttackLogins` tentativas em `AttackWindow` o ligam, `AttackCalm` de calma o desliga, `PingMemory` é quão recente precisa ser o ping e `ReconnectWindow` o prazo para entrar de novo. `Strikes` recusas em um minuto banem o IP por `BanTime`. `RegistrationsPerIP` é por hora; `DuplicateAccounts` contas mandando o mesmo texto em `DuplicateWindow` o bloqueiam. `MovementStrikes` quedas fora da gravidade em `MovementWindow`, ou `MovementSilence` sem mandar posição, removem o jogador; `ProbeEvery` é o intervalo do empurrão de teste em modo ataque. `Allow` isenta de tudo.
 
 - `func DefaultConfig() Config`  
   Limites muito acima do que um jogador real faz.
@@ -112,6 +117,57 @@ Bloqueia chat e comandos (menos o login) até o jogador andar. O valor zero est�
 - `func (g *Gate) Open()`  
   Dispensa a caminhada de quem já a fez.
 
+#### Monitor
+
+```go
+type Monitor struct {
+}
+```
+
+Vigia o movimento de um jogador durante toda a sessão. O valor zero está pronto. Não é seguro para uso concorrente.
+
+- `func (m *Monitor) Check(c Config, now time.Time, ping time.Duration) Verdict`  
+  Checagens por tempo (silêncio e sonda); chame a cada tique em que se espera movimento.
+- `func (m *Monitor) Hold(until time.Time)`  
+  Suspende a checagem de gravidade até lá.
+- `func (m *Monitor) Idle(now time.Time)`  
+  Não se espera movimento: montado, morto ou preso.
+- `func (m *Monitor) Move(c Config, now time.Time, w Terrain, pos protocol.Vec3, free bool, held func() bool) Verdict`  
+  Recebe uma posição aceita. `free` dispensa a física (voo, efeitos); `held` diz se algo que não é bloco segura o jogador.
+- `func (m *Monitor) Probe(c Config, now time.Time, ping time.Duration, w Terrain) (protocol.Vec3, bool)`  
+  Diz se é hora de empurrar o jogador, e com que velocidade.
+- `func (m *Monitor) Push(now time.Time, ping time.Duration)`  
+  Registra uma velocidade enviada pelo servidor.
+- `func (m *Monitor) Reset()`  
+  Esquece a trajetória, após teleporte ou set back.
+- `func (m *Monitor) Seen(now time.Time)`  
+  Registra que chegou um pacote de posição.
+
+#### Terrain
+
+```go
+type Terrain interface {
+	Block(protocol.BlockPos) uint16
+	Collides(world.AABB) bool
+}
+```
+
+O que o `Monitor` lê; `*world.World` implementa.
+
+#### Verdict
+
+```go
+type Verdict int
+
+const (
+	Fine Verdict = iota
+	Suspect
+	Bot
+)
+```
+
+Tudo certo, reenviar os blocos em volta (o cliente pode ver um que não existe) ou remover o jogador.
+
 #### Guard
 
 ```go
@@ -125,6 +181,12 @@ Seguro para uso concorrente.
   Cria um `Guard`. `cfg` é lida a cada chamada (nil = padrão), então mudanças valem em execução.
 - `func (g *Guard) Accept(ip netip.Addr) mcnet.Verdict`  
   Implementa `mcnet.Guard`. Cada permissão é compensada por `Closed`.
+- `func (g *Guard) Attack() bool`  
+  Informa se o modo ataque está ligado.
+- `func (g *Guard) Exempt(ip netip.Addr) bool`  
+  Informa que nenhuma checagem vale para o IP.
+- `func (g *Guard) Failed(ip netip.Addr)`  
+  Registra que o jogador não se moveu como um cliente real: conta uma recusa e exige a checagem de queda na volta.
 - `func (g *Guard) Ban(ip netip.Addr, d time.Duration)`  
   Bloqueia um IP por `d`.
 - `func (g *Guard) Chat(ip netip.Addr, name, msg string) bool`  

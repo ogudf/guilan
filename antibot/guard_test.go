@@ -39,6 +39,9 @@ func TestNormalPlayer(t *testing.T) {
 
 func TestFloodAndBan(t *testing.T) {
 	g, c := setup()
+	cfg := DefaultConfig()
+	cfg.Allow = DefaultAllow()
+	g.cfg = func() Config { return cfg }
 	ip := pub(2)
 	for range 100 {
 		if g.Accept(ip).Action == mcnet.Allow {

@@ -18,11 +18,11 @@ func introduced() mcdata.Step {
 			"turtle_egg": "stone_button", "sea_pickle": "torch", "blue_ice": "packed_ice", "conduit": "sea_lantern",
 		},
 		Items: map[string]string{
-			"kelp": "grass", "seagrass": "grass", "dried_kelp": "bread",
+			"kelp": "short_grass", "seagrass": "short_grass", "dried_kelp": "bread",
 			"smooth_stone": "stone", "smooth_quartz": "quartz_block", "smooth_sandstone": "sandstone",
 			"smooth_red_sandstone": "red_sandstone", "petrified_oak_slab": "oak_slab",
 			"mushroom_stem": "brown_mushroom_block", "trident": "iron_sword", "turtle_helmet": "iron_helmet",
-			"scute": "flint", "phantom_membrane": "leather", "nautilus_shell": "flint",
+			"turtle_scute": "flint", "phantom_membrane": "leather", "nautilus_shell": "flint",
 			"heart_of_the_sea": "ender_pearl", "debug_stick": "stick",
 			"cod_bucket": "water_bucket", "salmon_bucket": "water_bucket",
 			"pufferfish_bucket": "water_bucket", "tropical_fish_bucket": "water_bucket",
@@ -55,7 +55,7 @@ func introduced() mcdata.Step {
 		s.Blocks[coral+"_coral_block"] = wool
 		s.Blocks["dead_"+coral+"_coral_block"] = "light_gray_wool"
 		for _, dead := range []string{"", "dead_"} {
-			item := "grass"
+			item := "short_grass"
 			if dead != "" {
 				item = "dead_bush"
 			}

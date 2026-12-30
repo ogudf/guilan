@@ -188,7 +188,6 @@ const (
 	BlockCaveAir                         = "cave_air"
 	BlockCaveVines                       = "cave_vines"
 	BlockCaveVinesPlant                  = "cave_vines_plant"
-	BlockChain                           = "chain"
 	BlockChainCommandBlock               = "chain_command_block"
 	BlockCherryButton                    = "cherry_button"
 	BlockCherryDoor                      = "cherry_door"
@@ -459,7 +458,6 @@ const (
 	BlockGraniteSlab                     = "granite_slab"
 	BlockGraniteStairs                   = "granite_stairs"
 	BlockGraniteWall                     = "granite_wall"
-	BlockGrass                           = "grass"
 	BlockGrassBlock                      = "grass_block"
 	BlockGravel                          = "gravel"
 	BlockGrayBanner                      = "gray_banner"
@@ -522,6 +520,7 @@ const (
 	BlockInfestedStoneBricks             = "infested_stone_bricks"
 	BlockIronBars                        = "iron_bars"
 	BlockIronBlock                       = "iron_block"
+	BlockIronChain                       = "iron_chain"
 	BlockIronDoor                        = "iron_door"
 	BlockIronOre                         = "iron_ore"
 	BlockIronTrapdoor                    = "iron_trapdoor"
@@ -1025,6 +1024,7 @@ const (
 	BlockSeagrass                        = "seagrass"
 	BlockShelfMushroom                   = "shelf_mushroom"
 	BlockShortDryGrass                   = "short_dry_grass"
+	BlockShortGrass                      = "short_grass"
 	BlockShroomlight                     = "shroomlight"
 	BlockShulkerBox                      = "shulker_box"
 	BlockSkeletonSkull                   = "skeleton_skull"
@@ -1503,7 +1503,6 @@ var Blocks = []string{
 	BlockCaveAir,
 	BlockCaveVines,
 	BlockCaveVinesPlant,
-	BlockChain,
 	BlockChainCommandBlock,
 	BlockCherryButton,
 	BlockCherryDoor,
@@ -1774,7 +1773,6 @@ var Blocks = []string{
 	BlockGraniteSlab,
 	BlockGraniteStairs,
 	BlockGraniteWall,
-	BlockGrass,
 	BlockGrassBlock,
 	BlockGravel,
 	BlockGrayBanner,
@@ -1837,6 +1835,7 @@ var Blocks = []string{
 	BlockInfestedStoneBricks,
 	BlockIronBars,
 	BlockIronBlock,
+	BlockIronChain,
 	BlockIronDoor,
 	BlockIronOre,
 	BlockIronTrapdoor,
@@ -2340,6 +2339,7 @@ var Blocks = []string{
 	BlockSeagrass,
 	BlockShelfMushroom,
 	BlockShortDryGrass,
+	BlockShortGrass,
 	BlockShroomlight,
 	BlockShulkerBox,
 	BlockSkeletonSkull,

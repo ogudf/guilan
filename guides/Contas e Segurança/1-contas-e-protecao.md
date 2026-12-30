@@ -79,7 +79,7 @@ Sem contas, `Config.NickSkins: true` veste cada jogador com a skin do nick origi
 
 ## Antibot
 
-Limita conexões, pings, logins e registros por IP, entra em modo de ataque, faz a verificação de queda e barra spam. A função é consultada a cada uso, então os valores mudam em execução.
+Limita conexões, pings, logins e registros por IP, entra em modo de ataque, faz a verificação de queda, vigia o movimento durante todo o jogo e barra spam. A função é consultada a cada uso, então os valores mudam em execução.
 
 ```go
 func antibotAjustado() antibot.Config {
@@ -100,6 +100,8 @@ func comandosAntibot(h *guilan.Host) {
 		}})
 }
 ```
+
+O vigia de movimento não depende do anticheat: remove quem flutua sem cair, para de mandar a posição ou, durante um ataque, ignora um empurrão leve. Voo e efeitos informados em `Movement` são respeitados; `MovementStrikes`, `MovementSilence` e `ProbeEvery` em zero desligam cada parte. IPs em `Allow` (vazio por padrão) não são vigiados.
 
 `Net().OnePerIP` limita a um cliente por IP (desligue para testar com dois na mesma máquina).
 

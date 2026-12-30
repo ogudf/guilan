@@ -20,6 +20,7 @@ import (
 	"github.com/ogudf/guilan/mcdata"
 	"github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/server"
+	"github.com/ogudf/guilan/tablist"
 	"github.com/ogudf/guilan/world"
 )
 
@@ -47,6 +48,7 @@ func setup(s *server.Server) error {
 	if _, err := s.NewWorld("spawn", world.NewFlat(32, 64)); err != nil {
 		return err
 	}
+	tablist.Attach(s, tablist.Options{})
 	s.Hooks.Join = append(s.Hooks.Join, kit)
 	s.Commands.Register(server.Command{Name: "ola", Help: "Cumprimenta", Run: func(c *server.CommandContext) {
 		if c.Player != nil {

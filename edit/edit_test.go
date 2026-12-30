@@ -26,15 +26,20 @@ func TestBuildMode(t *testing.T) {
 		if !f.m.leaveBuild(f.p, true) || f.m.leaveBuild(f.p, true) {
 			t.Error("leaving")
 		}
-		if f.p.Inventory().Get(20).Count != 3 || f.p.GameMode() != protocol.Survival {
+		if f.p.Inventory().Get(20).Count != 3 || f.p.GameMode() != protocol.Adventure {
 			t.Error("inventory not restored")
 		}
 		if !f.m.Editable(w) || IsCustom(w) || f.m.Editable(nil) {
 			t.Error("editable")
 		}
 		f.p.SetGameMode(protocol.Creative)
-		if f.m.enterBuild(f.p) {
-			t.Error("creative inventory would be lost")
+		f.p.SetFlight(true, true)
+		f.p.Inventory().Set(server.SlotHotbar, protocol.Stack(mcdata.ItemID("stone"), 5))
+		if !f.m.enterBuild(f.p) || !f.m.leaveBuild(f.p, true) {
+			t.Error("creative player could not build")
+		}
+		if f.p.GameMode() != protocol.Creative || !f.p.Flying() || f.p.Inventory().Get(server.SlotHotbar).Count != 5 {
+			t.Error("creative state not restored")
 		}
 	})
 }

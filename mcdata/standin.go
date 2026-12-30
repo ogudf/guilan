@@ -12,11 +12,11 @@ var standIns = sync.OnceValue(func() map[string]uint16 {
 	bush, red := State("dead_bush"), State("red_mushroom")
 	return map[string]uint16{
 		"crimson_fungus": red, "warped_fungus": State("brown_mushroom"), "crimson_roots": bush, "warped_roots": bush,
-		"nether_sprouts": State("grass"), "twisting_vines": State("sugar_cane"), "twisting_vines_plant": State("sugar_cane"),
+		"nether_sprouts": State("short_grass"), "twisting_vines": State("sugar_cane"), "twisting_vines_plant": State("sugar_cane"),
 		"weeping_vines": State("sugar_cane"), "weeping_vines_plant": State("sugar_cane"),
 		"cave_vines": State("sugar_cane"), "cave_vines_plant": State("sugar_cane"),
 		"big_dripleaf": StateWith("oak_slab", "type", "top"), "big_dripleaf_stem": State("sugar_cane"),
-		"small_dripleaf": State("grass"), "hanging_roots": bush, "spore_blossom": State("poppy"),
+		"small_dripleaf": State("short_grass"), "hanging_roots": bush, "spore_blossom": State("poppy"),
 		"glow_lichen": vine, "sculk_vein": vine, "resin_clump": vine,
 	}
 })

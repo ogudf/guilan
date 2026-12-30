@@ -380,12 +380,6 @@ func blockState(entry any, dv int32) (state uint16, unknown string, ok bool) {
 	}
 	name := strings.TrimPrefix(full, "minecraft:")
 	switch {
-	case name == "short_grass":
-		name = "grass"
-	case name == "iron_chain":
-		name = "chain"
-	case name == "grass_path":
-		name = "dirt_path"
 	case name == "cauldron" && dv < dvCauldron && props["level"] != nil && props["level"] != "0":
 		name = "water_cauldron"
 	case dv < dvVillage && name == "stone_slab":
@@ -708,9 +702,6 @@ func paletteEntry(state uint16) (protocol.Compound, error) {
 		return nil, fmt.Errorf("estado de bloco %d inválido", state)
 	}
 	name, props, has := strings.Cut(mcdata.Spec(state), "[")
-	if name == "grass" {
-		name = "short_grass" // renamed in 1.20.3
-	}
 	e := protocol.Compound{"Name": "minecraft:" + name}
 	if has {
 		m := protocol.Compound{}

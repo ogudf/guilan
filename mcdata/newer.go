@@ -169,11 +169,16 @@ func ExtendBlocks(m map[int32]int32, protocol int32) map[int32]int32 {
 	return out
 }
 
-// ExtendItems adds the items of the newer blocks to a map from item IDs to the
+// ExtendItems adds the items of the newer blocks and the added items to a map from item IDs to the
 // registry of a protocol; missing or zero entries get the stand-in.
 func ExtendItems(m map[int32]int32, protocol int32) map[int32]int32 {
 	out := maps.Clone(m)
 	rel := newer.Versions[protocol]
+	for id, n := range addedByID {
+		if wire, ok := added.IDs[protocol][n]; ok && out[id] == 0 {
+			out[id] = wire
+		}
+	}
 	for id, n := range itemBlock {
 		if out[id] != 0 {
 			continue

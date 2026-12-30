@@ -75,6 +75,7 @@ func named[T any](d *Dialect, name string, body func(c *Codec, w *p.Writer, v *T
 func play(d *Dialect) {
 	const s = p.StatePlay
 	Drop[p.UpdateTags](d, s)
+	Drop[p.Advancements](d, s) // 1.12 brought them
 	Drop[p.UpdateLight](d, s)
 	named(d, "resource_pack_send", func(_ *Codec, w *p.Writer, v *p.ResourcePack) {
 		w.String(v.URL)

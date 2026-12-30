@@ -110,7 +110,7 @@ func (d *Dialect) code(protocol int32, s uint16) uint16 {
 	}
 	v := table(mcdata.Legacy(mcdata.ShowState(protocol, s)))
 	// The table's lookalike may itself be too new for this version.
-	if owner, ok := t.BlockOwner[int32(v)]; ok && mcdata.Show(mcdata.BlockContent, protocol, owner) != owner {
+	if owner, ok := t.BlockOwner[int32(v)]; ok && mcdata.Show(mcdata.BlockContent, protocol, mcdata.Current(owner)) != mcdata.Current(owner) {
 		if o, ok := mcdata.LookupState(owner); ok {
 			v = table(o)
 		}
@@ -140,7 +140,7 @@ func legacyItem(c *Codec, id int32) (int32, int16) {
 	}
 	v := code(id)
 	if owner, ok := t.ItemOwner[int32(v[0])<<4|int32(v[1])]; ok {
-		if other, ok := show(owner); ok {
+		if other, ok := show(mcdata.Current(owner)); ok {
 			v = code(other)
 		}
 	}
@@ -162,7 +162,7 @@ func (c *Codec) itemOwner(id int32, damage int16) string {
 	if id == bedItem && damage == 0 && c.rel.Protocol < coloredBeds {
 		return "red_bed"
 	}
-	return c.rel.d.Tables.ItemOwner[id<<4|int32(damage)]
+	return mcdata.Current(c.rel.d.Tables.ItemOwner[id<<4|int32(damage)])
 }
 
 // itemIDs maps item names to guilan IDs; unknown names give 0, air.
@@ -177,7 +177,7 @@ var itemIDs = sync.OnceValue(func() map[string]int32 {
 })
 
 // LookupItem is the guilan ID of an item name, 0 (air) if there is none.
-func LookupItem(name string) int32 { return itemIDs()[name] }
+func LookupItem(name string) int32 { return itemIDs()[mcdata.Current(name)] }
 
 // blockNames maps an guilan block ID to its name.
 var blockNames = sync.OnceValue(func() map[int32]string {

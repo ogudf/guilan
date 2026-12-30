@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/antibot"
 	"github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/regions"
 	"github.com/ogudf/guilan/server"
@@ -192,4 +193,37 @@ func TestGameHelpers(t *testing.T) {
 			t.Error("layer below:", n)
 		}
 	})
+}
+
+// A client that stays in the air sending the same position is removed, with no
+// anticheat on.
+func TestMovementWatch(t *testing.T) {
+	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0",
+		AntiBot: antibot.DefaultConfig,
+		Setup: func(s *server.Server) error {
+			_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
+			return err
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Stop(protocol.T("fim"), time.Second)
+	b, err := testbot.Dial(h.Addr(), testbot.Options{Name: "boia"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer b.Close()
+	if err := b.Spawned(); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(3500 * time.Millisecond) // the world loading grace
+	for range 40 {
+		if b.Move(protocol.Vec3{X: 0.5, Y: 90, Z: 0.5}) != nil {
+			break
+		}
+		time.Sleep(60 * time.Millisecond)
+	}
+	if err := b.Wait(3*time.Second, func() bool { return b.Kicked != "" }); err != nil {
+		t.Fatal("not kicked:", err)
+	}
 }

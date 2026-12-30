@@ -59,8 +59,11 @@ type Manager struct {
 type session struct {
 	building bool
 	saved    [server.InventorySize]protocol.ItemStack
-	hidden   bool // the tools are put away and the hotbar is own
-	own      [toggleSlot]protocol.ItemStack
+	// The game mode and flight from before /build on, like saved.
+	mode           protocol.GameMode
+	canFly, flying bool
+	hidden         bool // the tools are put away and the hotbar is own
+	own            [toggleSlot]protocol.ItemStack
 
 	sel    [2]pos
 	has    [2]bool
@@ -201,14 +204,10 @@ func (m *Manager) Passthrough(p *server.Player, pk protocol.Packet) bool {
 	return place && (IsCustom(w) || m.rules.wantsClicks(m.ruleName(w)))
 }
 
-// enterBuild stores the inventory and hands out the tools. World goroutine of p.
+// enterBuild stores the inventory, game mode and flight and hands out the tools. World goroutine of p.
 func (m *Manager) enterBuild(p *server.Player) bool {
 	if m.Building(p) {
 		return true
-	}
-	if p.GameMode() == protocol.Creative {
-		p.Message(red("Saia primeiro do modo criativo."))
-		return false
 	}
 	s := m.session(p)
 	m.mu.Lock()
@@ -219,6 +218,7 @@ func (m *Manager) enterBuild(p *server.Player) bool {
 		s.saved[i] = inv.Get(i)
 	}
 	inv.Clear()
+	s.mode, s.canFly, s.flying = p.GameMode(), p.CanFly(), p.Flying()
 	p.SetGameMode(protocol.Creative)
 	giveTools(p)
 	return true
@@ -248,8 +248,13 @@ func (m *Manager) leaveBuild(p *server.Player, goHome bool) bool {
 	for i, it := range s.saved {
 		inv.Set(i, it)
 	}
-	p.SetFlight(false, false)
-	p.SetGameMode(protocol.Survival)
+	mode := s.mode
+	// The mode of a custom world may have been changed while building.
+	if w := p.World(); IsCustom(w) && (mode == protocol.Survival || mode == protocol.Adventure) {
+		mode = m.gameMode(w)
+	}
+	p.SetGameMode(mode) // resets flight, so it comes after
+	p.SetFlight(s.canFly, s.flying)
 	p.SyncInventory()
 	if w := p.World(); goHome && isPrivate(w) {
 		p.Teleport(m.home(p, w), p.Location())

@@ -65,6 +65,10 @@ func (p *Player) tick() {
 		p.useTicks++
 	}
 	p.tickRules()
+	p.checkInventory()
+	if !w.Manual {
+		p.unstick()
+	}
 	if p.ticks%10 == 0 {
 		p.sendFakes(nil)
 	}
@@ -79,6 +83,7 @@ func (p *Player) tick() {
 
 func (p *Player) handle(pk protocol.Packet) {
 	p.noteActivity(pk)
+	p.noteDig(pk) // before the hooks, which may refuse the dig
 	if v, ok := pk.(*protocol.ResourcePackStatus); ok {
 		p.packStatus(v) // before the hooks: no game can skip it
 	}
@@ -450,7 +455,7 @@ func (p *Player) handleDig(v *protocol.PlayerDig) {
 
 func replaceable(state uint16) bool {
 	switch mcdata.BlockName(state) {
-	case "air", "cave_air", "void_air", "water", "lava", "grass", "tall_grass", "fern", "large_fern", "dead_bush", "fire", "vine":
+	case "air", "cave_air", "void_air", "water", "lava", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "fire", "vine":
 		return true
 	case "snow":
 		return mcdata.Property(state, "layers") == "1"
@@ -458,25 +463,8 @@ func replaceable(state uint16) bool {
 	return false
 }
 
-// face turns containers to the player, and hoppers to the clicked block.
-func face(state uint16, v *protocol.PlayerPlace, yaw float32) uint16 {
-	toPlayer := [4]string{"north", "east", "south", "west"}[int(math.Floor(float64(yaw)/90+0.5))&3]
-	switch mcdata.BlockName(state) {
-	case "chest", "trapped_chest", "furnace", "blast_furnace", "smoker", "barrel", "dispenser", "dropper":
-		return mcdata.With(state, "facing", toPlayer)
-	case "hopper":
-		into := map[protocol.Face]string{protocol.FaceNorth: "south", protocol.FaceSouth: "north",
-			protocol.FaceWest: "east", protocol.FaceEast: "west"}[v.Face]
-		if into == "" {
-			into = "down"
-		}
-		return mcdata.With(state, "facing", into)
-	}
-	return state
-}
-
 // orient picks block state properties from where and how it was clicked.
-func orient(state uint16, v *protocol.PlayerPlace, yaw float32) uint16 {
+func orient(state uint16, v *protocol.PlayerPlace, yaw, pitch float32) uint16 {
 	if mcdata.Property(state, "axis") != "" {
 		axis := "y"
 		switch v.Face {
@@ -487,18 +475,13 @@ func orient(state uint16, v *protocol.PlayerPlace, yaw float32) uint16 {
 		}
 		state = mcdata.With(state, "axis", axis)
 	}
-	state = face(state, v, yaw)
+	state = facing(state, v.Face, yaw, pitch)
 	upper := v.Face == protocol.FaceBottom || v.Face != protocol.FaceTop && v.Cursor.Y > 0.5
-	name := mcdata.BlockName(state)
-	switch {
+	switch name := mcdata.BlockName(state); {
 	case strings.HasSuffix(name, "_slab") && upper:
 		state = mcdata.With(state, "type", "top")
-	case strings.HasSuffix(name, "_stairs"):
-		dirs := [4]string{"south", "west", "north", "east"}
-		state = mcdata.With(state, "facing", dirs[int(math.Floor(float64(yaw)/90+0.5))&3])
-		if upper {
-			state = mcdata.With(state, "half", "top")
-		}
+	case (strings.HasSuffix(name, "_stairs") || strings.HasSuffix(name, "_trapdoor")) && upper:
+		state = mcdata.With(state, "half", "top")
 	}
 	return state
 }
@@ -540,14 +523,7 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 	if !isBlock {
 		return
 	}
-	state = orient(state, v, p.loc.Yaw)
-	if mcdata.BlockName(state) == "barrel" || mcdata.BlockName(state) == "dispenser" || mcdata.BlockName(state) == "dropper" {
-		if p.loc.Pitch > 45 {
-			state = mcdata.With(state, "facing", "up")
-		} else if p.loc.Pitch < -45 {
-			state = mcdata.With(state, "facing", "down")
-		}
-	}
+	state = orient(state, v, p.loc.Yaw, p.loc.Pitch)
 	if p.protected() || p.GameMode() == protocol.Adventure || target.Y < 0 || target.Y >= world.Height || !replaceable(w.Block(target)) || w.Block(v.Pos) == 0 {
 		deny()
 		return
@@ -575,6 +551,7 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 		return
 	}
 	w.SetBlock(target, ev.State)
+	p.placedBlock(ev.State)
 	if p.GameMode() == protocol.Survival {
 		item.Count--
 		p.inv.Set(slot, item)

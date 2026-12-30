@@ -42,6 +42,9 @@ func (w *World) arrive(p *Player, loc protocol.Location, join bool) {
 	default:
 		p.sendState()
 	}
+	if !w.Manual {
+		p.syncAdvancements()
+	}
 	if p.closed.Load() {
 		w.quit(p)
 		return

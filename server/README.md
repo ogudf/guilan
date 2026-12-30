@@ -80,6 +80,48 @@ func extras(p *server.Player, bar *server.BossBar) {
 }
 ```
 
+## Conquistas
+
+Ligadas por padrão para clientes 1.12 ou mais novos (antes disso o jogo não as tem). Desligue no servidor inteiro com `Options.NoAdvancements` ou num mundo com `World.NoAdvancements`: a tela esvazia e nada é ganho ali. Quem completa uma é anunciado no chat com a tradução do próprio jogo (`chat.type.advancement.*`) e recebe a experiência dela.
+
+O servidor verifica sozinho o que consegue ver: itens no inventário, blocos colocados e mortes (de outros ou do jogador). Comer e beber quem termina é o jogo, que avisa com `Player.Consumed`. O resto (biomas, dimensões, domesticar, fabricar...) só é ganho com `Player.Grant` ou `Player.GrantAdvancement`.
+
+O progresso é `AdvancementProgress`, uma linha por critério, que serve de modelo GORM para o seu PostgreSQL:
+
+```go
+import (
+	"context"
+
+	"github.com/ogudf/guilan/server"
+	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
+)
+
+func guardaConquistas(s *server.Server, db *gorm.DB) error {
+	if err := db.AutoMigrate(&server.AdvancementProgress{}); err != nil {
+		return err
+	}
+	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+		var rows []server.AdvancementProgress
+		if err := db.Where("player = ?", p.UUID().String()).Find(&rows).Error; err != nil {
+			s.Log().Error("conquistas", "erro", err)
+		}
+		p.LoadAdvancements(rows)
+	})
+	s.Hooks.Criterion = append(s.Hooks.Criterion, func(p *server.Player, row server.AdvancementProgress) {
+		p.Async(func(ctx context.Context) func() {
+			if err := db.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
+				s.Log().Error("conquistas", "erro", err)
+			}
+			return nil
+		})
+	})
+	return nil
+}
+```
+
+`Join` roda no coordenador: a consulta ali segura as outras entradas enquanto dura. Para não segurar, carregue com `Player.Async`, sabendo que algo ganho nesse intervalo pode ser anunciado de novo.
+
 ## Luz, dia e chuva
 
 Cada mundo calcula a própria luz (céu e blocos), tem um dia de 20 minutos que começa ao meio-dia e um ciclo de chuva e tempestade, com raios. Tudo vem ligado, e cada mundo desliga o que quiser em `Rules`:

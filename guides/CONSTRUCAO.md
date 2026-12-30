@@ -28,8 +28,8 @@ Se o jogo intercepta pacotes (`Hooks.Packet` devolvendo `false`), deve deixar pa
 
 | Comando | Efeito |
 |---|---|
-| `/build on` | guarda o inventário, liga o criativo (gamemode 1) e entrega a hotbar de construção |
-| `/build off` | devolve o inventário de antes do `/build on` e volta ao sobrevivência |
+| `/build on` | guarda o inventário, o modo de jogo e o voo, liga o criativo (gamemode 1) e entrega a hotbar de construção |
+| `/build off` | devolve o inventário, o modo de jogo e o voo de antes do `/build on` |
 
 Todo o resto é feito com itens e menus. O inventário também é devolvido ao trocar de mundo (inclusive ao entrar numa partida), ao desconectar, ao morrer, no desligamento e quando o admin perde o cargo (em até 1 s).
 
@@ -123,7 +123,7 @@ Para remover: "Remover as regras deste bloco" ou "Listar regras" (clique remove)
 - Portas e alçapões só abrem com uma regra. Com item na mão, agachar coloca o bloco em vez de acionar.
 
 ## Limitações
-- `/build off` sempre deixa em sobrevivência, inclusive no spawn; lá continua sem quebrar nem colocar.
+- `/build off` volta ao modo de jogo de antes; num mundo criado pelo menu, quem estava em sobrevivência ou aventura fica no "Modo do mundo". No spawn continua sem quebrar nem colocar.
 - O que estiver no inventário criativo fora da hotbar se perde ao desligar (são blocos do criativo).
 - Não há comando para voltar ao spawn: para jogadores comuns num mundo de construção, crie uma regra de teleporte para o spawn.
 - Entidades, baús e placas não são copiados.

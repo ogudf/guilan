@@ -82,6 +82,7 @@ func init() {
 			stateBlock[s] = uint16(i)
 		}
 	}
+	rename()
 	loadNewer()
 	// Content newer than 1.17: IDs only the newer codecs can send.
 	for i, n := range extItems {
@@ -103,6 +104,7 @@ func init() {
 	stacks["ice_ball"] = 16
 	registries["entity_type"]["ice_ball"] = EntityIceBall
 	entities["ice_ball"] = [2]float64{0.25, 0.25}
+	loadAdded()
 	loadEntities()
 	for r, m := range registries {
 		rev := make(map[int32]string, len(m))
@@ -182,7 +184,7 @@ func LookupState(name string) (uint16, bool) {
 	if trim(name) == icicle.Name {
 		return StateIcicle, true
 	}
-	i, ok := blockByID[trim(name)]
+	i, ok := blockByID[Current(name)]
 	if !ok {
 		return 0, false
 	}
@@ -255,6 +257,9 @@ func StateWith(name string, kv ...string) uint16 {
 }
 
 func must(registry, name string) int32 {
+	if registry == "item" {
+		name = Current(name)
+	}
 	v, ok := registries[registry][trim(name)]
 	if !ok {
 		panic("mcdata: unknown " + registry + " " + name)
@@ -323,6 +328,6 @@ func ParticleID(name string) (int32, bool) {
 
 // LookupItem is ItemID for names that come from outside the code.
 func LookupItem(name string) (int32, bool) {
-	id, ok := registries["item"][trim(name)]
+	id, ok := registries["item"][Current(name)]
 	return id, ok
 }

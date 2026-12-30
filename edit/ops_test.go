@@ -235,7 +235,7 @@ func TestInGame(t *testing.T) {
 	putAway("hidden again")
 	cmd("/build off") // while hidden
 	until("off", func(*server.World) bool {
-		return !m.Building(p) && slot(0).Empty() && slot(toggleSlot).Empty() && p.Inventory().Get(20).Count == 3 && p.GameMode() == protocol.Survival
+		return !m.Building(p) && slot(0).Empty() && slot(toggleSlot).Empty() && p.Inventory().Get(20).Count == 3 && p.GameMode() == protocol.Adventure
 	})
 	cmd("/build on")
 	shown("on")
@@ -443,7 +443,7 @@ func TestInGame(t *testing.T) {
 	// /build off restores, and the rules work for the player.
 	cmd("/build off")
 	until("off", func(*server.World) bool {
-		return !m.Building(p) && p.GameMode() != protocol.Creative && p.Inventory().Get(20).Count == 3 && p.Inventory().Get(server.SlotHotbar).Empty() && p.GameMode() == protocol.Survival
+		return !m.Building(p) && p.GameMode() == protocol.Adventure && p.Inventory().Get(20).Count == 3 && p.Inventory().Get(server.SlotHotbar).Empty()
 	})
 	click(pos{X: 2, Y: 65})
 	until("door open", func(w *server.World) bool {

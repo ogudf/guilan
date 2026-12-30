@@ -84,17 +84,19 @@ type Dialect struct {
 	KeyExchange KeyExchange
 
 	// Formats.
-	Text          func(t p.Text) string // a chat component as JSON
-	WritePosition func(w *p.Writer, v p.BlockPos)
-	ReadPosition  func(r *p.Reader) p.BlockPos
-	WriteSlot     func(c *Codec, w *p.Writer, s p.ItemStack)
-	ReadSlot      func(c *Codec, r *p.Reader) p.ItemStack
-	ItemTag       func(c *Codec, s p.ItemStack) p.Compound // NBT of a stack
-	ReadCursor    func(r *p.Reader) p.Vec3                 // of Block Place
-	WritePitch    func(w *p.Writer, pitch float32)         // of sounds
-	WriteMobType  func(w *p.Writer, id int32)              // of Spawn Mob
-	BlockData     func(state int32) int32                  // block in events, particles and falling blocks
-	SoundName     func(name string) string                 // from the guilan's name
+	Text func(t p.Text) string // a chat component as JSON
+	// WriteComponent writes a component inside a packet (1.12+).
+	WriteComponent func(c *Codec, w *p.Writer, t p.Text)
+	WritePosition  func(w *p.Writer, v p.BlockPos)
+	ReadPosition   func(r *p.Reader) p.BlockPos
+	WriteSlot      func(c *Codec, w *p.Writer, s p.ItemStack)
+	ReadSlot       func(c *Codec, r *p.Reader) p.ItemStack
+	ItemTag        func(c *Codec, s p.ItemStack) p.Compound // NBT of a stack
+	ReadCursor     func(r *p.Reader) p.Vec3                 // of Block Place
+	WritePitch     func(w *p.Writer, pitch float32)         // of sounds
+	WriteMobType   func(w *p.Writer, id int32)              // of Spawn Mob
+	BlockData      func(state int32) int32                  // block in events, particles and falling blocks
+	SoundName      func(name string) string                 // from the guilan's name
 
 	// Content: wire numbers of guilan content, after the chain of mcdata.
 	State func(c *Codec, state uint16) int32      // block state

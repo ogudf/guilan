@@ -18,6 +18,10 @@ type Text struct {
 	Extra         []Text  `json:"extra,omitempty"`
 	Click         *Action `json:"clickEvent,omitempty"`
 	Hover         *Hover  `json:"hoverEvent,omitempty"`
+	// Translate is a key of the client's language, in place of Text, filled
+	// with With.
+	Translate string `json:"translate,omitempty"`
+	With      []Text `json:"with,omitempty"`
 }
 
 // Action is a click event: run_command, suggest_command, open_url.
@@ -32,16 +36,22 @@ type Hover struct {
 	Contents Text   `json:"contents"`
 }
 
-// MarshalJSON emits italic:false when NoItalic is set.
+// MarshalJSON emits italic:false when NoItalic is set and no text beside
+// translate.
 func (t Text) MarshalJSON() ([]byte, error) {
 	type plain Text
-	if t.NoItalic && !t.Italic {
-		return json.Marshal(struct {
-			plain
-			Italic bool `json:"italic"`
-		}{plain: plain(t)})
+	out := struct {
+		Text *string `json:"text,omitempty"` // hides the one of plain
+		plain
+		Italic *bool `json:"italic,omitempty"`
+	}{plain: plain(t)}
+	if t.Translate == "" || t.Text != "" {
+		out.Text = &t.Text
 	}
-	return json.Marshal(plain(t))
+	if t.Italic || t.NoItalic {
+		out.Italic = &t.Italic
+	}
+	return json.Marshal(out)
 }
 
 // JSON renders the component.
@@ -58,6 +68,11 @@ func (t Text) Inert() Text {
 	t.Extra = nil
 	for _, e := range extra {
 		t.Extra = append(t.Extra, e.Inert())
+	}
+	with := t.With
+	t.With = nil
+	for _, e := range with {
+		t.With = append(t.With, e.Inert())
 	}
 	return t
 }
@@ -138,7 +153,7 @@ func (t Text) legacy(b *strings.Builder, inherited string) {
 	}
 	if t.Text != "" {
 		if color != "" {
-			b.WriteString("§");
+			b.WriteString("§")
 			b.WriteString(string(ColorCode(color)))
 		} else {
 			b.WriteString("§r")

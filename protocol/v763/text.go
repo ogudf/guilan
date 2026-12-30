@@ -80,6 +80,7 @@ func (g *release) texts(d *v110.Dialect) {
 	if g.version < release1203 {
 		return
 	}
+	d.WriteComponent = g.text
 	on(d, "add_resource_pack", func(c *v110.Codec, w *p.Writer, v *p.ResourcePack) {
 		w.UUID(v.ID)
 		w.String(v.URL)

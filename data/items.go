@@ -4,1517 +4,1699 @@ package data
 
 // Names of each item.
 const (
-	ItemAcaciaBoat                      = "acacia_boat"
-	ItemAcaciaButton                    = "acacia_button"
-	ItemAcaciaDoor                      = "acacia_door"
-	ItemAcaciaFence                     = "acacia_fence"
-	ItemAcaciaFenceGate                 = "acacia_fence_gate"
-	ItemAcaciaHangingSign               = "acacia_hanging_sign"
-	ItemAcaciaLeaves                    = "acacia_leaves"
-	ItemAcaciaLog                       = "acacia_log"
-	ItemAcaciaPlanks                    = "acacia_planks"
-	ItemAcaciaPressurePlate             = "acacia_pressure_plate"
-	ItemAcaciaSapling                   = "acacia_sapling"
-	ItemAcaciaShelf                     = "acacia_shelf"
-	ItemAcaciaSign                      = "acacia_sign"
-	ItemAcaciaSlab                      = "acacia_slab"
-	ItemAcaciaStairs                    = "acacia_stairs"
-	ItemAcaciaTrapdoor                  = "acacia_trapdoor"
-	ItemAcaciaWood                      = "acacia_wood"
-	ItemActivatorRail                   = "activator_rail"
-	ItemAllium                          = "allium"
-	ItemAmethystBlock                   = "amethyst_block"
-	ItemAmethystCluster                 = "amethyst_cluster"
-	ItemAmethystShard                   = "amethyst_shard"
-	ItemAncientDebris                   = "ancient_debris"
-	ItemAndesite                        = "andesite"
-	ItemAndesiteSlab                    = "andesite_slab"
-	ItemAndesiteStairs                  = "andesite_stairs"
-	ItemAndesiteWall                    = "andesite_wall"
-	ItemAnvil                           = "anvil"
-	ItemApple                           = "apple"
-	ItemArmorStand                      = "armor_stand"
-	ItemArrow                           = "arrow"
-	ItemAxolotlBucket                   = "axolotl_bucket"
-	ItemAxolotlSpawnEgg                 = "axolotl_spawn_egg"
-	ItemAzalea                          = "azalea"
-	ItemAzaleaLeaves                    = "azalea_leaves"
-	ItemAzureBluet                      = "azure_bluet"
-	ItemBakedPotato                     = "baked_potato"
-	ItemBamboo                          = "bamboo"
-	ItemBambooBlock                     = "bamboo_block"
-	ItemBambooButton                    = "bamboo_button"
-	ItemBambooDoor                      = "bamboo_door"
-	ItemBambooFence                     = "bamboo_fence"
-	ItemBambooFenceGate                 = "bamboo_fence_gate"
-	ItemBambooHangingSign               = "bamboo_hanging_sign"
-	ItemBambooMosaic                    = "bamboo_mosaic"
-	ItemBambooMosaicSlab                = "bamboo_mosaic_slab"
-	ItemBambooMosaicStairs              = "bamboo_mosaic_stairs"
-	ItemBambooPlanks                    = "bamboo_planks"
-	ItemBambooPressurePlate             = "bamboo_pressure_plate"
-	ItemBambooShelf                     = "bamboo_shelf"
-	ItemBambooSign                      = "bamboo_sign"
-	ItemBambooSlab                      = "bamboo_slab"
-	ItemBambooStairs                    = "bamboo_stairs"
-	ItemBambooTrapdoor                  = "bamboo_trapdoor"
-	ItemBarrel                          = "barrel"
-	ItemBarrier                         = "barrier"
-	ItemBasalt                          = "basalt"
-	ItemBatSpawnEgg                     = "bat_spawn_egg"
-	ItemBeacon                          = "beacon"
-	ItemBedrock                         = "bedrock"
-	ItemBeeNest                         = "bee_nest"
-	ItemBeeSpawnEgg                     = "bee_spawn_egg"
-	ItemBeef                            = "beef"
-	ItemBeehive                         = "beehive"
-	ItemBeetroot                        = "beetroot"
-	ItemBeetrootSeeds                   = "beetroot_seeds"
-	ItemBeetrootSoup                    = "beetroot_soup"
-	ItemBell                            = "bell"
-	ItemBigDripleaf                     = "big_dripleaf"
-	ItemBirchBoat                       = "birch_boat"
-	ItemBirchButton                     = "birch_button"
-	ItemBirchDoor                       = "birch_door"
-	ItemBirchFence                      = "birch_fence"
-	ItemBirchFenceGate                  = "birch_fence_gate"
-	ItemBirchHangingSign                = "birch_hanging_sign"
-	ItemBirchLeaves                     = "birch_leaves"
-	ItemBirchLog                        = "birch_log"
-	ItemBirchPlanks                     = "birch_planks"
-	ItemBirchPressurePlate              = "birch_pressure_plate"
-	ItemBirchSapling                    = "birch_sapling"
-	ItemBirchShelf                      = "birch_shelf"
-	ItemBirchSign                       = "birch_sign"
-	ItemBirchSlab                       = "birch_slab"
-	ItemBirchStairs                     = "birch_stairs"
-	ItemBirchTrapdoor                   = "birch_trapdoor"
-	ItemBirchWood                       = "birch_wood"
-	ItemBlackBanner                     = "black_banner"
-	ItemBlackBed                        = "black_bed"
-	ItemBlackCandle                     = "black_candle"
-	ItemBlackCarpet                     = "black_carpet"
-	ItemBlackConcrete                   = "black_concrete"
-	ItemBlackConcretePowder             = "black_concrete_powder"
-	ItemBlackConcreteSlab               = "black_concrete_slab"
-	ItemBlackConcreteStairs             = "black_concrete_stairs"
-	ItemBlackDye                        = "black_dye"
-	ItemBlackGlazedTerracotta           = "black_glazed_terracotta"
-	ItemBlackShulkerBox                 = "black_shulker_box"
-	ItemBlackStainedGlass               = "black_stained_glass"
-	ItemBlackStainedGlassPane           = "black_stained_glass_pane"
-	ItemBlackTerracotta                 = "black_terracotta"
-	ItemBlackWool                       = "black_wool"
-	ItemBlackWoolSlab                   = "black_wool_slab"
-	ItemBlackWoolStairs                 = "black_wool_stairs"
-	ItemBlackstone                      = "blackstone"
-	ItemBlackstoneSlab                  = "blackstone_slab"
-	ItemBlackstoneStairs                = "blackstone_stairs"
-	ItemBlackstoneWall                  = "blackstone_wall"
-	ItemBlastFurnace                    = "blast_furnace"
-	ItemBlazePowder                     = "blaze_powder"
-	ItemBlazeRod                        = "blaze_rod"
-	ItemBlazeSpawnEgg                   = "blaze_spawn_egg"
-	ItemBlueBanner                      = "blue_banner"
-	ItemBlueBed                         = "blue_bed"
-	ItemBlueCandle                      = "blue_candle"
-	ItemBlueCarpet                      = "blue_carpet"
-	ItemBlueConcrete                    = "blue_concrete"
-	ItemBlueConcretePowder              = "blue_concrete_powder"
-	ItemBlueConcreteSlab                = "blue_concrete_slab"
-	ItemBlueConcreteStairs              = "blue_concrete_stairs"
-	ItemBlueDye                         = "blue_dye"
-	ItemBlueGlazedTerracotta            = "blue_glazed_terracotta"
-	ItemBlueIce                         = "blue_ice"
-	ItemBlueOrchid                      = "blue_orchid"
-	ItemBlueShulkerBox                  = "blue_shulker_box"
-	ItemBlueStainedGlass                = "blue_stained_glass"
-	ItemBlueStainedGlassPane            = "blue_stained_glass_pane"
-	ItemBlueTerracotta                  = "blue_terracotta"
-	ItemBlueWool                        = "blue_wool"
-	ItemBlueWoolSlab                    = "blue_wool_slab"
-	ItemBlueWoolStairs                  = "blue_wool_stairs"
-	ItemBone                            = "bone"
-	ItemBoneBlock                       = "bone_block"
-	ItemBoneMeal                        = "bone_meal"
-	ItemBook                            = "book"
-	ItemBookshelf                       = "bookshelf"
-	ItemBow                             = "bow"
-	ItemBowl                            = "bowl"
-	ItemBrainCoral                      = "brain_coral"
-	ItemBrainCoralBlock                 = "brain_coral_block"
-	ItemBrainCoralFan                   = "brain_coral_fan"
-	ItemBread                           = "bread"
-	ItemBrewingStand                    = "brewing_stand"
-	ItemBrick                           = "brick"
-	ItemBrickSlab                       = "brick_slab"
-	ItemBrickStairs                     = "brick_stairs"
-	ItemBrickWall                       = "brick_wall"
-	ItemBricks                          = "bricks"
-	ItemBrittleIce                      = "brittle_ice"
-	ItemBrownBanner                     = "brown_banner"
-	ItemBrownBed                        = "brown_bed"
-	ItemBrownCandle                     = "brown_candle"
-	ItemBrownCarpet                     = "brown_carpet"
-	ItemBrownConcrete                   = "brown_concrete"
-	ItemBrownConcretePowder             = "brown_concrete_powder"
-	ItemBrownConcreteSlab               = "brown_concrete_slab"
-	ItemBrownConcreteStairs             = "brown_concrete_stairs"
-	ItemBrownDye                        = "brown_dye"
-	ItemBrownGlazedTerracotta           = "brown_glazed_terracotta"
-	ItemBrownMushroom                   = "brown_mushroom"
-	ItemBrownMushroomBlock              = "brown_mushroom_block"
-	ItemBrownShulkerBox                 = "brown_shulker_box"
-	ItemBrownStainedGlass               = "brown_stained_glass"
-	ItemBrownStainedGlassPane           = "brown_stained_glass_pane"
-	ItemBrownTerracotta                 = "brown_terracotta"
-	ItemBrownWool                       = "brown_wool"
-	ItemBrownWoolSlab                   = "brown_wool_slab"
-	ItemBrownWoolStairs                 = "brown_wool_stairs"
-	ItemBubbleCoral                     = "bubble_coral"
-	ItemBubbleCoralBlock                = "bubble_coral_block"
-	ItemBubbleCoralFan                  = "bubble_coral_fan"
-	ItemBucket                          = "bucket"
-	ItemBuddingAmethyst                 = "budding_amethyst"
-	ItemBundle                          = "bundle"
-	ItemBush                            = "bush"
-	ItemCactus                          = "cactus"
-	ItemCactusFlower                    = "cactus_flower"
-	ItemCake                            = "cake"
-	ItemCalcite                         = "calcite"
-	ItemCalcitePillar                   = "calcite_pillar"
-	ItemCalciteSlab                     = "calcite_slab"
-	ItemCalciteStairs                   = "calcite_stairs"
-	ItemCalciteWall                     = "calcite_wall"
-	ItemCalibratedSculkSensor           = "calibrated_sculk_sensor"
-	ItemCampfire                        = "campfire"
-	ItemCandle                          = "candle"
-	ItemCarrot                          = "carrot"
-	ItemCarrotOnAStick                  = "carrot_on_a_stick"
-	ItemCartographyTable                = "cartography_table"
-	ItemCarvedPumpkin                   = "carved_pumpkin"
-	ItemCatSpawnEgg                     = "cat_spawn_egg"
-	ItemCauldron                        = "cauldron"
-	ItemCaveSpiderSpawnEgg              = "cave_spider_spawn_egg"
-	ItemChain                           = "chain"
-	ItemChainCommandBlock               = "chain_command_block"
-	ItemChainmailBoots                  = "chainmail_boots"
-	ItemChainmailChestplate             = "chainmail_chestplate"
-	ItemChainmailHelmet                 = "chainmail_helmet"
-	ItemChainmailLeggings               = "chainmail_leggings"
-	ItemCharcoal                        = "charcoal"
-	ItemCherryButton                    = "cherry_button"
-	ItemCherryDoor                      = "cherry_door"
-	ItemCherryFence                     = "cherry_fence"
-	ItemCherryFenceGate                 = "cherry_fence_gate"
-	ItemCherryHangingSign               = "cherry_hanging_sign"
-	ItemCherryLeaves                    = "cherry_leaves"
-	ItemCherryLog                       = "cherry_log"
-	ItemCherryPlanks                    = "cherry_planks"
-	ItemCherryPressurePlate             = "cherry_pressure_plate"
-	ItemCherrySapling                   = "cherry_sapling"
-	ItemCherryShelf                     = "cherry_shelf"
-	ItemCherrySign                      = "cherry_sign"
-	ItemCherrySlab                      = "cherry_slab"
-	ItemCherryStairs                    = "cherry_stairs"
-	ItemCherryTrapdoor                  = "cherry_trapdoor"
-	ItemCherryWood                      = "cherry_wood"
-	ItemChest                           = "chest"
-	ItemChestMinecart                   = "chest_minecart"
-	ItemChicken                         = "chicken"
-	ItemChickenSpawnEgg                 = "chicken_spawn_egg"
-	ItemChippedAnvil                    = "chipped_anvil"
-	ItemChiseledBookshelf               = "chiseled_bookshelf"
-	ItemChiseledCinnabar                = "chiseled_cinnabar"
-	ItemChiseledCopper                  = "chiseled_copper"
-	ItemChiseledDeepslate               = "chiseled_deepslate"
-	ItemChiseledNetherBricks            = "chiseled_nether_bricks"
-	ItemChiseledPackedIce               = "chiseled_packed_ice"
-	ItemChiseledPolishedBlackstone      = "chiseled_polished_blackstone"
-	ItemChiseledQuartzBlock             = "chiseled_quartz_block"
-	ItemChiseledRedSandstone            = "chiseled_red_sandstone"
-	ItemChiseledResinBricks             = "chiseled_resin_bricks"
-	ItemChiseledSandstone               = "chiseled_sandstone"
-	ItemChiseledSoulshale               = "chiseled_soulshale"
-	ItemChiseledStoneBricks             = "chiseled_stone_bricks"
-	ItemChiseledSulfur                  = "chiseled_sulfur"
-	ItemChiseledTuff                    = "chiseled_tuff"
-	ItemChiseledTuffBricks              = "chiseled_tuff_bricks"
-	ItemChorusFlower                    = "chorus_flower"
-	ItemChorusFruit                     = "chorus_fruit"
-	ItemChorusPlant                     = "chorus_plant"
-	ItemCinnabar                        = "cinnabar"
-	ItemCinnabarBrickSlab               = "cinnabar_brick_slab"
-	ItemCinnabarBrickStairs             = "cinnabar_brick_stairs"
-	ItemCinnabarBrickWall               = "cinnabar_brick_wall"
-	ItemCinnabarBricks                  = "cinnabar_bricks"
-	ItemCinnabarSlab                    = "cinnabar_slab"
-	ItemCinnabarStairs                  = "cinnabar_stairs"
-	ItemCinnabarWall                    = "cinnabar_wall"
-	ItemClay                            = "clay"
-	ItemClayBall                        = "clay_ball"
-	ItemClock                           = "clock"
-	ItemClosedEyeblossom                = "closed_eyeblossom"
-	ItemCoal                            = "coal"
-	ItemCoalBlock                       = "coal_block"
-	ItemCoalOre                         = "coal_ore"
-	ItemCoarseDirt                      = "coarse_dirt"
-	ItemCobbledDeepslate                = "cobbled_deepslate"
-	ItemCobbledDeepslateSlab            = "cobbled_deepslate_slab"
-	ItemCobbledDeepslateStairs          = "cobbled_deepslate_stairs"
-	ItemCobbledDeepslateWall            = "cobbled_deepslate_wall"
-	ItemCobblestone                     = "cobblestone"
-	ItemCobblestoneSlab                 = "cobblestone_slab"
-	ItemCobblestoneStairs               = "cobblestone_stairs"
-	ItemCobblestoneWall                 = "cobblestone_wall"
-	ItemCobweb                          = "cobweb"
-	ItemCocoaBeans                      = "cocoa_beans"
-	ItemCod                             = "cod"
-	ItemCodBucket                       = "cod_bucket"
-	ItemCodSpawnEgg                     = "cod_spawn_egg"
-	ItemCommandBlock                    = "command_block"
-	ItemCommandBlockMinecart            = "command_block_minecart"
-	ItemComparator                      = "comparator"
-	ItemCompass                         = "compass"
-	ItemComposter                       = "composter"
-	ItemConduit                         = "conduit"
-	ItemCookedBeef                      = "cooked_beef"
-	ItemCookedChicken                   = "cooked_chicken"
-	ItemCookedCod                       = "cooked_cod"
-	ItemCookedMutton                    = "cooked_mutton"
-	ItemCookedPorkchop                  = "cooked_porkchop"
-	ItemCookedRabbit                    = "cooked_rabbit"
-	ItemCookedSalmon                    = "cooked_salmon"
-	ItemCookie                          = "cookie"
-	ItemCopperAxe                       = "copper_axe"
-	ItemCopperBars                      = "copper_bars"
-	ItemCopperBlock                     = "copper_block"
-	ItemCopperBoots                     = "copper_boots"
-	ItemCopperBulb                      = "copper_bulb"
-	ItemCopperChain                     = "copper_chain"
-	ItemCopperChest                     = "copper_chest"
-	ItemCopperChestplate                = "copper_chestplate"
-	ItemCopperDoor                      = "copper_door"
-	ItemCopperGolemStatue               = "copper_golem_statue"
-	ItemCopperGrate                     = "copper_grate"
-	ItemCopperHelmet                    = "copper_helmet"
-	ItemCopperHoe                       = "copper_hoe"
-	ItemCopperIngot                     = "copper_ingot"
-	ItemCopperLantern                   = "copper_lantern"
-	ItemCopperLeggings                  = "copper_leggings"
-	ItemCopperOre                       = "copper_ore"
-	ItemCopperPickaxe                   = "copper_pickaxe"
-	ItemCopperShovel                    = "copper_shovel"
-	ItemCopperSpear                     = "copper_spear"
-	ItemCopperSword                     = "copper_sword"
-	ItemCopperTorch                     = "copper_torch"
-	ItemCopperTrapdoor                  = "copper_trapdoor"
-	ItemCornflower                      = "cornflower"
-	ItemCowSpawnEgg                     = "cow_spawn_egg"
-	ItemCrackedDeepslateBricks          = "cracked_deepslate_bricks"
-	ItemCrackedDeepslateTiles           = "cracked_deepslate_tiles"
-	ItemCrackedNetherBricks             = "cracked_nether_bricks"
-	ItemCrackedPolishedBlackstoneBricks = "cracked_polished_blackstone_bricks"
-	ItemCrackedStoneBricks              = "cracked_stone_bricks"
-	ItemCrafter                         = "crafter"
-	ItemCraftingTable                   = "crafting_table"
-	ItemCreakingHeart                   = "creaking_heart"
-	ItemCreeperBannerPattern            = "creeper_banner_pattern"
-	ItemCreeperHead                     = "creeper_head"
-	ItemCreeperSpawnEgg                 = "creeper_spawn_egg"
-	ItemCrimsonButton                   = "crimson_button"
-	ItemCrimsonDoor                     = "crimson_door"
-	ItemCrimsonFence                    = "crimson_fence"
-	ItemCrimsonFenceGate                = "crimson_fence_gate"
-	ItemCrimsonFungus                   = "crimson_fungus"
-	ItemCrimsonHangingSign              = "crimson_hanging_sign"
-	ItemCrimsonHyphae                   = "crimson_hyphae"
-	ItemCrimsonNylium                   = "crimson_nylium"
-	ItemCrimsonPlanks                   = "crimson_planks"
-	ItemCrimsonPressurePlate            = "crimson_pressure_plate"
-	ItemCrimsonRoots                    = "crimson_roots"
-	ItemCrimsonShelf                    = "crimson_shelf"
-	ItemCrimsonSign                     = "crimson_sign"
-	ItemCrimsonSlab                     = "crimson_slab"
-	ItemCrimsonStairs                   = "crimson_stairs"
-	ItemCrimsonStem                     = "crimson_stem"
-	ItemCrimsonTrapdoor                 = "crimson_trapdoor"
-	ItemCrossbow                        = "crossbow"
-	ItemCryingObsidian                  = "crying_obsidian"
-	ItemCutCopper                       = "cut_copper"
-	ItemCutCopperSlab                   = "cut_copper_slab"
-	ItemCutCopperStairs                 = "cut_copper_stairs"
-	ItemCutRedSandstone                 = "cut_red_sandstone"
-	ItemCutRedSandstoneSlab             = "cut_red_sandstone_slab"
-	ItemCutSandstone                    = "cut_sandstone"
-	ItemCutSandstoneSlab                = "cut_sandstone_slab"
-	ItemCyanBanner                      = "cyan_banner"
-	ItemCyanBed                         = "cyan_bed"
-	ItemCyanCandle                      = "cyan_candle"
-	ItemCyanCarpet                      = "cyan_carpet"
-	ItemCyanConcrete                    = "cyan_concrete"
-	ItemCyanConcretePowder              = "cyan_concrete_powder"
-	ItemCyanConcreteSlab                = "cyan_concrete_slab"
-	ItemCyanConcreteStairs              = "cyan_concrete_stairs"
-	ItemCyanDye                         = "cyan_dye"
-	ItemCyanGlazedTerracotta            = "cyan_glazed_terracotta"
-	ItemCyanShulkerBox                  = "cyan_shulker_box"
-	ItemCyanStainedGlass                = "cyan_stained_glass"
-	ItemCyanStainedGlassPane            = "cyan_stained_glass_pane"
-	ItemCyanTerracotta                  = "cyan_terracotta"
-	ItemCyanWool                        = "cyan_wool"
-	ItemCyanWoolSlab                    = "cyan_wool_slab"
-	ItemCyanWoolStairs                  = "cyan_wool_stairs"
-	ItemDamagedAnvil                    = "damaged_anvil"
-	ItemDandelion                       = "dandelion"
-	ItemDarkOakBoat                     = "dark_oak_boat"
-	ItemDarkOakButton                   = "dark_oak_button"
-	ItemDarkOakDoor                     = "dark_oak_door"
-	ItemDarkOakFence                    = "dark_oak_fence"
-	ItemDarkOakFenceGate                = "dark_oak_fence_gate"
-	ItemDarkOakHangingSign              = "dark_oak_hanging_sign"
-	ItemDarkOakLeaves                   = "dark_oak_leaves"
-	ItemDarkOakLog                      = "dark_oak_log"
-	ItemDarkOakPlanks                   = "dark_oak_planks"
-	ItemDarkOakPressurePlate            = "dark_oak_pressure_plate"
-	ItemDarkOakSapling                  = "dark_oak_sapling"
-	ItemDarkOakShelf                    = "dark_oak_shelf"
-	ItemDarkOakSign                     = "dark_oak_sign"
-	ItemDarkOakSlab                     = "dark_oak_slab"
-	ItemDarkOakStairs                   = "dark_oak_stairs"
-	ItemDarkOakTrapdoor                 = "dark_oak_trapdoor"
-	ItemDarkOakWood                     = "dark_oak_wood"
-	ItemDarkPrismarine                  = "dark_prismarine"
-	ItemDarkPrismarineSlab              = "dark_prismarine_slab"
-	ItemDarkPrismarineStairs            = "dark_prismarine_stairs"
-	ItemDaylightDetector                = "daylight_detector"
-	ItemDeadBrainCoral                  = "dead_brain_coral"
-	ItemDeadBrainCoralBlock             = "dead_brain_coral_block"
-	ItemDeadBrainCoralFan               = "dead_brain_coral_fan"
-	ItemDeadBubbleCoral                 = "dead_bubble_coral"
-	ItemDeadBubbleCoralBlock            = "dead_bubble_coral_block"
-	ItemDeadBubbleCoralFan              = "dead_bubble_coral_fan"
-	ItemDeadBush                        = "dead_bush"
-	ItemDeadFireCoral                   = "dead_fire_coral"
-	ItemDeadFireCoralBlock              = "dead_fire_coral_block"
-	ItemDeadFireCoralFan                = "dead_fire_coral_fan"
-	ItemDeadHornCoral                   = "dead_horn_coral"
-	ItemDeadHornCoralBlock              = "dead_horn_coral_block"
-	ItemDeadHornCoralFan                = "dead_horn_coral_fan"
-	ItemDeadTubeCoral                   = "dead_tube_coral"
-	ItemDeadTubeCoralBlock              = "dead_tube_coral_block"
-	ItemDeadTubeCoralFan                = "dead_tube_coral_fan"
-	ItemDebugStick                      = "debug_stick"
-	ItemDecoratedPot                    = "decorated_pot"
-	ItemDeepslate                       = "deepslate"
-	ItemDeepslateBrickSlab              = "deepslate_brick_slab"
-	ItemDeepslateBrickStairs            = "deepslate_brick_stairs"
-	ItemDeepslateBrickWall              = "deepslate_brick_wall"
-	ItemDeepslateBricks                 = "deepslate_bricks"
-	ItemDeepslateCoalOre                = "deepslate_coal_ore"
-	ItemDeepslateCopperOre              = "deepslate_copper_ore"
-	ItemDeepslateDiamondOre             = "deepslate_diamond_ore"
-	ItemDeepslateEmeraldOre             = "deepslate_emerald_ore"
-	ItemDeepslateGoldOre                = "deepslate_gold_ore"
-	ItemDeepslateIronOre                = "deepslate_iron_ore"
-	ItemDeepslateLapisOre               = "deepslate_lapis_ore"
-	ItemDeepslateRedstoneOre            = "deepslate_redstone_ore"
-	ItemDeepslateTileSlab               = "deepslate_tile_slab"
-	ItemDeepslateTileStairs             = "deepslate_tile_stairs"
-	ItemDeepslateTileWall               = "deepslate_tile_wall"
-	ItemDeepslateTiles                  = "deepslate_tiles"
-	ItemDetectorRail                    = "detector_rail"
-	ItemDiamond                         = "diamond"
-	ItemDiamondAxe                      = "diamond_axe"
-	ItemDiamondBlock                    = "diamond_block"
-	ItemDiamondBoots                    = "diamond_boots"
-	ItemDiamondChestplate               = "diamond_chestplate"
-	ItemDiamondHelmet                   = "diamond_helmet"
-	ItemDiamondHoe                      = "diamond_hoe"
-	ItemDiamondHorseArmor               = "diamond_horse_armor"
-	ItemDiamondLeggings                 = "diamond_leggings"
-	ItemDiamondOre                      = "diamond_ore"
-	ItemDiamondPickaxe                  = "diamond_pickaxe"
-	ItemDiamondShovel                   = "diamond_shovel"
-	ItemDiamondSpear                    = "diamond_spear"
-	ItemDiamondSword                    = "diamond_sword"
-	ItemDiorite                         = "diorite"
-	ItemDioriteSlab                     = "diorite_slab"
-	ItemDioriteStairs                   = "diorite_stairs"
-	ItemDioriteWall                     = "diorite_wall"
-	ItemDirt                            = "dirt"
-	ItemDirtPath                        = "dirt_path"
-	ItemDispenser                       = "dispenser"
-	ItemDolphinSpawnEgg                 = "dolphin_spawn_egg"
-	ItemDonkeySpawnEgg                  = "donkey_spawn_egg"
-	ItemDragonBreath                    = "dragon_breath"
-	ItemDragonEgg                       = "dragon_egg"
-	ItemDragonHead                      = "dragon_head"
-	ItemDriedGhast                      = "dried_ghast"
-	ItemDriedKelp                       = "dried_kelp"
-	ItemDriedKelpBlock                  = "dried_kelp_block"
-	ItemDripstoneBlock                  = "dripstone_block"
-	ItemDropper                         = "dropper"
-	ItemDrownedSpawnEgg                 = "drowned_spawn_egg"
-	ItemEchoShard                       = "echo_shard"
-	ItemEgg                             = "egg"
-	ItemElderGuardianSpawnEgg           = "elder_guardian_spawn_egg"
-	ItemElytra                          = "elytra"
-	ItemEmerald                         = "emerald"
-	ItemEmeraldBlock                    = "emerald_block"
-	ItemEmeraldOre                      = "emerald_ore"
-	ItemEnchantedBook                   = "enchanted_book"
-	ItemEnchantedGoldenApple            = "enchanted_golden_apple"
-	ItemEnchantingTable                 = "enchanting_table"
-	ItemEndCrystal                      = "end_crystal"
-	ItemEndPortalFrame                  = "end_portal_frame"
-	ItemEndRod                          = "end_rod"
-	ItemEndStone                        = "end_stone"
-	ItemEndStoneBrickSlab               = "end_stone_brick_slab"
-	ItemEndStoneBrickStairs             = "end_stone_brick_stairs"
-	ItemEndStoneBrickWall               = "end_stone_brick_wall"
-	ItemEndStoneBricks                  = "end_stone_bricks"
-	ItemEnderChest                      = "ender_chest"
-	ItemEnderEye                        = "ender_eye"
-	ItemEnderPearl                      = "ender_pearl"
-	ItemEndermanSpawnEgg                = "enderman_spawn_egg"
-	ItemEndermiteSpawnEgg               = "endermite_spawn_egg"
-	ItemEvokerSpawnEgg                  = "evoker_spawn_egg"
-	ItemExperienceBottle                = "experience_bottle"
-	ItemExposedChiseledCopper           = "exposed_chiseled_copper"
-	ItemExposedCopper                   = "exposed_copper"
-	ItemExposedCopperBars               = "exposed_copper_bars"
-	ItemExposedCopperBulb               = "exposed_copper_bulb"
-	ItemExposedCopperChain              = "exposed_copper_chain"
-	ItemExposedCopperChest              = "exposed_copper_chest"
-	ItemExposedCopperDoor               = "exposed_copper_door"
-	ItemExposedCopperGolemStatue        = "exposed_copper_golem_statue"
-	ItemExposedCopperGrate              = "exposed_copper_grate"
-	ItemExposedCopperLantern            = "exposed_copper_lantern"
-	ItemExposedCopperTrapdoor           = "exposed_copper_trapdoor"
-	ItemExposedCutCopper                = "exposed_cut_copper"
-	ItemExposedCutCopperSlab            = "exposed_cut_copper_slab"
-	ItemExposedCutCopperStairs          = "exposed_cut_copper_stairs"
-	ItemExposedLightningRod             = "exposed_lightning_rod"
-	ItemFarmland                        = "farmland"
-	ItemFeather                         = "feather"
-	ItemFermentedSpiderEye              = "fermented_spider_eye"
-	ItemFern                            = "fern"
-	ItemFilledMap                       = "filled_map"
-	ItemFireCharge                      = "fire_charge"
-	ItemFireCoral                       = "fire_coral"
-	ItemFireCoralBlock                  = "fire_coral_block"
-	ItemFireCoralFan                    = "fire_coral_fan"
-	ItemFireflyBush                     = "firefly_bush"
-	ItemFireworkRocket                  = "firework_rocket"
-	ItemFireworkStar                    = "firework_star"
-	ItemFishingRod                      = "fishing_rod"
-	ItemFletchingTable                  = "fletching_table"
-	ItemFlint                           = "flint"
-	ItemFlintAndSteel                   = "flint_and_steel"
-	ItemFlowerBannerPattern             = "flower_banner_pattern"
-	ItemFlowerPot                       = "flower_pot"
-	ItemFloweringAzalea                 = "flowering_azalea"
-	ItemFloweringAzaleaLeaves           = "flowering_azalea_leaves"
-	ItemFoxSpawnEgg                     = "fox_spawn_egg"
-	ItemFrogspawn                       = "frogspawn"
-	ItemFurnace                         = "furnace"
-	ItemFurnaceMinecart                 = "furnace_minecart"
-	ItemGhastSpawnEgg                   = "ghast_spawn_egg"
-	ItemGhastTear                       = "ghast_tear"
-	ItemGildedBlackstone                = "gilded_blackstone"
-	ItemGlass                           = "glass"
-	ItemGlassBottle                     = "glass_bottle"
-	ItemGlassPane                       = "glass_pane"
-	ItemGlisteringMelonSlice            = "glistering_melon_slice"
-	ItemGlobeBannerPattern              = "globe_banner_pattern"
-	ItemGlowBerries                     = "glow_berries"
-	ItemGlowInkSac                      = "glow_ink_sac"
-	ItemGlowItemFrame                   = "glow_item_frame"
-	ItemGlowLichen                      = "glow_lichen"
-	ItemGlowSquidSpawnEgg               = "glow_squid_spawn_egg"
-	ItemGlowstone                       = "glowstone"
-	ItemGlowstoneDust                   = "glowstone_dust"
-	ItemGoatHorn                        = "goat_horn"
-	ItemGoatSpawnEgg                    = "goat_spawn_egg"
-	ItemGoldBlock                       = "gold_block"
-	ItemGoldIngot                       = "gold_ingot"
-	ItemGoldNugget                      = "gold_nugget"
-	ItemGoldOre                         = "gold_ore"
-	ItemGoldenApple                     = "golden_apple"
-	ItemGoldenAxe                       = "golden_axe"
-	ItemGoldenBoots                     = "golden_boots"
-	ItemGoldenCarrot                    = "golden_carrot"
-	ItemGoldenChestplate                = "golden_chestplate"
-	ItemGoldenDandelion                 = "golden_dandelion"
-	ItemGoldenHelmet                    = "golden_helmet"
-	ItemGoldenHoe                       = "golden_hoe"
-	ItemGoldenHorseArmor                = "golden_horse_armor"
-	ItemGoldenLeggings                  = "golden_leggings"
-	ItemGoldenPickaxe                   = "golden_pickaxe"
-	ItemGoldenShovel                    = "golden_shovel"
-	ItemGoldenSpear                     = "golden_spear"
-	ItemGoldenSword                     = "golden_sword"
-	ItemGranite                         = "granite"
-	ItemGraniteSlab                     = "granite_slab"
-	ItemGraniteStairs                   = "granite_stairs"
-	ItemGraniteWall                     = "granite_wall"
-	ItemGrass                           = "grass"
-	ItemGrassBlock                      = "grass_block"
-	ItemGravel                          = "gravel"
-	ItemGrayBanner                      = "gray_banner"
-	ItemGrayBed                         = "gray_bed"
-	ItemGrayCandle                      = "gray_candle"
-	ItemGrayCarpet                      = "gray_carpet"
-	ItemGrayConcrete                    = "gray_concrete"
-	ItemGrayConcretePowder              = "gray_concrete_powder"
-	ItemGrayConcreteSlab                = "gray_concrete_slab"
-	ItemGrayConcreteStairs              = "gray_concrete_stairs"
-	ItemGrayDye                         = "gray_dye"
-	ItemGrayGlazedTerracotta            = "gray_glazed_terracotta"
-	ItemGrayShulkerBox                  = "gray_shulker_box"
-	ItemGrayStainedGlass                = "gray_stained_glass"
-	ItemGrayStainedGlassPane            = "gray_stained_glass_pane"
-	ItemGrayTerracotta                  = "gray_terracotta"
-	ItemGrayWool                        = "gray_wool"
-	ItemGrayWoolSlab                    = "gray_wool_slab"
-	ItemGrayWoolStairs                  = "gray_wool_stairs"
-	ItemGreenBanner                     = "green_banner"
-	ItemGreenBed                        = "green_bed"
-	ItemGreenCandle                     = "green_candle"
-	ItemGreenCarpet                     = "green_carpet"
-	ItemGreenConcrete                   = "green_concrete"
-	ItemGreenConcretePowder             = "green_concrete_powder"
-	ItemGreenConcreteSlab               = "green_concrete_slab"
-	ItemGreenConcreteStairs             = "green_concrete_stairs"
-	ItemGreenDye                        = "green_dye"
-	ItemGreenGlazedTerracotta           = "green_glazed_terracotta"
-	ItemGreenShulkerBox                 = "green_shulker_box"
-	ItemGreenStainedGlass               = "green_stained_glass"
-	ItemGreenStainedGlassPane           = "green_stained_glass_pane"
-	ItemGreenTerracotta                 = "green_terracotta"
-	ItemGreenWool                       = "green_wool"
-	ItemGreenWoolSlab                   = "green_wool_slab"
-	ItemGreenWoolStairs                 = "green_wool_stairs"
-	ItemGrindstone                      = "grindstone"
-	ItemGuardianSpawnEgg                = "guardian_spawn_egg"
-	ItemGunpowder                       = "gunpowder"
-	ItemHangingRoots                    = "hanging_roots"
-	ItemHayBlock                        = "hay_block"
-	ItemHeartOfTheSea                   = "heart_of_the_sea"
-	ItemHeavyCore                       = "heavy_core"
-	ItemHeavyWeightedPressurePlate      = "heavy_weighted_pressure_plate"
-	ItemHoglinSpawnEgg                  = "hoglin_spawn_egg"
-	ItemHoneyBlock                      = "honey_block"
-	ItemHoneyBottle                     = "honey_bottle"
-	ItemHoneycomb                       = "honeycomb"
-	ItemHoneycombBlock                  = "honeycomb_block"
-	ItemHopper                          = "hopper"
-	ItemHopperMinecart                  = "hopper_minecart"
-	ItemHornCoral                       = "horn_coral"
-	ItemHornCoralBlock                  = "horn_coral_block"
-	ItemHornCoralFan                    = "horn_coral_fan"
-	ItemHorseSpawnEgg                   = "horse_spawn_egg"
-	ItemHuskSpawnEgg                    = "husk_spawn_egg"
-	ItemIce                             = "ice"
-	ItemIceBall                         = "ice_ball"
-	ItemIceCrystal                      = "ice_crystal"
-	ItemIcicle                          = "icicle"
-	ItemInfestedChiseledStoneBricks     = "infested_chiseled_stone_bricks"
-	ItemInfestedCobblestone             = "infested_cobblestone"
-	ItemInfestedCrackedStoneBricks      = "infested_cracked_stone_bricks"
-	ItemInfestedDeepslate               = "infested_deepslate"
-	ItemInfestedMossyStoneBricks        = "infested_mossy_stone_bricks"
-	ItemInfestedStone                   = "infested_stone"
-	ItemInfestedStoneBricks             = "infested_stone_bricks"
-	ItemInkSac                          = "ink_sac"
-	ItemIronAxe                         = "iron_axe"
-	ItemIronBars                        = "iron_bars"
-	ItemIronBlock                       = "iron_block"
-	ItemIronBoots                       = "iron_boots"
-	ItemIronChestplate                  = "iron_chestplate"
-	ItemIronDoor                        = "iron_door"
-	ItemIronHelmet                      = "iron_helmet"
-	ItemIronHoe                         = "iron_hoe"
-	ItemIronHorseArmor                  = "iron_horse_armor"
-	ItemIronIngot                       = "iron_ingot"
-	ItemIronLeggings                    = "iron_leggings"
-	ItemIronNugget                      = "iron_nugget"
-	ItemIronOre                         = "iron_ore"
-	ItemIronPickaxe                     = "iron_pickaxe"
-	ItemIronShovel                      = "iron_shovel"
-	ItemIronSpear                       = "iron_spear"
-	ItemIronSword                       = "iron_sword"
-	ItemIronTrapdoor                    = "iron_trapdoor"
-	ItemItemFrame                       = "item_frame"
-	ItemJackOLantern                    = "jack_o_lantern"
-	ItemJigsaw                          = "jigsaw"
-	ItemJukebox                         = "jukebox"
-	ItemJungleBoat                      = "jungle_boat"
-	ItemJungleButton                    = "jungle_button"
-	ItemJungleDoor                      = "jungle_door"
-	ItemJungleFence                     = "jungle_fence"
-	ItemJungleFenceGate                 = "jungle_fence_gate"
-	ItemJungleHangingSign               = "jungle_hanging_sign"
-	ItemJungleLeaves                    = "jungle_leaves"
-	ItemJungleLog                       = "jungle_log"
-	ItemJunglePlanks                    = "jungle_planks"
-	ItemJunglePressurePlate             = "jungle_pressure_plate"
-	ItemJungleSapling                   = "jungle_sapling"
-	ItemJungleShelf                     = "jungle_shelf"
-	ItemJungleSign                      = "jungle_sign"
-	ItemJungleSlab                      = "jungle_slab"
-	ItemJungleStairs                    = "jungle_stairs"
-	ItemJungleTrapdoor                  = "jungle_trapdoor"
-	ItemJungleWood                      = "jungle_wood"
-	ItemKelp                            = "kelp"
-	ItemKnowledgeBook                   = "knowledge_book"
-	ItemLadder                          = "ladder"
-	ItemLantern                         = "lantern"
-	ItemLapisBlock                      = "lapis_block"
-	ItemLapisLazuli                     = "lapis_lazuli"
-	ItemLapisOre                        = "lapis_ore"
-	ItemLargeAmethystBud                = "large_amethyst_bud"
-	ItemLargeFern                       = "large_fern"
-	ItemLavaBucket                      = "lava_bucket"
-	ItemLead                            = "lead"
-	ItemLeafLitter                      = "leaf_litter"
-	ItemLeather                         = "leather"
-	ItemLeatherBoots                    = "leather_boots"
-	ItemLeatherChestplate               = "leather_chestplate"
-	ItemLeatherHelmet                   = "leather_helmet"
-	ItemLeatherHorseArmor               = "leather_horse_armor"
-	ItemLeatherLeggings                 = "leather_leggings"
-	ItemLectern                         = "lectern"
-	ItemLever                           = "lever"
-	ItemLight                           = "light"
-	ItemLightBlueBanner                 = "light_blue_banner"
-	ItemLightBlueBed                    = "light_blue_bed"
-	ItemLightBlueCandle                 = "light_blue_candle"
-	ItemLightBlueCarpet                 = "light_blue_carpet"
-	ItemLightBlueConcrete               = "light_blue_concrete"
-	ItemLightBlueConcretePowder         = "light_blue_concrete_powder"
-	ItemLightBlueConcreteSlab           = "light_blue_concrete_slab"
-	ItemLightBlueConcreteStairs         = "light_blue_concrete_stairs"
-	ItemLightBlueDye                    = "light_blue_dye"
-	ItemLightBlueGlazedTerracotta       = "light_blue_glazed_terracotta"
-	ItemLightBlueShulkerBox             = "light_blue_shulker_box"
-	ItemLightBlueStainedGlass           = "light_blue_stained_glass"
-	ItemLightBlueStainedGlassPane       = "light_blue_stained_glass_pane"
-	ItemLightBlueTerracotta             = "light_blue_terracotta"
-	ItemLightBlueWool                   = "light_blue_wool"
-	ItemLightBlueWoolSlab               = "light_blue_wool_slab"
-	ItemLightBlueWoolStairs             = "light_blue_wool_stairs"
-	ItemLightGrayBanner                 = "light_gray_banner"
-	ItemLightGrayBed                    = "light_gray_bed"
-	ItemLightGrayCandle                 = "light_gray_candle"
-	ItemLightGrayCarpet                 = "light_gray_carpet"
-	ItemLightGrayConcrete               = "light_gray_concrete"
-	ItemLightGrayConcretePowder         = "light_gray_concrete_powder"
-	ItemLightGrayConcreteSlab           = "light_gray_concrete_slab"
-	ItemLightGrayConcreteStairs         = "light_gray_concrete_stairs"
-	ItemLightGrayDye                    = "light_gray_dye"
-	ItemLightGrayGlazedTerracotta       = "light_gray_glazed_terracotta"
-	ItemLightGrayShulkerBox             = "light_gray_shulker_box"
-	ItemLightGrayStainedGlass           = "light_gray_stained_glass"
-	ItemLightGrayStainedGlassPane       = "light_gray_stained_glass_pane"
-	ItemLightGrayTerracotta             = "light_gray_terracotta"
-	ItemLightGrayWool                   = "light_gray_wool"
-	ItemLightGrayWoolSlab               = "light_gray_wool_slab"
-	ItemLightGrayWoolStairs             = "light_gray_wool_stairs"
-	ItemLightWeightedPressurePlate      = "light_weighted_pressure_plate"
-	ItemLightningRod                    = "lightning_rod"
-	ItemLilac                           = "lilac"
-	ItemLilyOfTheValley                 = "lily_of_the_valley"
-	ItemLilyPad                         = "lily_pad"
-	ItemLimeBanner                      = "lime_banner"
-	ItemLimeBed                         = "lime_bed"
-	ItemLimeCandle                      = "lime_candle"
-	ItemLimeCarpet                      = "lime_carpet"
-	ItemLimeConcrete                    = "lime_concrete"
-	ItemLimeConcretePowder              = "lime_concrete_powder"
-	ItemLimeConcreteSlab                = "lime_concrete_slab"
-	ItemLimeConcreteStairs              = "lime_concrete_stairs"
-	ItemLimeDye                         = "lime_dye"
-	ItemLimeGlazedTerracotta            = "lime_glazed_terracotta"
-	ItemLimeShulkerBox                  = "lime_shulker_box"
-	ItemLimeStainedGlass                = "lime_stained_glass"
-	ItemLimeStainedGlassPane            = "lime_stained_glass_pane"
-	ItemLimeTerracotta                  = "lime_terracotta"
-	ItemLimeWool                        = "lime_wool"
-	ItemLimeWoolSlab                    = "lime_wool_slab"
-	ItemLimeWoolStairs                  = "lime_wool_stairs"
-	ItemLingeringPotion                 = "lingering_potion"
-	ItemLlamaSpawnEgg                   = "llama_spawn_egg"
-	ItemLodestone                       = "lodestone"
-	ItemLoom                            = "loom"
-	ItemMace                            = "mace"
-	ItemMagentaBanner                   = "magenta_banner"
-	ItemMagentaBed                      = "magenta_bed"
-	ItemMagentaCandle                   = "magenta_candle"
-	ItemMagentaCarpet                   = "magenta_carpet"
-	ItemMagentaConcrete                 = "magenta_concrete"
-	ItemMagentaConcretePowder           = "magenta_concrete_powder"
-	ItemMagentaConcreteSlab             = "magenta_concrete_slab"
-	ItemMagentaConcreteStairs           = "magenta_concrete_stairs"
-	ItemMagentaDye                      = "magenta_dye"
-	ItemMagentaGlazedTerracotta         = "magenta_glazed_terracotta"
-	ItemMagentaShulkerBox               = "magenta_shulker_box"
-	ItemMagentaStainedGlass             = "magenta_stained_glass"
-	ItemMagentaStainedGlassPane         = "magenta_stained_glass_pane"
-	ItemMagentaTerracotta               = "magenta_terracotta"
-	ItemMagentaWool                     = "magenta_wool"
-	ItemMagentaWoolSlab                 = "magenta_wool_slab"
-	ItemMagentaWoolStairs               = "magenta_wool_stairs"
-	ItemMagmaBlock                      = "magma_block"
-	ItemMagmaCream                      = "magma_cream"
-	ItemMagmaCubeSpawnEgg               = "magma_cube_spawn_egg"
-	ItemMangroveButton                  = "mangrove_button"
-	ItemMangroveDoor                    = "mangrove_door"
-	ItemMangroveFence                   = "mangrove_fence"
-	ItemMangroveFenceGate               = "mangrove_fence_gate"
-	ItemMangroveHangingSign             = "mangrove_hanging_sign"
-	ItemMangroveLeaves                  = "mangrove_leaves"
-	ItemMangroveLog                     = "mangrove_log"
-	ItemMangrovePlanks                  = "mangrove_planks"
-	ItemMangrovePressurePlate           = "mangrove_pressure_plate"
-	ItemMangrovePropagule               = "mangrove_propagule"
-	ItemMangroveRoots                   = "mangrove_roots"
-	ItemMangroveShelf                   = "mangrove_shelf"
-	ItemMangroveSign                    = "mangrove_sign"
-	ItemMangroveSlab                    = "mangrove_slab"
-	ItemMangroveStairs                  = "mangrove_stairs"
-	ItemMangroveTrapdoor                = "mangrove_trapdoor"
-	ItemMangroveWood                    = "mangrove_wood"
-	ItemMap                             = "map"
-	ItemMediumAmethystBud               = "medium_amethyst_bud"
-	ItemMelon                           = "melon"
-	ItemMelonSeeds                      = "melon_seeds"
-	ItemMelonSlice                      = "melon_slice"
-	ItemMilkBucket                      = "milk_bucket"
-	ItemMinecart                        = "minecart"
-	ItemMojangBannerPattern             = "mojang_banner_pattern"
-	ItemMooshroomSpawnEgg               = "mooshroom_spawn_egg"
-	ItemMossBlock                       = "moss_block"
-	ItemMossCarpet                      = "moss_carpet"
-	ItemMossyCobblestone                = "mossy_cobblestone"
-	ItemMossyCobblestoneSlab            = "mossy_cobblestone_slab"
-	ItemMossyCobblestoneStairs          = "mossy_cobblestone_stairs"
-	ItemMossyCobblestoneWall            = "mossy_cobblestone_wall"
-	ItemMossyStoneBrickSlab             = "mossy_stone_brick_slab"
-	ItemMossyStoneBrickStairs           = "mossy_stone_brick_stairs"
-	ItemMossyStoneBrickWall             = "mossy_stone_brick_wall"
-	ItemMossyStoneBricks                = "mossy_stone_bricks"
-	ItemMud                             = "mud"
-	ItemMudBrickSlab                    = "mud_brick_slab"
-	ItemMudBrickStairs                  = "mud_brick_stairs"
-	ItemMudBrickWall                    = "mud_brick_wall"
-	ItemMudBricks                       = "mud_bricks"
-	ItemMuddyMangroveRoots              = "muddy_mangrove_roots"
-	ItemMuleSpawnEgg                    = "mule_spawn_egg"
-	ItemMushroomStem                    = "mushroom_stem"
-	ItemMushroomStew                    = "mushroom_stew"
-	ItemMusicDisc11                     = "music_disc_11"
-	ItemMusicDisc13                     = "music_disc_13"
-	ItemMusicDiscBlocks                 = "music_disc_blocks"
-	ItemMusicDiscCat                    = "music_disc_cat"
-	ItemMusicDiscChirp                  = "music_disc_chirp"
-	ItemMusicDiscFar                    = "music_disc_far"
-	ItemMusicDiscMall                   = "music_disc_mall"
-	ItemMusicDiscMellohi                = "music_disc_mellohi"
-	ItemMusicDiscOtherside              = "music_disc_otherside"
-	ItemMusicDiscPigstep                = "music_disc_pigstep"
-	ItemMusicDiscStal                   = "music_disc_stal"
-	ItemMusicDiscStrad                  = "music_disc_strad"
-	ItemMusicDiscWait                   = "music_disc_wait"
-	ItemMusicDiscWard                   = "music_disc_ward"
-	ItemMutton                          = "mutton"
-	ItemMycelium                        = "mycelium"
-	ItemNameTag                         = "name_tag"
-	ItemNautilusShell                   = "nautilus_shell"
-	ItemNetherBrick                     = "nether_brick"
-	ItemNetherBrickFence                = "nether_brick_fence"
-	ItemNetherBrickSlab                 = "nether_brick_slab"
-	ItemNetherBrickStairs               = "nether_brick_stairs"
-	ItemNetherBrickWall                 = "nether_brick_wall"
-	ItemNetherBricks                    = "nether_bricks"
-	ItemNetherGoldOre                   = "nether_gold_ore"
-	ItemNetherQuartzOre                 = "nether_quartz_ore"
-	ItemNetherSprouts                   = "nether_sprouts"
-	ItemNetherStar                      = "nether_star"
-	ItemNetherWart                      = "nether_wart"
-	ItemNetherWartBlock                 = "nether_wart_block"
-	ItemNetheriteAxe                    = "netherite_axe"
-	ItemNetheriteBlock                  = "netherite_block"
-	ItemNetheriteBoots                  = "netherite_boots"
-	ItemNetheriteChestplate             = "netherite_chestplate"
-	ItemNetheriteHelmet                 = "netherite_helmet"
-	ItemNetheriteHoe                    = "netherite_hoe"
-	ItemNetheriteIngot                  = "netherite_ingot"
-	ItemNetheriteLeggings               = "netherite_leggings"
-	ItemNetheritePickaxe                = "netherite_pickaxe"
-	ItemNetheriteScrap                  = "netherite_scrap"
-	ItemNetheriteShovel                 = "netherite_shovel"
-	ItemNetheriteSpear                  = "netherite_spear"
-	ItemNetheriteSword                  = "netherite_sword"
-	ItemNetherrack                      = "netherrack"
-	ItemNoteBlock                       = "note_block"
-	ItemOakBoat                         = "oak_boat"
-	ItemOakButton                       = "oak_button"
-	ItemOakDoor                         = "oak_door"
-	ItemOakFence                        = "oak_fence"
-	ItemOakFenceGate                    = "oak_fence_gate"
-	ItemOakHangingSign                  = "oak_hanging_sign"
-	ItemOakLeaves                       = "oak_leaves"
-	ItemOakLog                          = "oak_log"
-	ItemOakPlanks                       = "oak_planks"
-	ItemOakPressurePlate                = "oak_pressure_plate"
-	ItemOakSapling                      = "oak_sapling"
-	ItemOakShelf                        = "oak_shelf"
-	ItemOakSign                         = "oak_sign"
-	ItemOakSlab                         = "oak_slab"
-	ItemOakStairs                       = "oak_stairs"
-	ItemOakTrapdoor                     = "oak_trapdoor"
-	ItemOakWood                         = "oak_wood"
-	ItemObserver                        = "observer"
-	ItemObsidian                        = "obsidian"
-	ItemOcelotSpawnEgg                  = "ocelot_spawn_egg"
-	ItemOchreFroglight                  = "ochre_froglight"
-	ItemOpenEyeblossom                  = "open_eyeblossom"
-	ItemOrangeBanner                    = "orange_banner"
-	ItemOrangeBed                       = "orange_bed"
-	ItemOrangeCandle                    = "orange_candle"
-	ItemOrangeCarpet                    = "orange_carpet"
-	ItemOrangeConcrete                  = "orange_concrete"
-	ItemOrangeConcretePowder            = "orange_concrete_powder"
-	ItemOrangeConcreteSlab              = "orange_concrete_slab"
-	ItemOrangeConcreteStairs            = "orange_concrete_stairs"
-	ItemOrangeDye                       = "orange_dye"
-	ItemOrangeGlazedTerracotta          = "orange_glazed_terracotta"
-	ItemOrangePoplarLeaves              = "orange_poplar_leaves"
-	ItemOrangeShulkerBox                = "orange_shulker_box"
-	ItemOrangeStainedGlass              = "orange_stained_glass"
-	ItemOrangeStainedGlassPane          = "orange_stained_glass_pane"
-	ItemOrangeTerracotta                = "orange_terracotta"
-	ItemOrangeTulip                     = "orange_tulip"
-	ItemOrangeWool                      = "orange_wool"
-	ItemOrangeWoolSlab                  = "orange_wool_slab"
-	ItemOrangeWoolStairs                = "orange_wool_stairs"
-	ItemOxeyeDaisy                      = "oxeye_daisy"
-	ItemOxidizedChiseledCopper          = "oxidized_chiseled_copper"
-	ItemOxidizedCopper                  = "oxidized_copper"
-	ItemOxidizedCopperBars              = "oxidized_copper_bars"
-	ItemOxidizedCopperBulb              = "oxidized_copper_bulb"
-	ItemOxidizedCopperChain             = "oxidized_copper_chain"
-	ItemOxidizedCopperChest             = "oxidized_copper_chest"
-	ItemOxidizedCopperDoor              = "oxidized_copper_door"
-	ItemOxidizedCopperGolemStatue       = "oxidized_copper_golem_statue"
-	ItemOxidizedCopperGrate             = "oxidized_copper_grate"
-	ItemOxidizedCopperLantern           = "oxidized_copper_lantern"
-	ItemOxidizedCopperTrapdoor          = "oxidized_copper_trapdoor"
-	ItemOxidizedCutCopper               = "oxidized_cut_copper"
-	ItemOxidizedCutCopperSlab           = "oxidized_cut_copper_slab"
-	ItemOxidizedCutCopperStairs         = "oxidized_cut_copper_stairs"
-	ItemOxidizedLightningRod            = "oxidized_lightning_rod"
-	ItemPackedIce                       = "packed_ice"
-	ItemPackedIceBrickSlab              = "packed_ice_brick_slab"
-	ItemPackedIceBrickStairs            = "packed_ice_brick_stairs"
-	ItemPackedIceBrickWall              = "packed_ice_brick_wall"
-	ItemPackedIceBricks                 = "packed_ice_bricks"
-	ItemPackedMud                       = "packed_mud"
-	ItemPainting                        = "painting"
-	ItemPaleHangingMoss                 = "pale_hanging_moss"
-	ItemPaleMossBlock                   = "pale_moss_block"
-	ItemPaleMossCarpet                  = "pale_moss_carpet"
-	ItemPaleOakButton                   = "pale_oak_button"
-	ItemPaleOakDoor                     = "pale_oak_door"
-	ItemPaleOakFence                    = "pale_oak_fence"
-	ItemPaleOakFenceGate                = "pale_oak_fence_gate"
-	ItemPaleOakHangingSign              = "pale_oak_hanging_sign"
-	ItemPaleOakLeaves                   = "pale_oak_leaves"
-	ItemPaleOakLog                      = "pale_oak_log"
-	ItemPaleOakPlanks                   = "pale_oak_planks"
-	ItemPaleOakPressurePlate            = "pale_oak_pressure_plate"
-	ItemPaleOakSapling                  = "pale_oak_sapling"
-	ItemPaleOakShelf                    = "pale_oak_shelf"
-	ItemPaleOakSign                     = "pale_oak_sign"
-	ItemPaleOakSlab                     = "pale_oak_slab"
-	ItemPaleOakStairs                   = "pale_oak_stairs"
-	ItemPaleOakTrapdoor                 = "pale_oak_trapdoor"
-	ItemPaleOakWood                     = "pale_oak_wood"
-	ItemPandaSpawnEgg                   = "panda_spawn_egg"
-	ItemPaper                           = "paper"
-	ItemParrotSpawnEgg                  = "parrot_spawn_egg"
-	ItemPearlescentFroglight            = "pearlescent_froglight"
-	ItemPeony                           = "peony"
-	ItemPetrifiedOakSlab                = "petrified_oak_slab"
-	ItemPhantomMembrane                 = "phantom_membrane"
-	ItemPhantomSpawnEgg                 = "phantom_spawn_egg"
-	ItemPigSpawnEgg                     = "pig_spawn_egg"
-	ItemPiglinBannerPattern             = "piglin_banner_pattern"
-	ItemPiglinBruteSpawnEgg             = "piglin_brute_spawn_egg"
-	ItemPiglinHead                      = "piglin_head"
-	ItemPiglinSpawnEgg                  = "piglin_spawn_egg"
-	ItemPillagerSpawnEgg                = "pillager_spawn_egg"
-	ItemPinkBanner                      = "pink_banner"
-	ItemPinkBed                         = "pink_bed"
-	ItemPinkCandle                      = "pink_candle"
-	ItemPinkCarpet                      = "pink_carpet"
-	ItemPinkConcrete                    = "pink_concrete"
-	ItemPinkConcretePowder              = "pink_concrete_powder"
-	ItemPinkConcreteSlab                = "pink_concrete_slab"
-	ItemPinkConcreteStairs              = "pink_concrete_stairs"
-	ItemPinkDye                         = "pink_dye"
-	ItemPinkGlazedTerracotta            = "pink_glazed_terracotta"
-	ItemPinkPetals                      = "pink_petals"
-	ItemPinkShulkerBox                  = "pink_shulker_box"
-	ItemPinkStainedGlass                = "pink_stained_glass"
-	ItemPinkStainedGlassPane            = "pink_stained_glass_pane"
-	ItemPinkTerracotta                  = "pink_terracotta"
-	ItemPinkTulip                       = "pink_tulip"
-	ItemPinkWool                        = "pink_wool"
-	ItemPinkWoolSlab                    = "pink_wool_slab"
-	ItemPinkWoolStairs                  = "pink_wool_stairs"
-	ItemPiston                          = "piston"
-	ItemPitcherPlant                    = "pitcher_plant"
-	ItemPlayerHead                      = "player_head"
-	ItemPodzol                          = "podzol"
-	ItemPointedDripstone                = "pointed_dripstone"
-	ItemPoisonousPotato                 = "poisonous_potato"
-	ItemPolarBearSpawnEgg               = "polar_bear_spawn_egg"
-	ItemPolishedAndesite                = "polished_andesite"
-	ItemPolishedAndesiteSlab            = "polished_andesite_slab"
-	ItemPolishedAndesiteStairs          = "polished_andesite_stairs"
-	ItemPolishedBasalt                  = "polished_basalt"
-	ItemPolishedBlackstone              = "polished_blackstone"
-	ItemPolishedBlackstoneBrickSlab     = "polished_blackstone_brick_slab"
-	ItemPolishedBlackstoneBrickStairs   = "polished_blackstone_brick_stairs"
-	ItemPolishedBlackstoneBrickWall     = "polished_blackstone_brick_wall"
-	ItemPolishedBlackstoneBricks        = "polished_blackstone_bricks"
-	ItemPolishedBlackstoneButton        = "polished_blackstone_button"
-	ItemPolishedBlackstonePressurePlate = "polished_blackstone_pressure_plate"
-	ItemPolishedBlackstoneSlab          = "polished_blackstone_slab"
-	ItemPolishedBlackstoneStairs        = "polished_blackstone_stairs"
-	ItemPolishedBlackstoneWall          = "polished_blackstone_wall"
-	ItemPolishedCalcite                 = "polished_calcite"
-	ItemPolishedCalciteBrickSlab        = "polished_calcite_brick_slab"
-	ItemPolishedCalciteBrickStairs      = "polished_calcite_brick_stairs"
-	ItemPolishedCalciteBrickWall        = "polished_calcite_brick_wall"
-	ItemPolishedCalciteBricks           = "polished_calcite_bricks"
-	ItemPolishedCalciteSlab             = "polished_calcite_slab"
-	ItemPolishedCalciteStairs           = "polished_calcite_stairs"
-	ItemPolishedCalciteWall             = "polished_calcite_wall"
-	ItemPolishedCinnabar                = "polished_cinnabar"
-	ItemPolishedCinnabarSlab            = "polished_cinnabar_slab"
-	ItemPolishedCinnabarStairs          = "polished_cinnabar_stairs"
-	ItemPolishedCinnabarWall            = "polished_cinnabar_wall"
-	ItemPolishedDeepslate               = "polished_deepslate"
-	ItemPolishedDeepslateSlab           = "polished_deepslate_slab"
-	ItemPolishedDeepslateStairs         = "polished_deepslate_stairs"
-	ItemPolishedDeepslateWall           = "polished_deepslate_wall"
-	ItemPolishedDiorite                 = "polished_diorite"
-	ItemPolishedDioriteSlab             = "polished_diorite_slab"
-	ItemPolishedDioriteStairs           = "polished_diorite_stairs"
-	ItemPolishedGranite                 = "polished_granite"
-	ItemPolishedGraniteSlab             = "polished_granite_slab"
-	ItemPolishedGraniteStairs           = "polished_granite_stairs"
-	ItemPolishedSulfur                  = "polished_sulfur"
-	ItemPolishedSulfurSlab              = "polished_sulfur_slab"
-	ItemPolishedSulfurStairs            = "polished_sulfur_stairs"
-	ItemPolishedSulfurWall              = "polished_sulfur_wall"
-	ItemPolishedTuff                    = "polished_tuff"
-	ItemPolishedTuffSlab                = "polished_tuff_slab"
-	ItemPolishedTuffStairs              = "polished_tuff_stairs"
-	ItemPolishedTuffWall                = "polished_tuff_wall"
-	ItemPoplarButton                    = "poplar_button"
-	ItemPoplarDoor                      = "poplar_door"
-	ItemPoplarFence                     = "poplar_fence"
-	ItemPoplarFenceGate                 = "poplar_fence_gate"
-	ItemPoplarHangingSign               = "poplar_hanging_sign"
-	ItemPoplarLog                       = "poplar_log"
-	ItemPoplarPlanks                    = "poplar_planks"
-	ItemPoplarPressurePlate             = "poplar_pressure_plate"
-	ItemPoplarSapling                   = "poplar_sapling"
-	ItemPoplarShelf                     = "poplar_shelf"
-	ItemPoplarSign                      = "poplar_sign"
-	ItemPoplarSlab                      = "poplar_slab"
-	ItemPoplarStairs                    = "poplar_stairs"
-	ItemPoplarTrapdoor                  = "poplar_trapdoor"
-	ItemPoplarWood                      = "poplar_wood"
-	ItemPoppedChorusFruit               = "popped_chorus_fruit"
-	ItemPoppy                           = "poppy"
-	ItemPorkchop                        = "porkchop"
-	ItemPotato                          = "potato"
-	ItemPotentSulfur                    = "potent_sulfur"
-	ItemPotion                          = "potion"
-	ItemPowderSnowBucket                = "powder_snow_bucket"
-	ItemPoweredRail                     = "powered_rail"
-	ItemPrismarine                      = "prismarine"
-	ItemPrismarineBrickSlab             = "prismarine_brick_slab"
-	ItemPrismarineBrickStairs           = "prismarine_brick_stairs"
-	ItemPrismarineBricks                = "prismarine_bricks"
-	ItemPrismarineCrystals              = "prismarine_crystals"
-	ItemPrismarineShard                 = "prismarine_shard"
-	ItemPrismarineSlab                  = "prismarine_slab"
-	ItemPrismarineStairs                = "prismarine_stairs"
-	ItemPrismarineWall                  = "prismarine_wall"
-	ItemPufferfish                      = "pufferfish"
-	ItemPufferfishBucket                = "pufferfish_bucket"
-	ItemPufferfishSpawnEgg              = "pufferfish_spawn_egg"
-	ItemPumpkin                         = "pumpkin"
-	ItemPumpkinPie                      = "pumpkin_pie"
-	ItemPumpkinSeeds                    = "pumpkin_seeds"
-	ItemPurpleBanner                    = "purple_banner"
-	ItemPurpleBed                       = "purple_bed"
-	ItemPurpleCandle                    = "purple_candle"
-	ItemPurpleCarpet                    = "purple_carpet"
-	ItemPurpleConcrete                  = "purple_concrete"
-	ItemPurpleConcretePowder            = "purple_concrete_powder"
-	ItemPurpleConcreteSlab              = "purple_concrete_slab"
-	ItemPurpleConcreteStairs            = "purple_concrete_stairs"
-	ItemPurpleDye                       = "purple_dye"
-	ItemPurpleGlazedTerracotta          = "purple_glazed_terracotta"
-	ItemPurpleShulkerBox                = "purple_shulker_box"
-	ItemPurpleStainedGlass              = "purple_stained_glass"
-	ItemPurpleStainedGlassPane          = "purple_stained_glass_pane"
-	ItemPurpleTerracotta                = "purple_terracotta"
-	ItemPurpleWool                      = "purple_wool"
-	ItemPurpleWoolSlab                  = "purple_wool_slab"
-	ItemPurpleWoolStairs                = "purple_wool_stairs"
-	ItemPurpurBlock                     = "purpur_block"
-	ItemPurpurPillar                    = "purpur_pillar"
-	ItemPurpurSlab                      = "purpur_slab"
-	ItemPurpurStairs                    = "purpur_stairs"
-	ItemQuartz                          = "quartz"
-	ItemQuartzBlock                     = "quartz_block"
-	ItemQuartzBricks                    = "quartz_bricks"
-	ItemQuartzPillar                    = "quartz_pillar"
-	ItemQuartzSlab                      = "quartz_slab"
-	ItemQuartzStairs                    = "quartz_stairs"
-	ItemRabbit                          = "rabbit"
-	ItemRabbitFoot                      = "rabbit_foot"
-	ItemRabbitHide                      = "rabbit_hide"
-	ItemRabbitSpawnEgg                  = "rabbit_spawn_egg"
-	ItemRabbitStew                      = "rabbit_stew"
-	ItemRail                            = "rail"
-	ItemRavagerSpawnEgg                 = "ravager_spawn_egg"
-	ItemRawCopper                       = "raw_copper"
-	ItemRawCopperBlock                  = "raw_copper_block"
-	ItemRawGold                         = "raw_gold"
-	ItemRawGoldBlock                    = "raw_gold_block"
-	ItemRawIron                         = "raw_iron"
-	ItemRawIronBlock                    = "raw_iron_block"
-	ItemRedBanner                       = "red_banner"
-	ItemRedBed                          = "red_bed"
-	ItemRedCandle                       = "red_candle"
-	ItemRedCarpet                       = "red_carpet"
-	ItemRedConcrete                     = "red_concrete"
-	ItemRedConcretePowder               = "red_concrete_powder"
-	ItemRedConcreteSlab                 = "red_concrete_slab"
-	ItemRedConcreteStairs               = "red_concrete_stairs"
-	ItemRedDye                          = "red_dye"
-	ItemRedGlazedTerracotta             = "red_glazed_terracotta"
-	ItemRedMushroom                     = "red_mushroom"
-	ItemRedMushroomBlock                = "red_mushroom_block"
-	ItemRedNetherBrickSlab              = "red_nether_brick_slab"
-	ItemRedNetherBrickStairs            = "red_nether_brick_stairs"
-	ItemRedNetherBrickWall              = "red_nether_brick_wall"
-	ItemRedNetherBricks                 = "red_nether_bricks"
-	ItemRedPoplarLeaves                 = "red_poplar_leaves"
-	ItemRedSand                         = "red_sand"
-	ItemRedSandstone                    = "red_sandstone"
-	ItemRedSandstoneSlab                = "red_sandstone_slab"
-	ItemRedSandstoneStairs              = "red_sandstone_stairs"
-	ItemRedSandstoneWall                = "red_sandstone_wall"
-	ItemRedShrub                        = "red_shrub"
-	ItemRedShulkerBox                   = "red_shulker_box"
-	ItemRedStainedGlass                 = "red_stained_glass"
-	ItemRedStainedGlassPane             = "red_stained_glass_pane"
-	ItemRedTerracotta                   = "red_terracotta"
-	ItemRedTulip                        = "red_tulip"
-	ItemRedWool                         = "red_wool"
-	ItemRedWoolSlab                     = "red_wool_slab"
-	ItemRedWoolStairs                   = "red_wool_stairs"
-	ItemRedstone                        = "redstone"
-	ItemRedstoneBlock                   = "redstone_block"
-	ItemRedstoneLamp                    = "redstone_lamp"
-	ItemRedstoneOre                     = "redstone_ore"
-	ItemRedstoneTorch                   = "redstone_torch"
-	ItemReinforcedDeepslate             = "reinforced_deepslate"
-	ItemRepeater                        = "repeater"
-	ItemRepeatingCommandBlock           = "repeating_command_block"
-	ItemResinBlock                      = "resin_block"
-	ItemResinBrickSlab                  = "resin_brick_slab"
-	ItemResinBrickStairs                = "resin_brick_stairs"
-	ItemResinBrickWall                  = "resin_brick_wall"
-	ItemResinBricks                     = "resin_bricks"
-	ItemResinClump                      = "resin_clump"
-	ItemRespawnAnchor                   = "respawn_anchor"
-	ItemRootedDirt                      = "rooted_dirt"
-	ItemRoseBush                        = "rose_bush"
-	ItemRottenFlesh                     = "rotten_flesh"
-	ItemSaddle                          = "saddle"
-	ItemSalmon                          = "salmon"
-	ItemSalmonBucket                    = "salmon_bucket"
-	ItemSalmonSpawnEgg                  = "salmon_spawn_egg"
-	ItemSand                            = "sand"
-	ItemSandstone                       = "sandstone"
-	ItemSandstoneSlab                   = "sandstone_slab"
-	ItemSandstoneStairs                 = "sandstone_stairs"
-	ItemSandstoneWall                   = "sandstone_wall"
-	ItemScaffolding                     = "scaffolding"
-	ItemSculk                           = "sculk"
-	ItemSculkCatalyst                   = "sculk_catalyst"
-	ItemSculkSensor                     = "sculk_sensor"
-	ItemSculkShrieker                   = "sculk_shrieker"
-	ItemSculkVein                       = "sculk_vein"
-	ItemScute                           = "scute"
-	ItemSeaLantern                      = "sea_lantern"
-	ItemSeaPickle                       = "sea_pickle"
-	ItemSeagrass                        = "seagrass"
-	ItemShears                          = "shears"
-	ItemSheepSpawnEgg                   = "sheep_spawn_egg"
-	ItemShelfMushroom                   = "shelf_mushroom"
-	ItemShield                          = "shield"
-	ItemShortDryGrass                   = "short_dry_grass"
-	ItemShroomlight                     = "shroomlight"
-	ItemShulkerBox                      = "shulker_box"
-	ItemShulkerShell                    = "shulker_shell"
-	ItemShulkerSpawnEgg                 = "shulker_spawn_egg"
-	ItemSilverfishSpawnEgg              = "silverfish_spawn_egg"
-	ItemSkeletonHorseSpawnEgg           = "skeleton_horse_spawn_egg"
-	ItemSkeletonSkull                   = "skeleton_skull"
-	ItemSkeletonSpawnEgg                = "skeleton_spawn_egg"
-	ItemSkullBannerPattern              = "skull_banner_pattern"
-	ItemSlimeBall                       = "slime_ball"
-	ItemSlimeBlock                      = "slime_block"
-	ItemSlimeSpawnEgg                   = "slime_spawn_egg"
-	ItemSmallAmethystBud                = "small_amethyst_bud"
-	ItemSmallDripleaf                   = "small_dripleaf"
-	ItemSmithingTable                   = "smithing_table"
-	ItemSmoker                          = "smoker"
-	ItemSmoothBasalt                    = "smooth_basalt"
-	ItemSmoothQuartz                    = "smooth_quartz"
-	ItemSmoothQuartzSlab                = "smooth_quartz_slab"
-	ItemSmoothQuartzStairs              = "smooth_quartz_stairs"
-	ItemSmoothRedSandstone              = "smooth_red_sandstone"
-	ItemSmoothRedSandstoneSlab          = "smooth_red_sandstone_slab"
-	ItemSmoothRedSandstoneStairs        = "smooth_red_sandstone_stairs"
-	ItemSmoothSandstone                 = "smooth_sandstone"
-	ItemSmoothSandstoneSlab             = "smooth_sandstone_slab"
-	ItemSmoothSandstoneStairs           = "smooth_sandstone_stairs"
-	ItemSmoothStone                     = "smooth_stone"
-	ItemSmoothStoneSlab                 = "smooth_stone_slab"
-	ItemSnifferEgg                      = "sniffer_egg"
-	ItemSnow                            = "snow"
-	ItemSnowBlock                       = "snow_block"
-	ItemSnowBrickSlab                   = "snow_brick_slab"
-	ItemSnowBrickStairs                 = "snow_brick_stairs"
-	ItemSnowBrickWall                   = "snow_brick_wall"
-	ItemSnowBricks                      = "snow_bricks"
-	ItemSnowball                        = "snowball"
-	ItemSoulCampfire                    = "soul_campfire"
-	ItemSoulLantern                     = "soul_lantern"
-	ItemSoulSand                        = "soul_sand"
-	ItemSoulSoil                        = "soul_soil"
-	ItemSoulTorch                       = "soul_torch"
-	ItemSpawner                         = "spawner"
-	ItemSpectralArrow                   = "spectral_arrow"
-	ItemSpiderEye                       = "spider_eye"
-	ItemSpiderSpawnEgg                  = "spider_spawn_egg"
-	ItemSplashPotion                    = "splash_potion"
-	ItemSponge                          = "sponge"
-	ItemSporeBlossom                    = "spore_blossom"
-	ItemSpruceBoat                      = "spruce_boat"
-	ItemSpruceButton                    = "spruce_button"
-	ItemSpruceDoor                      = "spruce_door"
-	ItemSpruceFence                     = "spruce_fence"
-	ItemSpruceFenceGate                 = "spruce_fence_gate"
-	ItemSpruceHangingSign               = "spruce_hanging_sign"
-	ItemSpruceLeaves                    = "spruce_leaves"
-	ItemSpruceLog                       = "spruce_log"
-	ItemSprucePlanks                    = "spruce_planks"
-	ItemSprucePressurePlate             = "spruce_pressure_plate"
-	ItemSpruceSapling                   = "spruce_sapling"
-	ItemSpruceShelf                     = "spruce_shelf"
-	ItemSpruceSign                      = "spruce_sign"
-	ItemSpruceSlab                      = "spruce_slab"
-	ItemSpruceStairs                    = "spruce_stairs"
-	ItemSpruceTrapdoor                  = "spruce_trapdoor"
-	ItemSpruceWood                      = "spruce_wood"
-	ItemSpyglass                        = "spyglass"
-	ItemSquidSpawnEgg                   = "squid_spawn_egg"
-	ItemStick                           = "stick"
-	ItemStickyPiston                    = "sticky_piston"
-	ItemStone                           = "stone"
-	ItemStoneAxe                        = "stone_axe"
-	ItemStoneBrickSlab                  = "stone_brick_slab"
-	ItemStoneBrickStairs                = "stone_brick_stairs"
-	ItemStoneBrickWall                  = "stone_brick_wall"
-	ItemStoneBricks                     = "stone_bricks"
-	ItemStoneButton                     = "stone_button"
-	ItemStoneHoe                        = "stone_hoe"
-	ItemStonePickaxe                    = "stone_pickaxe"
-	ItemStonePressurePlate              = "stone_pressure_plate"
-	ItemStoneShovel                     = "stone_shovel"
-	ItemStoneSlab                       = "stone_slab"
-	ItemStoneSpear                      = "stone_spear"
-	ItemStoneStairs                     = "stone_stairs"
-	ItemStoneSword                      = "stone_sword"
-	ItemStonecutter                     = "stonecutter"
-	ItemStrawBed                        = "straw_bed"
-	ItemStraySpawnEgg                   = "stray_spawn_egg"
-	ItemStriderSpawnEgg                 = "strider_spawn_egg"
-	ItemString                          = "string"
-	ItemStrippedAcaciaLog               = "stripped_acacia_log"
-	ItemStrippedAcaciaWood              = "stripped_acacia_wood"
-	ItemStrippedBambooBlock             = "stripped_bamboo_block"
-	ItemStrippedBirchLog                = "stripped_birch_log"
-	ItemStrippedBirchWood               = "stripped_birch_wood"
-	ItemStrippedCherryLog               = "stripped_cherry_log"
-	ItemStrippedCherryWood              = "stripped_cherry_wood"
-	ItemStrippedCrimsonHyphae           = "stripped_crimson_hyphae"
-	ItemStrippedCrimsonStem             = "stripped_crimson_stem"
-	ItemStrippedDarkOakLog              = "stripped_dark_oak_log"
-	ItemStrippedDarkOakWood             = "stripped_dark_oak_wood"
-	ItemStrippedJungleLog               = "stripped_jungle_log"
-	ItemStrippedJungleWood              = "stripped_jungle_wood"
-	ItemStrippedMangroveLog             = "stripped_mangrove_log"
-	ItemStrippedMangroveWood            = "stripped_mangrove_wood"
-	ItemStrippedOakLog                  = "stripped_oak_log"
-	ItemStrippedOakWood                 = "stripped_oak_wood"
-	ItemStrippedPaleOakLog              = "stripped_pale_oak_log"
-	ItemStrippedPaleOakWood             = "stripped_pale_oak_wood"
-	ItemStrippedPoplarLog               = "stripped_poplar_log"
-	ItemStrippedPoplarWood              = "stripped_poplar_wood"
-	ItemStrippedSpruceLog               = "stripped_spruce_log"
-	ItemStrippedSpruceWood              = "stripped_spruce_wood"
-	ItemStrippedWarpedHyphae            = "stripped_warped_hyphae"
-	ItemStrippedWarpedStem              = "stripped_warped_stem"
-	ItemStructureBlock                  = "structure_block"
-	ItemStructureVoid                   = "structure_void"
-	ItemSugar                           = "sugar"
-	ItemSugarCane                       = "sugar_cane"
-	ItemSulfur                          = "sulfur"
-	ItemSulfurBrickSlab                 = "sulfur_brick_slab"
-	ItemSulfurBrickStairs               = "sulfur_brick_stairs"
-	ItemSulfurBrickWall                 = "sulfur_brick_wall"
-	ItemSulfurBricks                    = "sulfur_bricks"
-	ItemSulfurSlab                      = "sulfur_slab"
-	ItemSulfurSpike                     = "sulfur_spike"
-	ItemSulfurStairs                    = "sulfur_stairs"
-	ItemSulfurWall                      = "sulfur_wall"
-	ItemSunflower                       = "sunflower"
-	ItemSuspiciousGravel                = "suspicious_gravel"
-	ItemSuspiciousSand                  = "suspicious_sand"
-	ItemSuspiciousStew                  = "suspicious_stew"
-	ItemSweetBerries                    = "sweet_berries"
-	ItemTallDryGrass                    = "tall_dry_grass"
-	ItemTallGrass                       = "tall_grass"
-	ItemTarget                          = "target"
-	ItemTerracotta                      = "terracotta"
-	ItemTestBlock                       = "test_block"
-	ItemTestInstanceBlock               = "test_instance_block"
-	ItemTintedGlass                     = "tinted_glass"
-	ItemTippedArrow                     = "tipped_arrow"
-	ItemTnt                             = "tnt"
-	ItemTntMinecart                     = "tnt_minecart"
-	ItemTorch                           = "torch"
-	ItemTorchflower                     = "torchflower"
-	ItemTotemOfUndying                  = "totem_of_undying"
-	ItemTraderLlamaSpawnEgg             = "trader_llama_spawn_egg"
-	ItemTrappedChest                    = "trapped_chest"
-	ItemTrialSpawner                    = "trial_spawner"
-	ItemTrident                         = "trident"
-	ItemTripwireHook                    = "tripwire_hook"
-	ItemTropicalFish                    = "tropical_fish"
-	ItemTropicalFishBucket              = "tropical_fish_bucket"
-	ItemTropicalFishSpawnEgg            = "tropical_fish_spawn_egg"
-	ItemTubeCoral                       = "tube_coral"
-	ItemTubeCoralBlock                  = "tube_coral_block"
-	ItemTubeCoralFan                    = "tube_coral_fan"
-	ItemTuff                            = "tuff"
-	ItemTuffBrickSlab                   = "tuff_brick_slab"
-	ItemTuffBrickStairs                 = "tuff_brick_stairs"
-	ItemTuffBrickWall                   = "tuff_brick_wall"
-	ItemTuffBricks                      = "tuff_bricks"
-	ItemTuffSlab                        = "tuff_slab"
-	ItemTuffStairs                      = "tuff_stairs"
-	ItemTuffWall                        = "tuff_wall"
-	ItemTurtleEgg                       = "turtle_egg"
-	ItemTurtleHelmet                    = "turtle_helmet"
-	ItemTurtleSpawnEgg                  = "turtle_spawn_egg"
-	ItemTwistingVines                   = "twisting_vines"
-	ItemVault                           = "vault"
-	ItemVerdantFroglight                = "verdant_froglight"
-	ItemVexSpawnEgg                     = "vex_spawn_egg"
-	ItemVillagerSpawnEgg                = "villager_spawn_egg"
-	ItemVindicatorSpawnEgg              = "vindicator_spawn_egg"
-	ItemVine                            = "vine"
-	ItemWanderingTraderSpawnEgg         = "wandering_trader_spawn_egg"
-	ItemWarpedButton                    = "warped_button"
-	ItemWarpedDoor                      = "warped_door"
-	ItemWarpedFence                     = "warped_fence"
-	ItemWarpedFenceGate                 = "warped_fence_gate"
-	ItemWarpedFungus                    = "warped_fungus"
-	ItemWarpedFungusOnAStick            = "warped_fungus_on_a_stick"
-	ItemWarpedHangingSign               = "warped_hanging_sign"
-	ItemWarpedHyphae                    = "warped_hyphae"
-	ItemWarpedNylium                    = "warped_nylium"
-	ItemWarpedPlanks                    = "warped_planks"
-	ItemWarpedPressurePlate             = "warped_pressure_plate"
-	ItemWarpedRoots                     = "warped_roots"
-	ItemWarpedShelf                     = "warped_shelf"
-	ItemWarpedSign                      = "warped_sign"
-	ItemWarpedSlab                      = "warped_slab"
-	ItemWarpedStairs                    = "warped_stairs"
-	ItemWarpedStem                      = "warped_stem"
-	ItemWarpedTrapdoor                  = "warped_trapdoor"
-	ItemWarpedWartBlock                 = "warped_wart_block"
-	ItemWaterBucket                     = "water_bucket"
-	ItemWaxedChiseledCopper             = "waxed_chiseled_copper"
-	ItemWaxedCopperBars                 = "waxed_copper_bars"
-	ItemWaxedCopperBlock                = "waxed_copper_block"
-	ItemWaxedCopperBulb                 = "waxed_copper_bulb"
-	ItemWaxedCopperChain                = "waxed_copper_chain"
-	ItemWaxedCopperChest                = "waxed_copper_chest"
-	ItemWaxedCopperDoor                 = "waxed_copper_door"
-	ItemWaxedCopperGolemStatue          = "waxed_copper_golem_statue"
-	ItemWaxedCopperGrate                = "waxed_copper_grate"
-	ItemWaxedCopperLantern              = "waxed_copper_lantern"
-	ItemWaxedCopperTrapdoor             = "waxed_copper_trapdoor"
-	ItemWaxedCutCopper                  = "waxed_cut_copper"
-	ItemWaxedCutCopperSlab              = "waxed_cut_copper_slab"
-	ItemWaxedCutCopperStairs            = "waxed_cut_copper_stairs"
-	ItemWaxedExposedChiseledCopper      = "waxed_exposed_chiseled_copper"
-	ItemWaxedExposedCopper              = "waxed_exposed_copper"
-	ItemWaxedExposedCopperBars          = "waxed_exposed_copper_bars"
-	ItemWaxedExposedCopperBulb          = "waxed_exposed_copper_bulb"
-	ItemWaxedExposedCopperChain         = "waxed_exposed_copper_chain"
-	ItemWaxedExposedCopperChest         = "waxed_exposed_copper_chest"
-	ItemWaxedExposedCopperDoor          = "waxed_exposed_copper_door"
-	ItemWaxedExposedCopperGolemStatue   = "waxed_exposed_copper_golem_statue"
-	ItemWaxedExposedCopperGrate         = "waxed_exposed_copper_grate"
-	ItemWaxedExposedCopperLantern       = "waxed_exposed_copper_lantern"
-	ItemWaxedExposedCopperTrapdoor      = "waxed_exposed_copper_trapdoor"
-	ItemWaxedExposedCutCopper           = "waxed_exposed_cut_copper"
-	ItemWaxedExposedCutCopperSlab       = "waxed_exposed_cut_copper_slab"
-	ItemWaxedExposedCutCopperStairs     = "waxed_exposed_cut_copper_stairs"
-	ItemWaxedExposedLightningRod        = "waxed_exposed_lightning_rod"
-	ItemWaxedLightningRod               = "waxed_lightning_rod"
-	ItemWaxedOxidizedChiseledCopper     = "waxed_oxidized_chiseled_copper"
-	ItemWaxedOxidizedCopper             = "waxed_oxidized_copper"
-	ItemWaxedOxidizedCopperBars         = "waxed_oxidized_copper_bars"
-	ItemWaxedOxidizedCopperBulb         = "waxed_oxidized_copper_bulb"
-	ItemWaxedOxidizedCopperChain        = "waxed_oxidized_copper_chain"
-	ItemWaxedOxidizedCopperChest        = "waxed_oxidized_copper_chest"
-	ItemWaxedOxidizedCopperDoor         = "waxed_oxidized_copper_door"
-	ItemWaxedOxidizedCopperGolemStatue  = "waxed_oxidized_copper_golem_statue"
-	ItemWaxedOxidizedCopperGrate        = "waxed_oxidized_copper_grate"
-	ItemWaxedOxidizedCopperLantern      = "waxed_oxidized_copper_lantern"
-	ItemWaxedOxidizedCopperTrapdoor     = "waxed_oxidized_copper_trapdoor"
-	ItemWaxedOxidizedCutCopper          = "waxed_oxidized_cut_copper"
-	ItemWaxedOxidizedCutCopperSlab      = "waxed_oxidized_cut_copper_slab"
-	ItemWaxedOxidizedCutCopperStairs    = "waxed_oxidized_cut_copper_stairs"
-	ItemWaxedOxidizedLightningRod       = "waxed_oxidized_lightning_rod"
-	ItemWaxedWeatheredChiseledCopper    = "waxed_weathered_chiseled_copper"
-	ItemWaxedWeatheredCopper            = "waxed_weathered_copper"
-	ItemWaxedWeatheredCopperBars        = "waxed_weathered_copper_bars"
-	ItemWaxedWeatheredCopperBulb        = "waxed_weathered_copper_bulb"
-	ItemWaxedWeatheredCopperChain       = "waxed_weathered_copper_chain"
-	ItemWaxedWeatheredCopperChest       = "waxed_weathered_copper_chest"
-	ItemWaxedWeatheredCopperDoor        = "waxed_weathered_copper_door"
-	ItemWaxedWeatheredCopperGolemStatue = "waxed_weathered_copper_golem_statue"
-	ItemWaxedWeatheredCopperGrate       = "waxed_weathered_copper_grate"
-	ItemWaxedWeatheredCopperLantern     = "waxed_weathered_copper_lantern"
-	ItemWaxedWeatheredCopperTrapdoor    = "waxed_weathered_copper_trapdoor"
-	ItemWaxedWeatheredCutCopper         = "waxed_weathered_cut_copper"
-	ItemWaxedWeatheredCutCopperSlab     = "waxed_weathered_cut_copper_slab"
-	ItemWaxedWeatheredCutCopperStairs   = "waxed_weathered_cut_copper_stairs"
-	ItemWaxedWeatheredLightningRod      = "waxed_weathered_lightning_rod"
-	ItemWeatheredChiseledCopper         = "weathered_chiseled_copper"
-	ItemWeatheredCopper                 = "weathered_copper"
-	ItemWeatheredCopperBars             = "weathered_copper_bars"
-	ItemWeatheredCopperBulb             = "weathered_copper_bulb"
-	ItemWeatheredCopperChain            = "weathered_copper_chain"
-	ItemWeatheredCopperChest            = "weathered_copper_chest"
-	ItemWeatheredCopperDoor             = "weathered_copper_door"
-	ItemWeatheredCopperGolemStatue      = "weathered_copper_golem_statue"
-	ItemWeatheredCopperGrate            = "weathered_copper_grate"
-	ItemWeatheredCopperLantern          = "weathered_copper_lantern"
-	ItemWeatheredCopperTrapdoor         = "weathered_copper_trapdoor"
-	ItemWeatheredCutCopper              = "weathered_cut_copper"
-	ItemWeatheredCutCopperSlab          = "weathered_cut_copper_slab"
-	ItemWeatheredCutCopperStairs        = "weathered_cut_copper_stairs"
-	ItemWeatheredLightningRod           = "weathered_lightning_rod"
-	ItemWeepingVines                    = "weeping_vines"
-	ItemWetSponge                       = "wet_sponge"
-	ItemWheat                           = "wheat"
-	ItemWheatSeeds                      = "wheat_seeds"
-	ItemWhiteBanner                     = "white_banner"
-	ItemWhiteBed                        = "white_bed"
-	ItemWhiteCandle                     = "white_candle"
-	ItemWhiteCarpet                     = "white_carpet"
-	ItemWhiteConcrete                   = "white_concrete"
-	ItemWhiteConcretePowder             = "white_concrete_powder"
-	ItemWhiteConcreteSlab               = "white_concrete_slab"
-	ItemWhiteConcreteStairs             = "white_concrete_stairs"
-	ItemWhiteDye                        = "white_dye"
-	ItemWhiteGlazedTerracotta           = "white_glazed_terracotta"
-	ItemWhiteShulkerBox                 = "white_shulker_box"
-	ItemWhiteStainedGlass               = "white_stained_glass"
-	ItemWhiteStainedGlassPane           = "white_stained_glass_pane"
-	ItemWhiteTerracotta                 = "white_terracotta"
-	ItemWhiteTulip                      = "white_tulip"
-	ItemWhiteWool                       = "white_wool"
-	ItemWhiteWoolSlab                   = "white_wool_slab"
-	ItemWhiteWoolStairs                 = "white_wool_stairs"
-	ItemWildflowers                     = "wildflowers"
-	ItemWindCharge                      = "wind_charge"
-	ItemWitchSpawnEgg                   = "witch_spawn_egg"
-	ItemWitherRose                      = "wither_rose"
-	ItemWitherSkeletonSkull             = "wither_skeleton_skull"
-	ItemWitherSkeletonSpawnEgg          = "wither_skeleton_spawn_egg"
-	ItemWolfArmor                       = "wolf_armor"
-	ItemWolfSpawnEgg                    = "wolf_spawn_egg"
-	ItemWoodenAxe                       = "wooden_axe"
-	ItemWoodenHoe                       = "wooden_hoe"
-	ItemWoodenPickaxe                   = "wooden_pickaxe"
-	ItemWoodenShovel                    = "wooden_shovel"
-	ItemWoodenSpear                     = "wooden_spear"
-	ItemWoodenSword                     = "wooden_sword"
-	ItemWritableBook                    = "writable_book"
-	ItemWrittenBook                     = "written_book"
-	ItemYellowBanner                    = "yellow_banner"
-	ItemYellowBed                       = "yellow_bed"
-	ItemYellowCandle                    = "yellow_candle"
-	ItemYellowCarpet                    = "yellow_carpet"
-	ItemYellowConcrete                  = "yellow_concrete"
-	ItemYellowConcretePowder            = "yellow_concrete_powder"
-	ItemYellowConcreteSlab              = "yellow_concrete_slab"
-	ItemYellowConcreteStairs            = "yellow_concrete_stairs"
-	ItemYellowDye                       = "yellow_dye"
-	ItemYellowGlazedTerracotta          = "yellow_glazed_terracotta"
-	ItemYellowPoplarLeaves              = "yellow_poplar_leaves"
-	ItemYellowShulkerBox                = "yellow_shulker_box"
-	ItemYellowStainedGlass              = "yellow_stained_glass"
-	ItemYellowStainedGlassPane          = "yellow_stained_glass_pane"
-	ItemYellowTerracotta                = "yellow_terracotta"
-	ItemYellowWool                      = "yellow_wool"
-	ItemYellowWoolSlab                  = "yellow_wool_slab"
-	ItemYellowWoolStairs                = "yellow_wool_stairs"
-	ItemZoglinSpawnEgg                  = "zoglin_spawn_egg"
-	ItemZombieHead                      = "zombie_head"
-	ItemZombieHorseSpawnEgg             = "zombie_horse_spawn_egg"
-	ItemZombieSpawnEgg                  = "zombie_spawn_egg"
-	ItemZombieVillagerSpawnEgg          = "zombie_villager_spawn_egg"
-	ItemZombifiedPiglinSpawnEgg         = "zombified_piglin_spawn_egg"
+	ItemAbandonedCampMap                   = "abandoned_camp_map"
+	ItemAcaciaBoat                         = "acacia_boat"
+	ItemAcaciaButton                       = "acacia_button"
+	ItemAcaciaChestBoat                    = "acacia_chest_boat"
+	ItemAcaciaDoor                         = "acacia_door"
+	ItemAcaciaFence                        = "acacia_fence"
+	ItemAcaciaFenceGate                    = "acacia_fence_gate"
+	ItemAcaciaHangingSign                  = "acacia_hanging_sign"
+	ItemAcaciaLeaves                       = "acacia_leaves"
+	ItemAcaciaLog                          = "acacia_log"
+	ItemAcaciaPlanks                       = "acacia_planks"
+	ItemAcaciaPressurePlate                = "acacia_pressure_plate"
+	ItemAcaciaSapling                      = "acacia_sapling"
+	ItemAcaciaShelf                        = "acacia_shelf"
+	ItemAcaciaSign                         = "acacia_sign"
+	ItemAcaciaSlab                         = "acacia_slab"
+	ItemAcaciaStairs                       = "acacia_stairs"
+	ItemAcaciaTrapdoor                     = "acacia_trapdoor"
+	ItemAcaciaWood                         = "acacia_wood"
+	ItemActivatorRail                      = "activator_rail"
+	ItemAllaySpawnEgg                      = "allay_spawn_egg"
+	ItemAllium                             = "allium"
+	ItemAmethystBlock                      = "amethyst_block"
+	ItemAmethystCluster                    = "amethyst_cluster"
+	ItemAmethystShard                      = "amethyst_shard"
+	ItemAncientDebris                      = "ancient_debris"
+	ItemAndesite                           = "andesite"
+	ItemAndesiteSlab                       = "andesite_slab"
+	ItemAndesiteStairs                     = "andesite_stairs"
+	ItemAndesiteWall                       = "andesite_wall"
+	ItemAnglerPotterySherd                 = "angler_pottery_sherd"
+	ItemAnvil                              = "anvil"
+	ItemApple                              = "apple"
+	ItemArcherPotterySherd                 = "archer_pottery_sherd"
+	ItemArmadilloScute                     = "armadillo_scute"
+	ItemArmadilloSpawnEgg                  = "armadillo_spawn_egg"
+	ItemArmorStand                         = "armor_stand"
+	ItemArmsUpPotterySherd                 = "arms_up_pottery_sherd"
+	ItemArrow                              = "arrow"
+	ItemAxolotlBucket                      = "axolotl_bucket"
+	ItemAxolotlSpawnEgg                    = "axolotl_spawn_egg"
+	ItemAzalea                             = "azalea"
+	ItemAzaleaLeaves                       = "azalea_leaves"
+	ItemAzureBluet                         = "azure_bluet"
+	ItemBakedPotato                        = "baked_potato"
+	ItemBamboo                             = "bamboo"
+	ItemBambooBlock                        = "bamboo_block"
+	ItemBambooButton                       = "bamboo_button"
+	ItemBambooChestRaft                    = "bamboo_chest_raft"
+	ItemBambooDoor                         = "bamboo_door"
+	ItemBambooFence                        = "bamboo_fence"
+	ItemBambooFenceGate                    = "bamboo_fence_gate"
+	ItemBambooHangingSign                  = "bamboo_hanging_sign"
+	ItemBambooMosaic                       = "bamboo_mosaic"
+	ItemBambooMosaicSlab                   = "bamboo_mosaic_slab"
+	ItemBambooMosaicStairs                 = "bamboo_mosaic_stairs"
+	ItemBambooPlanks                       = "bamboo_planks"
+	ItemBambooPressurePlate                = "bamboo_pressure_plate"
+	ItemBambooRaft                         = "bamboo_raft"
+	ItemBambooShelf                        = "bamboo_shelf"
+	ItemBambooSign                         = "bamboo_sign"
+	ItemBambooSlab                         = "bamboo_slab"
+	ItemBambooStairs                       = "bamboo_stairs"
+	ItemBambooTrapdoor                     = "bamboo_trapdoor"
+	ItemBarrel                             = "barrel"
+	ItemBarrier                            = "barrier"
+	ItemBasalt                             = "basalt"
+	ItemBatSpawnEgg                        = "bat_spawn_egg"
+	ItemBeacon                             = "beacon"
+	ItemBedrock                            = "bedrock"
+	ItemBeeNest                            = "bee_nest"
+	ItemBeeSpawnEgg                        = "bee_spawn_egg"
+	ItemBeef                               = "beef"
+	ItemBeehive                            = "beehive"
+	ItemBeetroot                           = "beetroot"
+	ItemBeetrootSeeds                      = "beetroot_seeds"
+	ItemBeetrootSoup                       = "beetroot_soup"
+	ItemBell                               = "bell"
+	ItemBigDripleaf                        = "big_dripleaf"
+	ItemBirchBoat                          = "birch_boat"
+	ItemBirchButton                        = "birch_button"
+	ItemBirchChestBoat                     = "birch_chest_boat"
+	ItemBirchDoor                          = "birch_door"
+	ItemBirchFence                         = "birch_fence"
+	ItemBirchFenceGate                     = "birch_fence_gate"
+	ItemBirchHangingSign                   = "birch_hanging_sign"
+	ItemBirchLeaves                        = "birch_leaves"
+	ItemBirchLog                           = "birch_log"
+	ItemBirchPlanks                        = "birch_planks"
+	ItemBirchPressurePlate                 = "birch_pressure_plate"
+	ItemBirchSapling                       = "birch_sapling"
+	ItemBirchShelf                         = "birch_shelf"
+	ItemBirchSign                          = "birch_sign"
+	ItemBirchSlab                          = "birch_slab"
+	ItemBirchStairs                        = "birch_stairs"
+	ItemBirchTrapdoor                      = "birch_trapdoor"
+	ItemBirchWood                          = "birch_wood"
+	ItemBlackBanner                        = "black_banner"
+	ItemBlackBed                           = "black_bed"
+	ItemBlackBundle                        = "black_bundle"
+	ItemBlackCandle                        = "black_candle"
+	ItemBlackCarpet                        = "black_carpet"
+	ItemBlackConcrete                      = "black_concrete"
+	ItemBlackConcretePowder                = "black_concrete_powder"
+	ItemBlackConcreteSlab                  = "black_concrete_slab"
+	ItemBlackConcreteStairs                = "black_concrete_stairs"
+	ItemBlackCushion                       = "black_cushion"
+	ItemBlackDye                           = "black_dye"
+	ItemBlackGlazedTerracotta              = "black_glazed_terracotta"
+	ItemBlackHarness                       = "black_harness"
+	ItemBlackShulkerBox                    = "black_shulker_box"
+	ItemBlackStainedGlass                  = "black_stained_glass"
+	ItemBlackStainedGlassPane              = "black_stained_glass_pane"
+	ItemBlackTerracotta                    = "black_terracotta"
+	ItemBlackWool                          = "black_wool"
+	ItemBlackWoolSlab                      = "black_wool_slab"
+	ItemBlackWoolStairs                    = "black_wool_stairs"
+	ItemBlackstone                         = "blackstone"
+	ItemBlackstoneSlab                     = "blackstone_slab"
+	ItemBlackstoneStairs                   = "blackstone_stairs"
+	ItemBlackstoneWall                     = "blackstone_wall"
+	ItemBladePotterySherd                  = "blade_pottery_sherd"
+	ItemBlastFurnace                       = "blast_furnace"
+	ItemBlazePowder                        = "blaze_powder"
+	ItemBlazeRod                           = "blaze_rod"
+	ItemBlazeSpawnEgg                      = "blaze_spawn_egg"
+	ItemBlueBanner                         = "blue_banner"
+	ItemBlueBed                            = "blue_bed"
+	ItemBlueBundle                         = "blue_bundle"
+	ItemBlueCandle                         = "blue_candle"
+	ItemBlueCarpet                         = "blue_carpet"
+	ItemBlueConcrete                       = "blue_concrete"
+	ItemBlueConcretePowder                 = "blue_concrete_powder"
+	ItemBlueConcreteSlab                   = "blue_concrete_slab"
+	ItemBlueConcreteStairs                 = "blue_concrete_stairs"
+	ItemBlueCushion                        = "blue_cushion"
+	ItemBlueDye                            = "blue_dye"
+	ItemBlueEgg                            = "blue_egg"
+	ItemBlueGlazedTerracotta               = "blue_glazed_terracotta"
+	ItemBlueHarness                        = "blue_harness"
+	ItemBlueIce                            = "blue_ice"
+	ItemBlueOrchid                         = "blue_orchid"
+	ItemBlueShulkerBox                     = "blue_shulker_box"
+	ItemBlueStainedGlass                   = "blue_stained_glass"
+	ItemBlueStainedGlassPane               = "blue_stained_glass_pane"
+	ItemBlueTerracotta                     = "blue_terracotta"
+	ItemBlueWool                           = "blue_wool"
+	ItemBlueWoolSlab                       = "blue_wool_slab"
+	ItemBlueWoolStairs                     = "blue_wool_stairs"
+	ItemBoggedSpawnEgg                     = "bogged_spawn_egg"
+	ItemBoltArmorTrimSmithingTemplate      = "bolt_armor_trim_smithing_template"
+	ItemBone                               = "bone"
+	ItemBoneBlock                          = "bone_block"
+	ItemBoneMeal                           = "bone_meal"
+	ItemBook                               = "book"
+	ItemBookshelf                          = "bookshelf"
+	ItemBordureIndentedBannerPattern       = "bordure_indented_banner_pattern"
+	ItemBow                                = "bow"
+	ItemBowl                               = "bowl"
+	ItemBrainCoral                         = "brain_coral"
+	ItemBrainCoralBlock                    = "brain_coral_block"
+	ItemBrainCoralFan                      = "brain_coral_fan"
+	ItemBread                              = "bread"
+	ItemBreezeRod                          = "breeze_rod"
+	ItemBreezeSpawnEgg                     = "breeze_spawn_egg"
+	ItemBrewerPotterySherd                 = "brewer_pottery_sherd"
+	ItemBrewingStand                       = "brewing_stand"
+	ItemBrick                              = "brick"
+	ItemBrickSlab                          = "brick_slab"
+	ItemBrickStairs                        = "brick_stairs"
+	ItemBrickWall                          = "brick_wall"
+	ItemBricks                             = "bricks"
+	ItemBrittleIce                         = "brittle_ice"
+	ItemBrownBanner                        = "brown_banner"
+	ItemBrownBed                           = "brown_bed"
+	ItemBrownBundle                        = "brown_bundle"
+	ItemBrownCandle                        = "brown_candle"
+	ItemBrownCarpet                        = "brown_carpet"
+	ItemBrownConcrete                      = "brown_concrete"
+	ItemBrownConcretePowder                = "brown_concrete_powder"
+	ItemBrownConcreteSlab                  = "brown_concrete_slab"
+	ItemBrownConcreteStairs                = "brown_concrete_stairs"
+	ItemBrownCushion                       = "brown_cushion"
+	ItemBrownDye                           = "brown_dye"
+	ItemBrownEgg                           = "brown_egg"
+	ItemBrownGlazedTerracotta              = "brown_glazed_terracotta"
+	ItemBrownHarness                       = "brown_harness"
+	ItemBrownMushroom                      = "brown_mushroom"
+	ItemBrownMushroomBlock                 = "brown_mushroom_block"
+	ItemBrownShulkerBox                    = "brown_shulker_box"
+	ItemBrownStainedGlass                  = "brown_stained_glass"
+	ItemBrownStainedGlassPane              = "brown_stained_glass_pane"
+	ItemBrownTerracotta                    = "brown_terracotta"
+	ItemBrownWool                          = "brown_wool"
+	ItemBrownWoolSlab                      = "brown_wool_slab"
+	ItemBrownWoolStairs                    = "brown_wool_stairs"
+	ItemBrush                              = "brush"
+	ItemBubbleCoral                        = "bubble_coral"
+	ItemBubbleCoralBlock                   = "bubble_coral_block"
+	ItemBubbleCoralFan                     = "bubble_coral_fan"
+	ItemBucket                             = "bucket"
+	ItemBuddingAmethyst                    = "budding_amethyst"
+	ItemBundle                             = "bundle"
+	ItemBuriedAncientCityMap               = "buried_ancient_city_map"
+	ItemBuriedMineshaftMap                 = "buried_mineshaft_map"
+	ItemBuriedTreasureMap                  = "buried_treasure_map"
+	ItemBuriedTrialChambersMap             = "buried_trial_chambers_map"
+	ItemBurnPotterySherd                   = "burn_pottery_sherd"
+	ItemBush                               = "bush"
+	ItemCactus                             = "cactus"
+	ItemCactusFlower                       = "cactus_flower"
+	ItemCake                               = "cake"
+	ItemCalcite                            = "calcite"
+	ItemCalcitePillar                      = "calcite_pillar"
+	ItemCalciteSlab                        = "calcite_slab"
+	ItemCalciteStairs                      = "calcite_stairs"
+	ItemCalciteWall                        = "calcite_wall"
+	ItemCalibratedSculkSensor              = "calibrated_sculk_sensor"
+	ItemCamelHuskSpawnEgg                  = "camel_husk_spawn_egg"
+	ItemCamelSpawnEgg                      = "camel_spawn_egg"
+	ItemCampfire                           = "campfire"
+	ItemCandle                             = "candle"
+	ItemCarrot                             = "carrot"
+	ItemCarrotOnAStick                     = "carrot_on_a_stick"
+	ItemCartographyTable                   = "cartography_table"
+	ItemCarvedPumpkin                      = "carved_pumpkin"
+	ItemCatSpawnEgg                        = "cat_spawn_egg"
+	ItemCauldron                           = "cauldron"
+	ItemCaveSpiderSpawnEgg                 = "cave_spider_spawn_egg"
+	ItemChainCommandBlock                  = "chain_command_block"
+	ItemChainmailBoots                     = "chainmail_boots"
+	ItemChainmailChestplate                = "chainmail_chestplate"
+	ItemChainmailHelmet                    = "chainmail_helmet"
+	ItemChainmailLeggings                  = "chainmail_leggings"
+	ItemCharcoal                           = "charcoal"
+	ItemCherryBoat                         = "cherry_boat"
+	ItemCherryButton                       = "cherry_button"
+	ItemCherryChestBoat                    = "cherry_chest_boat"
+	ItemCherryDoor                         = "cherry_door"
+	ItemCherryFence                        = "cherry_fence"
+	ItemCherryFenceGate                    = "cherry_fence_gate"
+	ItemCherryHangingSign                  = "cherry_hanging_sign"
+	ItemCherryLeaves                       = "cherry_leaves"
+	ItemCherryLog                          = "cherry_log"
+	ItemCherryPlanks                       = "cherry_planks"
+	ItemCherryPressurePlate                = "cherry_pressure_plate"
+	ItemCherrySapling                      = "cherry_sapling"
+	ItemCherryShelf                        = "cherry_shelf"
+	ItemCherrySign                         = "cherry_sign"
+	ItemCherrySlab                         = "cherry_slab"
+	ItemCherryStairs                       = "cherry_stairs"
+	ItemCherryTrapdoor                     = "cherry_trapdoor"
+	ItemCherryWood                         = "cherry_wood"
+	ItemChest                              = "chest"
+	ItemChestMinecart                      = "chest_minecart"
+	ItemChicken                            = "chicken"
+	ItemChickenSpawnEgg                    = "chicken_spawn_egg"
+	ItemChippedAnvil                       = "chipped_anvil"
+	ItemChiseledBookshelf                  = "chiseled_bookshelf"
+	ItemChiseledCinnabar                   = "chiseled_cinnabar"
+	ItemChiseledCopper                     = "chiseled_copper"
+	ItemChiseledDeepslate                  = "chiseled_deepslate"
+	ItemChiseledNetherBricks               = "chiseled_nether_bricks"
+	ItemChiseledPackedIce                  = "chiseled_packed_ice"
+	ItemChiseledPolishedBlackstone         = "chiseled_polished_blackstone"
+	ItemChiseledQuartzBlock                = "chiseled_quartz_block"
+	ItemChiseledRedSandstone               = "chiseled_red_sandstone"
+	ItemChiseledResinBricks                = "chiseled_resin_bricks"
+	ItemChiseledSandstone                  = "chiseled_sandstone"
+	ItemChiseledSoulshale                  = "chiseled_soulshale"
+	ItemChiseledStoneBricks                = "chiseled_stone_bricks"
+	ItemChiseledSulfur                     = "chiseled_sulfur"
+	ItemChiseledTuff                       = "chiseled_tuff"
+	ItemChiseledTuffBricks                 = "chiseled_tuff_bricks"
+	ItemChorusFlower                       = "chorus_flower"
+	ItemChorusFruit                        = "chorus_fruit"
+	ItemChorusPlant                        = "chorus_plant"
+	ItemCinnabar                           = "cinnabar"
+	ItemCinnabarBrickSlab                  = "cinnabar_brick_slab"
+	ItemCinnabarBrickStairs                = "cinnabar_brick_stairs"
+	ItemCinnabarBrickWall                  = "cinnabar_brick_wall"
+	ItemCinnabarBricks                     = "cinnabar_bricks"
+	ItemCinnabarSlab                       = "cinnabar_slab"
+	ItemCinnabarStairs                     = "cinnabar_stairs"
+	ItemCinnabarWall                       = "cinnabar_wall"
+	ItemClay                               = "clay"
+	ItemClayBall                           = "clay_ball"
+	ItemClock                              = "clock"
+	ItemClosedEyeblossom                   = "closed_eyeblossom"
+	ItemCoal                               = "coal"
+	ItemCoalBlock                          = "coal_block"
+	ItemCoalOre                            = "coal_ore"
+	ItemCoarseDirt                         = "coarse_dirt"
+	ItemCoastArmorTrimSmithingTemplate     = "coast_armor_trim_smithing_template"
+	ItemCobbledDeepslate                   = "cobbled_deepslate"
+	ItemCobbledDeepslateSlab               = "cobbled_deepslate_slab"
+	ItemCobbledDeepslateStairs             = "cobbled_deepslate_stairs"
+	ItemCobbledDeepslateWall               = "cobbled_deepslate_wall"
+	ItemCobblestone                        = "cobblestone"
+	ItemCobblestoneSlab                    = "cobblestone_slab"
+	ItemCobblestoneStairs                  = "cobblestone_stairs"
+	ItemCobblestoneWall                    = "cobblestone_wall"
+	ItemCobweb                             = "cobweb"
+	ItemCocoaBeans                         = "cocoa_beans"
+	ItemCod                                = "cod"
+	ItemCodBucket                          = "cod_bucket"
+	ItemCodSpawnEgg                        = "cod_spawn_egg"
+	ItemCommandBlock                       = "command_block"
+	ItemCommandBlockMinecart               = "command_block_minecart"
+	ItemComparator                         = "comparator"
+	ItemCompass                            = "compass"
+	ItemComposter                          = "composter"
+	ItemConduit                            = "conduit"
+	ItemCookedBeef                         = "cooked_beef"
+	ItemCookedChicken                      = "cooked_chicken"
+	ItemCookedCod                          = "cooked_cod"
+	ItemCookedMutton                       = "cooked_mutton"
+	ItemCookedPorkchop                     = "cooked_porkchop"
+	ItemCookedRabbit                       = "cooked_rabbit"
+	ItemCookedSalmon                       = "cooked_salmon"
+	ItemCookie                             = "cookie"
+	ItemCopperAxe                          = "copper_axe"
+	ItemCopperBars                         = "copper_bars"
+	ItemCopperBlock                        = "copper_block"
+	ItemCopperBoots                        = "copper_boots"
+	ItemCopperBulb                         = "copper_bulb"
+	ItemCopperChain                        = "copper_chain"
+	ItemCopperChest                        = "copper_chest"
+	ItemCopperChestplate                   = "copper_chestplate"
+	ItemCopperDoor                         = "copper_door"
+	ItemCopperGolemSpawnEgg                = "copper_golem_spawn_egg"
+	ItemCopperGolemStatue                  = "copper_golem_statue"
+	ItemCopperGrate                        = "copper_grate"
+	ItemCopperHelmet                       = "copper_helmet"
+	ItemCopperHoe                          = "copper_hoe"
+	ItemCopperHorseArmor                   = "copper_horse_armor"
+	ItemCopperIngot                        = "copper_ingot"
+	ItemCopperLantern                      = "copper_lantern"
+	ItemCopperLeggings                     = "copper_leggings"
+	ItemCopperNautilusArmor                = "copper_nautilus_armor"
+	ItemCopperNugget                       = "copper_nugget"
+	ItemCopperOre                          = "copper_ore"
+	ItemCopperPickaxe                      = "copper_pickaxe"
+	ItemCopperShovel                       = "copper_shovel"
+	ItemCopperSpear                        = "copper_spear"
+	ItemCopperSword                        = "copper_sword"
+	ItemCopperTorch                        = "copper_torch"
+	ItemCopperTrapdoor                     = "copper_trapdoor"
+	ItemCornflower                         = "cornflower"
+	ItemCowSpawnEgg                        = "cow_spawn_egg"
+	ItemCrackedDeepslateBricks             = "cracked_deepslate_bricks"
+	ItemCrackedDeepslateTiles              = "cracked_deepslate_tiles"
+	ItemCrackedNetherBricks                = "cracked_nether_bricks"
+	ItemCrackedPolishedBlackstoneBricks    = "cracked_polished_blackstone_bricks"
+	ItemCrackedStoneBricks                 = "cracked_stone_bricks"
+	ItemCrafter                            = "crafter"
+	ItemCraftingTable                      = "crafting_table"
+	ItemCreakingHeart                      = "creaking_heart"
+	ItemCreakingSpawnEgg                   = "creaking_spawn_egg"
+	ItemCreeperBannerPattern               = "creeper_banner_pattern"
+	ItemCreeperHead                        = "creeper_head"
+	ItemCreeperSpawnEgg                    = "creeper_spawn_egg"
+	ItemCrimsonButton                      = "crimson_button"
+	ItemCrimsonDoor                        = "crimson_door"
+	ItemCrimsonFence                       = "crimson_fence"
+	ItemCrimsonFenceGate                   = "crimson_fence_gate"
+	ItemCrimsonFungus                      = "crimson_fungus"
+	ItemCrimsonHangingSign                 = "crimson_hanging_sign"
+	ItemCrimsonHyphae                      = "crimson_hyphae"
+	ItemCrimsonNylium                      = "crimson_nylium"
+	ItemCrimsonPlanks                      = "crimson_planks"
+	ItemCrimsonPressurePlate               = "crimson_pressure_plate"
+	ItemCrimsonRoots                       = "crimson_roots"
+	ItemCrimsonShelf                       = "crimson_shelf"
+	ItemCrimsonSign                        = "crimson_sign"
+	ItemCrimsonSlab                        = "crimson_slab"
+	ItemCrimsonStairs                      = "crimson_stairs"
+	ItemCrimsonStem                        = "crimson_stem"
+	ItemCrimsonTrapdoor                    = "crimson_trapdoor"
+	ItemCrossbow                           = "crossbow"
+	ItemCryingObsidian                     = "crying_obsidian"
+	ItemCutCopper                          = "cut_copper"
+	ItemCutCopperSlab                      = "cut_copper_slab"
+	ItemCutCopperStairs                    = "cut_copper_stairs"
+	ItemCutRedSandstone                    = "cut_red_sandstone"
+	ItemCutRedSandstoneSlab                = "cut_red_sandstone_slab"
+	ItemCutSandstone                       = "cut_sandstone"
+	ItemCutSandstoneSlab                   = "cut_sandstone_slab"
+	ItemCyanBanner                         = "cyan_banner"
+	ItemCyanBed                            = "cyan_bed"
+	ItemCyanBundle                         = "cyan_bundle"
+	ItemCyanCandle                         = "cyan_candle"
+	ItemCyanCarpet                         = "cyan_carpet"
+	ItemCyanConcrete                       = "cyan_concrete"
+	ItemCyanConcretePowder                 = "cyan_concrete_powder"
+	ItemCyanConcreteSlab                   = "cyan_concrete_slab"
+	ItemCyanConcreteStairs                 = "cyan_concrete_stairs"
+	ItemCyanCushion                        = "cyan_cushion"
+	ItemCyanDye                            = "cyan_dye"
+	ItemCyanGlazedTerracotta               = "cyan_glazed_terracotta"
+	ItemCyanHarness                        = "cyan_harness"
+	ItemCyanShulkerBox                     = "cyan_shulker_box"
+	ItemCyanStainedGlass                   = "cyan_stained_glass"
+	ItemCyanStainedGlassPane               = "cyan_stained_glass_pane"
+	ItemCyanTerracotta                     = "cyan_terracotta"
+	ItemCyanWool                           = "cyan_wool"
+	ItemCyanWoolSlab                       = "cyan_wool_slab"
+	ItemCyanWoolStairs                     = "cyan_wool_stairs"
+	ItemDamagedAnvil                       = "damaged_anvil"
+	ItemDandelion                          = "dandelion"
+	ItemDangerPotterySherd                 = "danger_pottery_sherd"
+	ItemDarkOakBoat                        = "dark_oak_boat"
+	ItemDarkOakButton                      = "dark_oak_button"
+	ItemDarkOakChestBoat                   = "dark_oak_chest_boat"
+	ItemDarkOakDoor                        = "dark_oak_door"
+	ItemDarkOakFence                       = "dark_oak_fence"
+	ItemDarkOakFenceGate                   = "dark_oak_fence_gate"
+	ItemDarkOakHangingSign                 = "dark_oak_hanging_sign"
+	ItemDarkOakLeaves                      = "dark_oak_leaves"
+	ItemDarkOakLog                         = "dark_oak_log"
+	ItemDarkOakPlanks                      = "dark_oak_planks"
+	ItemDarkOakPressurePlate               = "dark_oak_pressure_plate"
+	ItemDarkOakSapling                     = "dark_oak_sapling"
+	ItemDarkOakShelf                       = "dark_oak_shelf"
+	ItemDarkOakSign                        = "dark_oak_sign"
+	ItemDarkOakSlab                        = "dark_oak_slab"
+	ItemDarkOakStairs                      = "dark_oak_stairs"
+	ItemDarkOakTrapdoor                    = "dark_oak_trapdoor"
+	ItemDarkOakWood                        = "dark_oak_wood"
+	ItemDarkPrismarine                     = "dark_prismarine"
+	ItemDarkPrismarineSlab                 = "dark_prismarine_slab"
+	ItemDarkPrismarineStairs               = "dark_prismarine_stairs"
+	ItemDaylightDetector                   = "daylight_detector"
+	ItemDeadBrainCoral                     = "dead_brain_coral"
+	ItemDeadBrainCoralBlock                = "dead_brain_coral_block"
+	ItemDeadBrainCoralFan                  = "dead_brain_coral_fan"
+	ItemDeadBubbleCoral                    = "dead_bubble_coral"
+	ItemDeadBubbleCoralBlock               = "dead_bubble_coral_block"
+	ItemDeadBubbleCoralFan                 = "dead_bubble_coral_fan"
+	ItemDeadBush                           = "dead_bush"
+	ItemDeadFireCoral                      = "dead_fire_coral"
+	ItemDeadFireCoralBlock                 = "dead_fire_coral_block"
+	ItemDeadFireCoralFan                   = "dead_fire_coral_fan"
+	ItemDeadHornCoral                      = "dead_horn_coral"
+	ItemDeadHornCoralBlock                 = "dead_horn_coral_block"
+	ItemDeadHornCoralFan                   = "dead_horn_coral_fan"
+	ItemDeadTubeCoral                      = "dead_tube_coral"
+	ItemDeadTubeCoralBlock                 = "dead_tube_coral_block"
+	ItemDeadTubeCoralFan                   = "dead_tube_coral_fan"
+	ItemDebugStick                         = "debug_stick"
+	ItemDecoratedPot                       = "decorated_pot"
+	ItemDeepslate                          = "deepslate"
+	ItemDeepslateBrickSlab                 = "deepslate_brick_slab"
+	ItemDeepslateBrickStairs               = "deepslate_brick_stairs"
+	ItemDeepslateBrickWall                 = "deepslate_brick_wall"
+	ItemDeepslateBricks                    = "deepslate_bricks"
+	ItemDeepslateCoalOre                   = "deepslate_coal_ore"
+	ItemDeepslateCopperOre                 = "deepslate_copper_ore"
+	ItemDeepslateDiamondOre                = "deepslate_diamond_ore"
+	ItemDeepslateEmeraldOre                = "deepslate_emerald_ore"
+	ItemDeepslateGoldOre                   = "deepslate_gold_ore"
+	ItemDeepslateIronOre                   = "deepslate_iron_ore"
+	ItemDeepslateLapisOre                  = "deepslate_lapis_ore"
+	ItemDeepslateRedstoneOre               = "deepslate_redstone_ore"
+	ItemDeepslateTileSlab                  = "deepslate_tile_slab"
+	ItemDeepslateTileStairs                = "deepslate_tile_stairs"
+	ItemDeepslateTileWall                  = "deepslate_tile_wall"
+	ItemDeepslateTiles                     = "deepslate_tiles"
+	ItemDesertPyramidMap                   = "desert_pyramid_map"
+	ItemDesertVillageMap                   = "desert_village_map"
+	ItemDetectorRail                       = "detector_rail"
+	ItemDiamond                            = "diamond"
+	ItemDiamondAxe                         = "diamond_axe"
+	ItemDiamondBlock                       = "diamond_block"
+	ItemDiamondBoots                       = "diamond_boots"
+	ItemDiamondChestplate                  = "diamond_chestplate"
+	ItemDiamondHelmet                      = "diamond_helmet"
+	ItemDiamondHoe                         = "diamond_hoe"
+	ItemDiamondHorseArmor                  = "diamond_horse_armor"
+	ItemDiamondLeggings                    = "diamond_leggings"
+	ItemDiamondNautilusArmor               = "diamond_nautilus_armor"
+	ItemDiamondOre                         = "diamond_ore"
+	ItemDiamondPickaxe                     = "diamond_pickaxe"
+	ItemDiamondShovel                      = "diamond_shovel"
+	ItemDiamondSpear                       = "diamond_spear"
+	ItemDiamondSword                       = "diamond_sword"
+	ItemDiorite                            = "diorite"
+	ItemDioriteSlab                        = "diorite_slab"
+	ItemDioriteStairs                      = "diorite_stairs"
+	ItemDioriteWall                        = "diorite_wall"
+	ItemDirt                               = "dirt"
+	ItemDirtPath                           = "dirt_path"
+	ItemDiscFragment5                      = "disc_fragment_5"
+	ItemDispenser                          = "dispenser"
+	ItemDolphinSpawnEgg                    = "dolphin_spawn_egg"
+	ItemDonkeySpawnEgg                     = "donkey_spawn_egg"
+	ItemDragonBreath                       = "dragon_breath"
+	ItemDragonEgg                          = "dragon_egg"
+	ItemDragonHead                         = "dragon_head"
+	ItemDriedGhast                         = "dried_ghast"
+	ItemDriedKelp                          = "dried_kelp"
+	ItemDriedKelpBlock                     = "dried_kelp_block"
+	ItemDripstoneBlock                     = "dripstone_block"
+	ItemDropper                            = "dropper"
+	ItemDrownedSpawnEgg                    = "drowned_spawn_egg"
+	ItemDuneArmorTrimSmithingTemplate      = "dune_armor_trim_smithing_template"
+	ItemEchoShard                          = "echo_shard"
+	ItemEgg                                = "egg"
+	ItemElderGuardianSpawnEgg              = "elder_guardian_spawn_egg"
+	ItemElytra                             = "elytra"
+	ItemEmerald                            = "emerald"
+	ItemEmeraldBlock                       = "emerald_block"
+	ItemEmeraldOre                         = "emerald_ore"
+	ItemEnchantedBook                      = "enchanted_book"
+	ItemEnchantedGoldenApple               = "enchanted_golden_apple"
+	ItemEnchantingTable                    = "enchanting_table"
+	ItemEndCrystal                         = "end_crystal"
+	ItemEndPortalFrame                     = "end_portal_frame"
+	ItemEndRod                             = "end_rod"
+	ItemEndStone                           = "end_stone"
+	ItemEndStoneBrickSlab                  = "end_stone_brick_slab"
+	ItemEndStoneBrickStairs                = "end_stone_brick_stairs"
+	ItemEndStoneBrickWall                  = "end_stone_brick_wall"
+	ItemEndStoneBricks                     = "end_stone_bricks"
+	ItemEnderChest                         = "ender_chest"
+	ItemEnderDragonSpawnEgg                = "ender_dragon_spawn_egg"
+	ItemEnderEye                           = "ender_eye"
+	ItemEnderPearl                         = "ender_pearl"
+	ItemEndermanSpawnEgg                   = "enderman_spawn_egg"
+	ItemEndermiteSpawnEgg                  = "endermite_spawn_egg"
+	ItemEvokerSpawnEgg                     = "evoker_spawn_egg"
+	ItemExperienceBottle                   = "experience_bottle"
+	ItemExplorerPotterySherd               = "explorer_pottery_sherd"
+	ItemExposedChiseledCopper              = "exposed_chiseled_copper"
+	ItemExposedCopper                      = "exposed_copper"
+	ItemExposedCopperBars                  = "exposed_copper_bars"
+	ItemExposedCopperBulb                  = "exposed_copper_bulb"
+	ItemExposedCopperChain                 = "exposed_copper_chain"
+	ItemExposedCopperChest                 = "exposed_copper_chest"
+	ItemExposedCopperDoor                  = "exposed_copper_door"
+	ItemExposedCopperGolemStatue           = "exposed_copper_golem_statue"
+	ItemExposedCopperGrate                 = "exposed_copper_grate"
+	ItemExposedCopperLantern               = "exposed_copper_lantern"
+	ItemExposedCopperTrapdoor              = "exposed_copper_trapdoor"
+	ItemExposedCutCopper                   = "exposed_cut_copper"
+	ItemExposedCutCopperSlab               = "exposed_cut_copper_slab"
+	ItemExposedCutCopperStairs             = "exposed_cut_copper_stairs"
+	ItemExposedLightningRod                = "exposed_lightning_rod"
+	ItemEyeArmorTrimSmithingTemplate       = "eye_armor_trim_smithing_template"
+	ItemFarmland                           = "farmland"
+	ItemFeather                            = "feather"
+	ItemFermentedSpiderEye                 = "fermented_spider_eye"
+	ItemFern                               = "fern"
+	ItemFieldMasonedBannerPattern          = "field_masoned_banner_pattern"
+	ItemFilledMap                          = "filled_map"
+	ItemFireCharge                         = "fire_charge"
+	ItemFireCoral                          = "fire_coral"
+	ItemFireCoralBlock                     = "fire_coral_block"
+	ItemFireCoralFan                       = "fire_coral_fan"
+	ItemFireflyBush                        = "firefly_bush"
+	ItemFireworkRocket                     = "firework_rocket"
+	ItemFireworkStar                       = "firework_star"
+	ItemFishingRod                         = "fishing_rod"
+	ItemFletchingTable                     = "fletching_table"
+	ItemFlint                              = "flint"
+	ItemFlintAndSteel                      = "flint_and_steel"
+	ItemFlowArmorTrimSmithingTemplate      = "flow_armor_trim_smithing_template"
+	ItemFlowBannerPattern                  = "flow_banner_pattern"
+	ItemFlowPotterySherd                   = "flow_pottery_sherd"
+	ItemFlowerBannerPattern                = "flower_banner_pattern"
+	ItemFlowerPot                          = "flower_pot"
+	ItemFloweringAzalea                    = "flowering_azalea"
+	ItemFloweringAzaleaLeaves              = "flowering_azalea_leaves"
+	ItemFoxSpawnEgg                        = "fox_spawn_egg"
+	ItemFriendPotterySherd                 = "friend_pottery_sherd"
+	ItemFrogSpawnEgg                       = "frog_spawn_egg"
+	ItemFrogspawn                          = "frogspawn"
+	ItemFrostbiteSpawnEgg                  = "frostbite_spawn_egg"
+	ItemFurnace                            = "furnace"
+	ItemFurnaceMinecart                    = "furnace_minecart"
+	ItemGhastSpawnEgg                      = "ghast_spawn_egg"
+	ItemGhastTear                          = "ghast_tear"
+	ItemGildedBlackstone                   = "gilded_blackstone"
+	ItemGlass                              = "glass"
+	ItemGlassBottle                        = "glass_bottle"
+	ItemGlassPane                          = "glass_pane"
+	ItemGlisteringMelonSlice               = "glistering_melon_slice"
+	ItemGlobeBannerPattern                 = "globe_banner_pattern"
+	ItemGlowBerries                        = "glow_berries"
+	ItemGlowInkSac                         = "glow_ink_sac"
+	ItemGlowItemFrame                      = "glow_item_frame"
+	ItemGlowLichen                         = "glow_lichen"
+	ItemGlowSquidSpawnEgg                  = "glow_squid_spawn_egg"
+	ItemGlowstone                          = "glowstone"
+	ItemGlowstoneDust                      = "glowstone_dust"
+	ItemGoatHorn                           = "goat_horn"
+	ItemGoatSpawnEgg                       = "goat_spawn_egg"
+	ItemGoldBlock                          = "gold_block"
+	ItemGoldIngot                          = "gold_ingot"
+	ItemGoldNugget                         = "gold_nugget"
+	ItemGoldOre                            = "gold_ore"
+	ItemGoldenApple                        = "golden_apple"
+	ItemGoldenAxe                          = "golden_axe"
+	ItemGoldenBoots                        = "golden_boots"
+	ItemGoldenCarrot                       = "golden_carrot"
+	ItemGoldenChestplate                   = "golden_chestplate"
+	ItemGoldenDandelion                    = "golden_dandelion"
+	ItemGoldenHelmet                       = "golden_helmet"
+	ItemGoldenHoe                          = "golden_hoe"
+	ItemGoldenHorseArmor                   = "golden_horse_armor"
+	ItemGoldenLeggings                     = "golden_leggings"
+	ItemGoldenNautilusArmor                = "golden_nautilus_armor"
+	ItemGoldenPickaxe                      = "golden_pickaxe"
+	ItemGoldenShovel                       = "golden_shovel"
+	ItemGoldenSpear                        = "golden_spear"
+	ItemGoldenSword                        = "golden_sword"
+	ItemGranite                            = "granite"
+	ItemGraniteSlab                        = "granite_slab"
+	ItemGraniteStairs                      = "granite_stairs"
+	ItemGraniteWall                        = "granite_wall"
+	ItemGrassBlock                         = "grass_block"
+	ItemGravel                             = "gravel"
+	ItemGrayBanner                         = "gray_banner"
+	ItemGrayBed                            = "gray_bed"
+	ItemGrayBundle                         = "gray_bundle"
+	ItemGrayCandle                         = "gray_candle"
+	ItemGrayCarpet                         = "gray_carpet"
+	ItemGrayConcrete                       = "gray_concrete"
+	ItemGrayConcretePowder                 = "gray_concrete_powder"
+	ItemGrayConcreteSlab                   = "gray_concrete_slab"
+	ItemGrayConcreteStairs                 = "gray_concrete_stairs"
+	ItemGrayCushion                        = "gray_cushion"
+	ItemGrayDye                            = "gray_dye"
+	ItemGrayGlazedTerracotta               = "gray_glazed_terracotta"
+	ItemGrayHarness                        = "gray_harness"
+	ItemGrayShulkerBox                     = "gray_shulker_box"
+	ItemGrayStainedGlass                   = "gray_stained_glass"
+	ItemGrayStainedGlassPane               = "gray_stained_glass_pane"
+	ItemGrayTerracotta                     = "gray_terracotta"
+	ItemGrayWool                           = "gray_wool"
+	ItemGrayWoolSlab                       = "gray_wool_slab"
+	ItemGrayWoolStairs                     = "gray_wool_stairs"
+	ItemGreenBanner                        = "green_banner"
+	ItemGreenBed                           = "green_bed"
+	ItemGreenBundle                        = "green_bundle"
+	ItemGreenCandle                        = "green_candle"
+	ItemGreenCarpet                        = "green_carpet"
+	ItemGreenConcrete                      = "green_concrete"
+	ItemGreenConcretePowder                = "green_concrete_powder"
+	ItemGreenConcreteSlab                  = "green_concrete_slab"
+	ItemGreenConcreteStairs                = "green_concrete_stairs"
+	ItemGreenCushion                       = "green_cushion"
+	ItemGreenDye                           = "green_dye"
+	ItemGreenGlazedTerracotta              = "green_glazed_terracotta"
+	ItemGreenHarness                       = "green_harness"
+	ItemGreenShulkerBox                    = "green_shulker_box"
+	ItemGreenStainedGlass                  = "green_stained_glass"
+	ItemGreenStainedGlassPane              = "green_stained_glass_pane"
+	ItemGreenTerracotta                    = "green_terracotta"
+	ItemGreenWool                          = "green_wool"
+	ItemGreenWoolSlab                      = "green_wool_slab"
+	ItemGreenWoolStairs                    = "green_wool_stairs"
+	ItemGrindstone                         = "grindstone"
+	ItemGuardianSpawnEgg                   = "guardian_spawn_egg"
+	ItemGunpowder                          = "gunpowder"
+	ItemGusterBannerPattern                = "guster_banner_pattern"
+	ItemGusterPotterySherd                 = "guster_pottery_sherd"
+	ItemHangingRoots                       = "hanging_roots"
+	ItemHappyGhastSpawnEgg                 = "happy_ghast_spawn_egg"
+	ItemHayBlock                           = "hay_block"
+	ItemHeartOfTheSea                      = "heart_of_the_sea"
+	ItemHeartPotterySherd                  = "heart_pottery_sherd"
+	ItemHeartbreakPotterySherd             = "heartbreak_pottery_sherd"
+	ItemHeavyCore                          = "heavy_core"
+	ItemHeavyWeightedPressurePlate         = "heavy_weighted_pressure_plate"
+	ItemHoglinSpawnEgg                     = "hoglin_spawn_egg"
+	ItemHoneyBlock                         = "honey_block"
+	ItemHoneyBottle                        = "honey_bottle"
+	ItemHoneycomb                          = "honeycomb"
+	ItemHoneycombBlock                     = "honeycomb_block"
+	ItemHopper                             = "hopper"
+	ItemHopperMinecart                     = "hopper_minecart"
+	ItemHornCoral                          = "horn_coral"
+	ItemHornCoralBlock                     = "horn_coral_block"
+	ItemHornCoralFan                       = "horn_coral_fan"
+	ItemHorseSpawnEgg                      = "horse_spawn_egg"
+	ItemHostArmorTrimSmithingTemplate      = "host_armor_trim_smithing_template"
+	ItemHowlPotterySherd                   = "howl_pottery_sherd"
+	ItemHuskSpawnEgg                       = "husk_spawn_egg"
+	ItemIce                                = "ice"
+	ItemIceBall                            = "ice_ball"
+	ItemIceCrystal                         = "ice_crystal"
+	ItemIcicle                             = "icicle"
+	ItemInfestedChiseledStoneBricks        = "infested_chiseled_stone_bricks"
+	ItemInfestedCobblestone                = "infested_cobblestone"
+	ItemInfestedCrackedStoneBricks         = "infested_cracked_stone_bricks"
+	ItemInfestedDeepslate                  = "infested_deepslate"
+	ItemInfestedMossyStoneBricks           = "infested_mossy_stone_bricks"
+	ItemInfestedStone                      = "infested_stone"
+	ItemInfestedStoneBricks                = "infested_stone_bricks"
+	ItemInkSac                             = "ink_sac"
+	ItemIronAxe                            = "iron_axe"
+	ItemIronBars                           = "iron_bars"
+	ItemIronBlock                          = "iron_block"
+	ItemIronBoots                          = "iron_boots"
+	ItemIronChain                          = "iron_chain"
+	ItemIronChestplate                     = "iron_chestplate"
+	ItemIronDoor                           = "iron_door"
+	ItemIronGolemSpawnEgg                  = "iron_golem_spawn_egg"
+	ItemIronHelmet                         = "iron_helmet"
+	ItemIronHoe                            = "iron_hoe"
+	ItemIronHorseArmor                     = "iron_horse_armor"
+	ItemIronIngot                          = "iron_ingot"
+	ItemIronLeggings                       = "iron_leggings"
+	ItemIronNautilusArmor                  = "iron_nautilus_armor"
+	ItemIronNugget                         = "iron_nugget"
+	ItemIronOre                            = "iron_ore"
+	ItemIronPickaxe                        = "iron_pickaxe"
+	ItemIronShovel                         = "iron_shovel"
+	ItemIronSpear                          = "iron_spear"
+	ItemIronSword                          = "iron_sword"
+	ItemIronTrapdoor                       = "iron_trapdoor"
+	ItemItemFrame                          = "item_frame"
+	ItemJackOLantern                       = "jack_o_lantern"
+	ItemJigsaw                             = "jigsaw"
+	ItemJukebox                            = "jukebox"
+	ItemJungleBoat                         = "jungle_boat"
+	ItemJungleButton                       = "jungle_button"
+	ItemJungleChestBoat                    = "jungle_chest_boat"
+	ItemJungleDoor                         = "jungle_door"
+	ItemJungleFence                        = "jungle_fence"
+	ItemJungleFenceGate                    = "jungle_fence_gate"
+	ItemJungleHangingSign                  = "jungle_hanging_sign"
+	ItemJungleLeaves                       = "jungle_leaves"
+	ItemJungleLog                          = "jungle_log"
+	ItemJunglePlanks                       = "jungle_planks"
+	ItemJunglePressurePlate                = "jungle_pressure_plate"
+	ItemJunglePyramidMap                   = "jungle_pyramid_map"
+	ItemJungleSapling                      = "jungle_sapling"
+	ItemJungleShelf                        = "jungle_shelf"
+	ItemJungleSign                         = "jungle_sign"
+	ItemJungleSlab                         = "jungle_slab"
+	ItemJungleStairs                       = "jungle_stairs"
+	ItemJungleTrapdoor                     = "jungle_trapdoor"
+	ItemJungleWood                         = "jungle_wood"
+	ItemKelp                               = "kelp"
+	ItemKnowledgeBook                      = "knowledge_book"
+	ItemLadder                             = "ladder"
+	ItemLantern                            = "lantern"
+	ItemLapisBlock                         = "lapis_block"
+	ItemLapisLazuli                        = "lapis_lazuli"
+	ItemLapisOre                           = "lapis_ore"
+	ItemLargeAmethystBud                   = "large_amethyst_bud"
+	ItemLargeFern                          = "large_fern"
+	ItemLavaBucket                         = "lava_bucket"
+	ItemLead                               = "lead"
+	ItemLeafLitter                         = "leaf_litter"
+	ItemLeather                            = "leather"
+	ItemLeatherBoots                       = "leather_boots"
+	ItemLeatherChestplate                  = "leather_chestplate"
+	ItemLeatherHelmet                      = "leather_helmet"
+	ItemLeatherHorseArmor                  = "leather_horse_armor"
+	ItemLeatherLeggings                    = "leather_leggings"
+	ItemLectern                            = "lectern"
+	ItemLever                              = "lever"
+	ItemLight                              = "light"
+	ItemLightBlueBanner                    = "light_blue_banner"
+	ItemLightBlueBed                       = "light_blue_bed"
+	ItemLightBlueBundle                    = "light_blue_bundle"
+	ItemLightBlueCandle                    = "light_blue_candle"
+	ItemLightBlueCarpet                    = "light_blue_carpet"
+	ItemLightBlueConcrete                  = "light_blue_concrete"
+	ItemLightBlueConcretePowder            = "light_blue_concrete_powder"
+	ItemLightBlueConcreteSlab              = "light_blue_concrete_slab"
+	ItemLightBlueConcreteStairs            = "light_blue_concrete_stairs"
+	ItemLightBlueCushion                   = "light_blue_cushion"
+	ItemLightBlueDye                       = "light_blue_dye"
+	ItemLightBlueGlazedTerracotta          = "light_blue_glazed_terracotta"
+	ItemLightBlueHarness                   = "light_blue_harness"
+	ItemLightBlueShulkerBox                = "light_blue_shulker_box"
+	ItemLightBlueStainedGlass              = "light_blue_stained_glass"
+	ItemLightBlueStainedGlassPane          = "light_blue_stained_glass_pane"
+	ItemLightBlueTerracotta                = "light_blue_terracotta"
+	ItemLightBlueWool                      = "light_blue_wool"
+	ItemLightBlueWoolSlab                  = "light_blue_wool_slab"
+	ItemLightBlueWoolStairs                = "light_blue_wool_stairs"
+	ItemLightGrayBanner                    = "light_gray_banner"
+	ItemLightGrayBed                       = "light_gray_bed"
+	ItemLightGrayBundle                    = "light_gray_bundle"
+	ItemLightGrayCandle                    = "light_gray_candle"
+	ItemLightGrayCarpet                    = "light_gray_carpet"
+	ItemLightGrayConcrete                  = "light_gray_concrete"
+	ItemLightGrayConcretePowder            = "light_gray_concrete_powder"
+	ItemLightGrayConcreteSlab              = "light_gray_concrete_slab"
+	ItemLightGrayConcreteStairs            = "light_gray_concrete_stairs"
+	ItemLightGrayCushion                   = "light_gray_cushion"
+	ItemLightGrayDye                       = "light_gray_dye"
+	ItemLightGrayGlazedTerracotta          = "light_gray_glazed_terracotta"
+	ItemLightGrayHarness                   = "light_gray_harness"
+	ItemLightGrayShulkerBox                = "light_gray_shulker_box"
+	ItemLightGrayStainedGlass              = "light_gray_stained_glass"
+	ItemLightGrayStainedGlassPane          = "light_gray_stained_glass_pane"
+	ItemLightGrayTerracotta                = "light_gray_terracotta"
+	ItemLightGrayWool                      = "light_gray_wool"
+	ItemLightGrayWoolSlab                  = "light_gray_wool_slab"
+	ItemLightGrayWoolStairs                = "light_gray_wool_stairs"
+	ItemLightWeightedPressurePlate         = "light_weighted_pressure_plate"
+	ItemLightningRod                       = "lightning_rod"
+	ItemLilac                              = "lilac"
+	ItemLilyOfTheValley                    = "lily_of_the_valley"
+	ItemLilyPad                            = "lily_pad"
+	ItemLimeBanner                         = "lime_banner"
+	ItemLimeBed                            = "lime_bed"
+	ItemLimeBundle                         = "lime_bundle"
+	ItemLimeCandle                         = "lime_candle"
+	ItemLimeCarpet                         = "lime_carpet"
+	ItemLimeConcrete                       = "lime_concrete"
+	ItemLimeConcretePowder                 = "lime_concrete_powder"
+	ItemLimeConcreteSlab                   = "lime_concrete_slab"
+	ItemLimeConcreteStairs                 = "lime_concrete_stairs"
+	ItemLimeCushion                        = "lime_cushion"
+	ItemLimeDye                            = "lime_dye"
+	ItemLimeGlazedTerracotta               = "lime_glazed_terracotta"
+	ItemLimeHarness                        = "lime_harness"
+	ItemLimeShulkerBox                     = "lime_shulker_box"
+	ItemLimeStainedGlass                   = "lime_stained_glass"
+	ItemLimeStainedGlassPane               = "lime_stained_glass_pane"
+	ItemLimeTerracotta                     = "lime_terracotta"
+	ItemLimeWool                           = "lime_wool"
+	ItemLimeWoolSlab                       = "lime_wool_slab"
+	ItemLimeWoolStairs                     = "lime_wool_stairs"
+	ItemLingeringPotion                    = "lingering_potion"
+	ItemLlamaSpawnEgg                      = "llama_spawn_egg"
+	ItemLodestone                          = "lodestone"
+	ItemLoom                               = "loom"
+	ItemMace                               = "mace"
+	ItemMagentaBanner                      = "magenta_banner"
+	ItemMagentaBed                         = "magenta_bed"
+	ItemMagentaBundle                      = "magenta_bundle"
+	ItemMagentaCandle                      = "magenta_candle"
+	ItemMagentaCarpet                      = "magenta_carpet"
+	ItemMagentaConcrete                    = "magenta_concrete"
+	ItemMagentaConcretePowder              = "magenta_concrete_powder"
+	ItemMagentaConcreteSlab                = "magenta_concrete_slab"
+	ItemMagentaConcreteStairs              = "magenta_concrete_stairs"
+	ItemMagentaCushion                     = "magenta_cushion"
+	ItemMagentaDye                         = "magenta_dye"
+	ItemMagentaGlazedTerracotta            = "magenta_glazed_terracotta"
+	ItemMagentaHarness                     = "magenta_harness"
+	ItemMagentaShulkerBox                  = "magenta_shulker_box"
+	ItemMagentaStainedGlass                = "magenta_stained_glass"
+	ItemMagentaStainedGlassPane            = "magenta_stained_glass_pane"
+	ItemMagentaTerracotta                  = "magenta_terracotta"
+	ItemMagentaWool                        = "magenta_wool"
+	ItemMagentaWoolSlab                    = "magenta_wool_slab"
+	ItemMagentaWoolStairs                  = "magenta_wool_stairs"
+	ItemMagmaBlock                         = "magma_block"
+	ItemMagmaCream                         = "magma_cream"
+	ItemMagmaCubeSpawnEgg                  = "magma_cube_spawn_egg"
+	ItemMangroveBoat                       = "mangrove_boat"
+	ItemMangroveButton                     = "mangrove_button"
+	ItemMangroveChestBoat                  = "mangrove_chest_boat"
+	ItemMangroveDoor                       = "mangrove_door"
+	ItemMangroveFence                      = "mangrove_fence"
+	ItemMangroveFenceGate                  = "mangrove_fence_gate"
+	ItemMangroveHangingSign                = "mangrove_hanging_sign"
+	ItemMangroveLeaves                     = "mangrove_leaves"
+	ItemMangroveLog                        = "mangrove_log"
+	ItemMangrovePlanks                     = "mangrove_planks"
+	ItemMangrovePressurePlate              = "mangrove_pressure_plate"
+	ItemMangrovePropagule                  = "mangrove_propagule"
+	ItemMangroveRoots                      = "mangrove_roots"
+	ItemMangroveShelf                      = "mangrove_shelf"
+	ItemMangroveSign                       = "mangrove_sign"
+	ItemMangroveSlab                       = "mangrove_slab"
+	ItemMangroveStairs                     = "mangrove_stairs"
+	ItemMangroveTrapdoor                   = "mangrove_trapdoor"
+	ItemMangroveWood                       = "mangrove_wood"
+	ItemMap                                = "map"
+	ItemMediumAmethystBud                  = "medium_amethyst_bud"
+	ItemMelon                              = "melon"
+	ItemMelonSeeds                         = "melon_seeds"
+	ItemMelonSlice                         = "melon_slice"
+	ItemMilkBucket                         = "milk_bucket"
+	ItemMinecart                           = "minecart"
+	ItemMinerPotterySherd                  = "miner_pottery_sherd"
+	ItemMojangBannerPattern                = "mojang_banner_pattern"
+	ItemMooshroomSpawnEgg                  = "mooshroom_spawn_egg"
+	ItemMossBlock                          = "moss_block"
+	ItemMossCarpet                         = "moss_carpet"
+	ItemMossyCobblestone                   = "mossy_cobblestone"
+	ItemMossyCobblestoneSlab               = "mossy_cobblestone_slab"
+	ItemMossyCobblestoneStairs             = "mossy_cobblestone_stairs"
+	ItemMossyCobblestoneWall               = "mossy_cobblestone_wall"
+	ItemMossyStoneBrickSlab                = "mossy_stone_brick_slab"
+	ItemMossyStoneBrickStairs              = "mossy_stone_brick_stairs"
+	ItemMossyStoneBrickWall                = "mossy_stone_brick_wall"
+	ItemMossyStoneBricks                   = "mossy_stone_bricks"
+	ItemMournerPotterySherd                = "mourner_pottery_sherd"
+	ItemMud                                = "mud"
+	ItemMudBrickSlab                       = "mud_brick_slab"
+	ItemMudBrickStairs                     = "mud_brick_stairs"
+	ItemMudBrickWall                       = "mud_brick_wall"
+	ItemMudBricks                          = "mud_bricks"
+	ItemMuddyMangroveRoots                 = "muddy_mangrove_roots"
+	ItemMuleSpawnEgg                       = "mule_spawn_egg"
+	ItemMushroomStem                       = "mushroom_stem"
+	ItemMushroomStew                       = "mushroom_stew"
+	ItemMusicDisc11                        = "music_disc_11"
+	ItemMusicDisc13                        = "music_disc_13"
+	ItemMusicDisc5                         = "music_disc_5"
+	ItemMusicDiscBlocks                    = "music_disc_blocks"
+	ItemMusicDiscBounce                    = "music_disc_bounce"
+	ItemMusicDiscCat                       = "music_disc_cat"
+	ItemMusicDiscChirp                     = "music_disc_chirp"
+	ItemMusicDiscCreator                   = "music_disc_creator"
+	ItemMusicDiscCreatorMusicBox           = "music_disc_creator_music_box"
+	ItemMusicDiscFar                       = "music_disc_far"
+	ItemMusicDiscFlurry                    = "music_disc_flurry"
+	ItemMusicDiscLavaChicken               = "music_disc_lava_chicken"
+	ItemMusicDiscMall                      = "music_disc_mall"
+	ItemMusicDiscMellohi                   = "music_disc_mellohi"
+	ItemMusicDiscOtherside                 = "music_disc_otherside"
+	ItemMusicDiscPigstep                   = "music_disc_pigstep"
+	ItemMusicDiscPrecipice                 = "music_disc_precipice"
+	ItemMusicDiscRelic                     = "music_disc_relic"
+	ItemMusicDiscStal                      = "music_disc_stal"
+	ItemMusicDiscStrad                     = "music_disc_strad"
+	ItemMusicDiscTears                     = "music_disc_tears"
+	ItemMusicDiscWait                      = "music_disc_wait"
+	ItemMusicDiscWard                      = "music_disc_ward"
+	ItemMutton                             = "mutton"
+	ItemMycelium                           = "mycelium"
+	ItemNameTag                            = "name_tag"
+	ItemNautilusShell                      = "nautilus_shell"
+	ItemNautilusSpawnEgg                   = "nautilus_spawn_egg"
+	ItemNetherBrick                        = "nether_brick"
+	ItemNetherBrickFence                   = "nether_brick_fence"
+	ItemNetherBrickSlab                    = "nether_brick_slab"
+	ItemNetherBrickStairs                  = "nether_brick_stairs"
+	ItemNetherBrickWall                    = "nether_brick_wall"
+	ItemNetherBricks                       = "nether_bricks"
+	ItemNetherGoldOre                      = "nether_gold_ore"
+	ItemNetherQuartzOre                    = "nether_quartz_ore"
+	ItemNetherSprouts                      = "nether_sprouts"
+	ItemNetherStar                         = "nether_star"
+	ItemNetherWart                         = "nether_wart"
+	ItemNetherWartBlock                    = "nether_wart_block"
+	ItemNetheriteAxe                       = "netherite_axe"
+	ItemNetheriteBlock                     = "netherite_block"
+	ItemNetheriteBoots                     = "netherite_boots"
+	ItemNetheriteChestplate                = "netherite_chestplate"
+	ItemNetheriteHelmet                    = "netherite_helmet"
+	ItemNetheriteHoe                       = "netherite_hoe"
+	ItemNetheriteHorseArmor                = "netherite_horse_armor"
+	ItemNetheriteIngot                     = "netherite_ingot"
+	ItemNetheriteLeggings                  = "netherite_leggings"
+	ItemNetheriteNautilusArmor             = "netherite_nautilus_armor"
+	ItemNetheritePickaxe                   = "netherite_pickaxe"
+	ItemNetheriteScrap                     = "netherite_scrap"
+	ItemNetheriteShovel                    = "netherite_shovel"
+	ItemNetheriteSpear                     = "netherite_spear"
+	ItemNetheriteSword                     = "netherite_sword"
+	ItemNetheriteUpgradeSmithingTemplate   = "netherite_upgrade_smithing_template"
+	ItemNetherrack                         = "netherrack"
+	ItemNoteBlock                          = "note_block"
+	ItemOakBoat                            = "oak_boat"
+	ItemOakButton                          = "oak_button"
+	ItemOakChestBoat                       = "oak_chest_boat"
+	ItemOakDoor                            = "oak_door"
+	ItemOakFence                           = "oak_fence"
+	ItemOakFenceGate                       = "oak_fence_gate"
+	ItemOakHangingSign                     = "oak_hanging_sign"
+	ItemOakLeaves                          = "oak_leaves"
+	ItemOakLog                             = "oak_log"
+	ItemOakPlanks                          = "oak_planks"
+	ItemOakPressurePlate                   = "oak_pressure_plate"
+	ItemOakSapling                         = "oak_sapling"
+	ItemOakShelf                           = "oak_shelf"
+	ItemOakSign                            = "oak_sign"
+	ItemOakSlab                            = "oak_slab"
+	ItemOakStairs                          = "oak_stairs"
+	ItemOakTrapdoor                        = "oak_trapdoor"
+	ItemOakWood                            = "oak_wood"
+	ItemObserver                           = "observer"
+	ItemObsidian                           = "obsidian"
+	ItemOceanMonumentMap                   = "ocean_monument_map"
+	ItemOcelotSpawnEgg                     = "ocelot_spawn_egg"
+	ItemOchreFroglight                     = "ochre_froglight"
+	ItemOminousBottle                      = "ominous_bottle"
+	ItemOminousTrialKey                    = "ominous_trial_key"
+	ItemOpenEyeblossom                     = "open_eyeblossom"
+	ItemOrangeBanner                       = "orange_banner"
+	ItemOrangeBed                          = "orange_bed"
+	ItemOrangeBundle                       = "orange_bundle"
+	ItemOrangeCandle                       = "orange_candle"
+	ItemOrangeCarpet                       = "orange_carpet"
+	ItemOrangeConcrete                     = "orange_concrete"
+	ItemOrangeConcretePowder               = "orange_concrete_powder"
+	ItemOrangeConcreteSlab                 = "orange_concrete_slab"
+	ItemOrangeConcreteStairs               = "orange_concrete_stairs"
+	ItemOrangeCushion                      = "orange_cushion"
+	ItemOrangeDye                          = "orange_dye"
+	ItemOrangeGlazedTerracotta             = "orange_glazed_terracotta"
+	ItemOrangeHarness                      = "orange_harness"
+	ItemOrangePoplarLeaves                 = "orange_poplar_leaves"
+	ItemOrangeShulkerBox                   = "orange_shulker_box"
+	ItemOrangeStainedGlass                 = "orange_stained_glass"
+	ItemOrangeStainedGlassPane             = "orange_stained_glass_pane"
+	ItemOrangeTerracotta                   = "orange_terracotta"
+	ItemOrangeTulip                        = "orange_tulip"
+	ItemOrangeWool                         = "orange_wool"
+	ItemOrangeWoolSlab                     = "orange_wool_slab"
+	ItemOrangeWoolStairs                   = "orange_wool_stairs"
+	ItemOxeyeDaisy                         = "oxeye_daisy"
+	ItemOxidizedChiseledCopper             = "oxidized_chiseled_copper"
+	ItemOxidizedCopper                     = "oxidized_copper"
+	ItemOxidizedCopperBars                 = "oxidized_copper_bars"
+	ItemOxidizedCopperBulb                 = "oxidized_copper_bulb"
+	ItemOxidizedCopperChain                = "oxidized_copper_chain"
+	ItemOxidizedCopperChest                = "oxidized_copper_chest"
+	ItemOxidizedCopperDoor                 = "oxidized_copper_door"
+	ItemOxidizedCopperGolemStatue          = "oxidized_copper_golem_statue"
+	ItemOxidizedCopperGrate                = "oxidized_copper_grate"
+	ItemOxidizedCopperLantern              = "oxidized_copper_lantern"
+	ItemOxidizedCopperTrapdoor             = "oxidized_copper_trapdoor"
+	ItemOxidizedCutCopper                  = "oxidized_cut_copper"
+	ItemOxidizedCutCopperSlab              = "oxidized_cut_copper_slab"
+	ItemOxidizedCutCopperStairs            = "oxidized_cut_copper_stairs"
+	ItemOxidizedLightningRod               = "oxidized_lightning_rod"
+	ItemPackedIce                          = "packed_ice"
+	ItemPackedIceBrickSlab                 = "packed_ice_brick_slab"
+	ItemPackedIceBrickStairs               = "packed_ice_brick_stairs"
+	ItemPackedIceBrickWall                 = "packed_ice_brick_wall"
+	ItemPackedIceBricks                    = "packed_ice_bricks"
+	ItemPackedMud                          = "packed_mud"
+	ItemPainting                           = "painting"
+	ItemPaleHangingMoss                    = "pale_hanging_moss"
+	ItemPaleMossBlock                      = "pale_moss_block"
+	ItemPaleMossCarpet                     = "pale_moss_carpet"
+	ItemPaleOakBoat                        = "pale_oak_boat"
+	ItemPaleOakButton                      = "pale_oak_button"
+	ItemPaleOakChestBoat                   = "pale_oak_chest_boat"
+	ItemPaleOakDoor                        = "pale_oak_door"
+	ItemPaleOakFence                       = "pale_oak_fence"
+	ItemPaleOakFenceGate                   = "pale_oak_fence_gate"
+	ItemPaleOakHangingSign                 = "pale_oak_hanging_sign"
+	ItemPaleOakLeaves                      = "pale_oak_leaves"
+	ItemPaleOakLog                         = "pale_oak_log"
+	ItemPaleOakPlanks                      = "pale_oak_planks"
+	ItemPaleOakPressurePlate               = "pale_oak_pressure_plate"
+	ItemPaleOakSapling                     = "pale_oak_sapling"
+	ItemPaleOakShelf                       = "pale_oak_shelf"
+	ItemPaleOakSign                        = "pale_oak_sign"
+	ItemPaleOakSlab                        = "pale_oak_slab"
+	ItemPaleOakStairs                      = "pale_oak_stairs"
+	ItemPaleOakTrapdoor                    = "pale_oak_trapdoor"
+	ItemPaleOakWood                        = "pale_oak_wood"
+	ItemPandaSpawnEgg                      = "panda_spawn_egg"
+	ItemPaper                              = "paper"
+	ItemParchedSpawnEgg                    = "parched_spawn_egg"
+	ItemParrotSpawnEgg                     = "parrot_spawn_egg"
+	ItemPearlescentFroglight               = "pearlescent_froglight"
+	ItemPeony                              = "peony"
+	ItemPetrifiedOakSlab                   = "petrified_oak_slab"
+	ItemPhantomMembrane                    = "phantom_membrane"
+	ItemPhantomSpawnEgg                    = "phantom_spawn_egg"
+	ItemPigSpawnEgg                        = "pig_spawn_egg"
+	ItemPiglinBannerPattern                = "piglin_banner_pattern"
+	ItemPiglinBruteSpawnEgg                = "piglin_brute_spawn_egg"
+	ItemPiglinHead                         = "piglin_head"
+	ItemPiglinSpawnEgg                     = "piglin_spawn_egg"
+	ItemPillagerSpawnEgg                   = "pillager_spawn_egg"
+	ItemPinkBanner                         = "pink_banner"
+	ItemPinkBed                            = "pink_bed"
+	ItemPinkBundle                         = "pink_bundle"
+	ItemPinkCandle                         = "pink_candle"
+	ItemPinkCarpet                         = "pink_carpet"
+	ItemPinkConcrete                       = "pink_concrete"
+	ItemPinkConcretePowder                 = "pink_concrete_powder"
+	ItemPinkConcreteSlab                   = "pink_concrete_slab"
+	ItemPinkConcreteStairs                 = "pink_concrete_stairs"
+	ItemPinkCushion                        = "pink_cushion"
+	ItemPinkDye                            = "pink_dye"
+	ItemPinkGlazedTerracotta               = "pink_glazed_terracotta"
+	ItemPinkHarness                        = "pink_harness"
+	ItemPinkPetals                         = "pink_petals"
+	ItemPinkShulkerBox                     = "pink_shulker_box"
+	ItemPinkStainedGlass                   = "pink_stained_glass"
+	ItemPinkStainedGlassPane               = "pink_stained_glass_pane"
+	ItemPinkTerracotta                     = "pink_terracotta"
+	ItemPinkTulip                          = "pink_tulip"
+	ItemPinkWool                           = "pink_wool"
+	ItemPinkWoolSlab                       = "pink_wool_slab"
+	ItemPinkWoolStairs                     = "pink_wool_stairs"
+	ItemPiston                             = "piston"
+	ItemPitcherPlant                       = "pitcher_plant"
+	ItemPitcherPod                         = "pitcher_pod"
+	ItemPlainsVillageMap                   = "plains_village_map"
+	ItemPlayerHead                         = "player_head"
+	ItemPlentyPotterySherd                 = "plenty_pottery_sherd"
+	ItemPodzol                             = "podzol"
+	ItemPointedDripstone                   = "pointed_dripstone"
+	ItemPoisonousPotato                    = "poisonous_potato"
+	ItemPolarBearSpawnEgg                  = "polar_bear_spawn_egg"
+	ItemPolishedAndesite                   = "polished_andesite"
+	ItemPolishedAndesiteSlab               = "polished_andesite_slab"
+	ItemPolishedAndesiteStairs             = "polished_andesite_stairs"
+	ItemPolishedBasalt                     = "polished_basalt"
+	ItemPolishedBlackstone                 = "polished_blackstone"
+	ItemPolishedBlackstoneBrickSlab        = "polished_blackstone_brick_slab"
+	ItemPolishedBlackstoneBrickStairs      = "polished_blackstone_brick_stairs"
+	ItemPolishedBlackstoneBrickWall        = "polished_blackstone_brick_wall"
+	ItemPolishedBlackstoneBricks           = "polished_blackstone_bricks"
+	ItemPolishedBlackstoneButton           = "polished_blackstone_button"
+	ItemPolishedBlackstonePressurePlate    = "polished_blackstone_pressure_plate"
+	ItemPolishedBlackstoneSlab             = "polished_blackstone_slab"
+	ItemPolishedBlackstoneStairs           = "polished_blackstone_stairs"
+	ItemPolishedBlackstoneWall             = "polished_blackstone_wall"
+	ItemPolishedCalcite                    = "polished_calcite"
+	ItemPolishedCalciteBrickSlab           = "polished_calcite_brick_slab"
+	ItemPolishedCalciteBrickStairs         = "polished_calcite_brick_stairs"
+	ItemPolishedCalciteBrickWall           = "polished_calcite_brick_wall"
+	ItemPolishedCalciteBricks              = "polished_calcite_bricks"
+	ItemPolishedCalciteSlab                = "polished_calcite_slab"
+	ItemPolishedCalciteStairs              = "polished_calcite_stairs"
+	ItemPolishedCalciteWall                = "polished_calcite_wall"
+	ItemPolishedCinnabar                   = "polished_cinnabar"
+	ItemPolishedCinnabarSlab               = "polished_cinnabar_slab"
+	ItemPolishedCinnabarStairs             = "polished_cinnabar_stairs"
+	ItemPolishedCinnabarWall               = "polished_cinnabar_wall"
+	ItemPolishedDeepslate                  = "polished_deepslate"
+	ItemPolishedDeepslateSlab              = "polished_deepslate_slab"
+	ItemPolishedDeepslateStairs            = "polished_deepslate_stairs"
+	ItemPolishedDeepslateWall              = "polished_deepslate_wall"
+	ItemPolishedDiorite                    = "polished_diorite"
+	ItemPolishedDioriteSlab                = "polished_diorite_slab"
+	ItemPolishedDioriteStairs              = "polished_diorite_stairs"
+	ItemPolishedGranite                    = "polished_granite"
+	ItemPolishedGraniteSlab                = "polished_granite_slab"
+	ItemPolishedGraniteStairs              = "polished_granite_stairs"
+	ItemPolishedSulfur                     = "polished_sulfur"
+	ItemPolishedSulfurSlab                 = "polished_sulfur_slab"
+	ItemPolishedSulfurStairs               = "polished_sulfur_stairs"
+	ItemPolishedSulfurWall                 = "polished_sulfur_wall"
+	ItemPolishedTuff                       = "polished_tuff"
+	ItemPolishedTuffSlab                   = "polished_tuff_slab"
+	ItemPolishedTuffStairs                 = "polished_tuff_stairs"
+	ItemPolishedTuffWall                   = "polished_tuff_wall"
+	ItemPoplarBoat                         = "poplar_boat"
+	ItemPoplarButton                       = "poplar_button"
+	ItemPoplarChestBoat                    = "poplar_chest_boat"
+	ItemPoplarDoor                         = "poplar_door"
+	ItemPoplarFence                        = "poplar_fence"
+	ItemPoplarFenceGate                    = "poplar_fence_gate"
+	ItemPoplarHangingSign                  = "poplar_hanging_sign"
+	ItemPoplarLog                          = "poplar_log"
+	ItemPoplarPlanks                       = "poplar_planks"
+	ItemPoplarPressurePlate                = "poplar_pressure_plate"
+	ItemPoplarSapling                      = "poplar_sapling"
+	ItemPoplarShelf                        = "poplar_shelf"
+	ItemPoplarSign                         = "poplar_sign"
+	ItemPoplarSlab                         = "poplar_slab"
+	ItemPoplarStairs                       = "poplar_stairs"
+	ItemPoplarTrapdoor                     = "poplar_trapdoor"
+	ItemPoplarWood                         = "poplar_wood"
+	ItemPoppedChorusFruit                  = "popped_chorus_fruit"
+	ItemPoppy                              = "poppy"
+	ItemPorkchop                           = "porkchop"
+	ItemPotato                             = "potato"
+	ItemPotentSulfur                       = "potent_sulfur"
+	ItemPotion                             = "potion"
+	ItemPowderSnowBucket                   = "powder_snow_bucket"
+	ItemPoweredRail                        = "powered_rail"
+	ItemPrismarine                         = "prismarine"
+	ItemPrismarineBrickSlab                = "prismarine_brick_slab"
+	ItemPrismarineBrickStairs              = "prismarine_brick_stairs"
+	ItemPrismarineBricks                   = "prismarine_bricks"
+	ItemPrismarineCrystals                 = "prismarine_crystals"
+	ItemPrismarineShard                    = "prismarine_shard"
+	ItemPrismarineSlab                     = "prismarine_slab"
+	ItemPrismarineStairs                   = "prismarine_stairs"
+	ItemPrismarineWall                     = "prismarine_wall"
+	ItemPrizePotterySherd                  = "prize_pottery_sherd"
+	ItemPufferfish                         = "pufferfish"
+	ItemPufferfishBucket                   = "pufferfish_bucket"
+	ItemPufferfishSpawnEgg                 = "pufferfish_spawn_egg"
+	ItemPumpkin                            = "pumpkin"
+	ItemPumpkinPie                         = "pumpkin_pie"
+	ItemPumpkinSeeds                       = "pumpkin_seeds"
+	ItemPurpleBanner                       = "purple_banner"
+	ItemPurpleBed                          = "purple_bed"
+	ItemPurpleBundle                       = "purple_bundle"
+	ItemPurpleCandle                       = "purple_candle"
+	ItemPurpleCarpet                       = "purple_carpet"
+	ItemPurpleConcrete                     = "purple_concrete"
+	ItemPurpleConcretePowder               = "purple_concrete_powder"
+	ItemPurpleConcreteSlab                 = "purple_concrete_slab"
+	ItemPurpleConcreteStairs               = "purple_concrete_stairs"
+	ItemPurpleCushion                      = "purple_cushion"
+	ItemPurpleDye                          = "purple_dye"
+	ItemPurpleGlazedTerracotta             = "purple_glazed_terracotta"
+	ItemPurpleHarness                      = "purple_harness"
+	ItemPurpleShulkerBox                   = "purple_shulker_box"
+	ItemPurpleStainedGlass                 = "purple_stained_glass"
+	ItemPurpleStainedGlassPane             = "purple_stained_glass_pane"
+	ItemPurpleTerracotta                   = "purple_terracotta"
+	ItemPurpleWool                         = "purple_wool"
+	ItemPurpleWoolSlab                     = "purple_wool_slab"
+	ItemPurpleWoolStairs                   = "purple_wool_stairs"
+	ItemPurpurBlock                        = "purpur_block"
+	ItemPurpurPillar                       = "purpur_pillar"
+	ItemPurpurSlab                         = "purpur_slab"
+	ItemPurpurStairs                       = "purpur_stairs"
+	ItemQuartz                             = "quartz"
+	ItemQuartzBlock                        = "quartz_block"
+	ItemQuartzBricks                       = "quartz_bricks"
+	ItemQuartzPillar                       = "quartz_pillar"
+	ItemQuartzSlab                         = "quartz_slab"
+	ItemQuartzStairs                       = "quartz_stairs"
+	ItemRabbit                             = "rabbit"
+	ItemRabbitFoot                         = "rabbit_foot"
+	ItemRabbitHide                         = "rabbit_hide"
+	ItemRabbitSpawnEgg                     = "rabbit_spawn_egg"
+	ItemRabbitStew                         = "rabbit_stew"
+	ItemRail                               = "rail"
+	ItemRaiserArmorTrimSmithingTemplate    = "raiser_armor_trim_smithing_template"
+	ItemRavagerSpawnEgg                    = "ravager_spawn_egg"
+	ItemRawCopper                          = "raw_copper"
+	ItemRawCopperBlock                     = "raw_copper_block"
+	ItemRawGold                            = "raw_gold"
+	ItemRawGoldBlock                       = "raw_gold_block"
+	ItemRawIron                            = "raw_iron"
+	ItemRawIronBlock                       = "raw_iron_block"
+	ItemRecoveryCompass                    = "recovery_compass"
+	ItemRedBanner                          = "red_banner"
+	ItemRedBed                             = "red_bed"
+	ItemRedBundle                          = "red_bundle"
+	ItemRedCandle                          = "red_candle"
+	ItemRedCarpet                          = "red_carpet"
+	ItemRedConcrete                        = "red_concrete"
+	ItemRedConcretePowder                  = "red_concrete_powder"
+	ItemRedConcreteSlab                    = "red_concrete_slab"
+	ItemRedConcreteStairs                  = "red_concrete_stairs"
+	ItemRedCushion                         = "red_cushion"
+	ItemRedDye                             = "red_dye"
+	ItemRedGlazedTerracotta                = "red_glazed_terracotta"
+	ItemRedHarness                         = "red_harness"
+	ItemRedMushroom                        = "red_mushroom"
+	ItemRedMushroomBlock                   = "red_mushroom_block"
+	ItemRedNetherBrickSlab                 = "red_nether_brick_slab"
+	ItemRedNetherBrickStairs               = "red_nether_brick_stairs"
+	ItemRedNetherBrickWall                 = "red_nether_brick_wall"
+	ItemRedNetherBricks                    = "red_nether_bricks"
+	ItemRedPoplarLeaves                    = "red_poplar_leaves"
+	ItemRedSand                            = "red_sand"
+	ItemRedSandstone                       = "red_sandstone"
+	ItemRedSandstoneSlab                   = "red_sandstone_slab"
+	ItemRedSandstoneStairs                 = "red_sandstone_stairs"
+	ItemRedSandstoneWall                   = "red_sandstone_wall"
+	ItemRedShrub                           = "red_shrub"
+	ItemRedShulkerBox                      = "red_shulker_box"
+	ItemRedStainedGlass                    = "red_stained_glass"
+	ItemRedStainedGlassPane                = "red_stained_glass_pane"
+	ItemRedTerracotta                      = "red_terracotta"
+	ItemRedTulip                           = "red_tulip"
+	ItemRedWool                            = "red_wool"
+	ItemRedWoolSlab                        = "red_wool_slab"
+	ItemRedWoolStairs                      = "red_wool_stairs"
+	ItemRedstone                           = "redstone"
+	ItemRedstoneBlock                      = "redstone_block"
+	ItemRedstoneLamp                       = "redstone_lamp"
+	ItemRedstoneOre                        = "redstone_ore"
+	ItemRedstoneTorch                      = "redstone_torch"
+	ItemReinforcedDeepslate                = "reinforced_deepslate"
+	ItemRepeater                           = "repeater"
+	ItemRepeatingCommandBlock              = "repeating_command_block"
+	ItemResinBlock                         = "resin_block"
+	ItemResinBrick                         = "resin_brick"
+	ItemResinBrickSlab                     = "resin_brick_slab"
+	ItemResinBrickStairs                   = "resin_brick_stairs"
+	ItemResinBrickWall                     = "resin_brick_wall"
+	ItemResinBricks                        = "resin_bricks"
+	ItemResinClump                         = "resin_clump"
+	ItemRespawnAnchor                      = "respawn_anchor"
+	ItemRibArmorTrimSmithingTemplate       = "rib_armor_trim_smithing_template"
+	ItemRootedDirt                         = "rooted_dirt"
+	ItemRoseBush                           = "rose_bush"
+	ItemRottenFlesh                        = "rotten_flesh"
+	ItemSaddle                             = "saddle"
+	ItemSalmon                             = "salmon"
+	ItemSalmonBucket                       = "salmon_bucket"
+	ItemSalmonSpawnEgg                     = "salmon_spawn_egg"
+	ItemSand                               = "sand"
+	ItemSandstone                          = "sandstone"
+	ItemSandstoneSlab                      = "sandstone_slab"
+	ItemSandstoneStairs                    = "sandstone_stairs"
+	ItemSandstoneWall                      = "sandstone_wall"
+	ItemSavannaVillageMap                  = "savanna_village_map"
+	ItemScaffolding                        = "scaffolding"
+	ItemScrapePotterySherd                 = "scrape_pottery_sherd"
+	ItemSculk                              = "sculk"
+	ItemSculkCatalyst                      = "sculk_catalyst"
+	ItemSculkSensor                        = "sculk_sensor"
+	ItemSculkShrieker                      = "sculk_shrieker"
+	ItemSculkVein                          = "sculk_vein"
+	ItemSeaLantern                         = "sea_lantern"
+	ItemSeaPickle                          = "sea_pickle"
+	ItemSeagrass                           = "seagrass"
+	ItemSentryArmorTrimSmithingTemplate    = "sentry_armor_trim_smithing_template"
+	ItemShaperArmorTrimSmithingTemplate    = "shaper_armor_trim_smithing_template"
+	ItemSheafPotterySherd                  = "sheaf_pottery_sherd"
+	ItemShears                             = "shears"
+	ItemSheepSpawnEgg                      = "sheep_spawn_egg"
+	ItemShelfMushroom                      = "shelf_mushroom"
+	ItemShelterPotterySherd                = "shelter_pottery_sherd"
+	ItemShield                             = "shield"
+	ItemShortDryGrass                      = "short_dry_grass"
+	ItemShortGrass                         = "short_grass"
+	ItemShroomlight                        = "shroomlight"
+	ItemShulkerBox                         = "shulker_box"
+	ItemShulkerShell                       = "shulker_shell"
+	ItemShulkerSpawnEgg                    = "shulker_spawn_egg"
+	ItemSilenceArmorTrimSmithingTemplate   = "silence_armor_trim_smithing_template"
+	ItemSilverfishSpawnEgg                 = "silverfish_spawn_egg"
+	ItemSkeletonHorseSpawnEgg              = "skeleton_horse_spawn_egg"
+	ItemSkeletonSkull                      = "skeleton_skull"
+	ItemSkeletonSpawnEgg                   = "skeleton_spawn_egg"
+	ItemSkullBannerPattern                 = "skull_banner_pattern"
+	ItemSkullPotterySherd                  = "skull_pottery_sherd"
+	ItemSlimeBall                          = "slime_ball"
+	ItemSlimeBlock                         = "slime_block"
+	ItemSlimeSpawnEgg                      = "slime_spawn_egg"
+	ItemSmallAmethystBud                   = "small_amethyst_bud"
+	ItemSmallDripleaf                      = "small_dripleaf"
+	ItemSmithingTable                      = "smithing_table"
+	ItemSmoker                             = "smoker"
+	ItemSmoothBasalt                       = "smooth_basalt"
+	ItemSmoothQuartz                       = "smooth_quartz"
+	ItemSmoothQuartzSlab                   = "smooth_quartz_slab"
+	ItemSmoothQuartzStairs                 = "smooth_quartz_stairs"
+	ItemSmoothRedSandstone                 = "smooth_red_sandstone"
+	ItemSmoothRedSandstoneSlab             = "smooth_red_sandstone_slab"
+	ItemSmoothRedSandstoneStairs           = "smooth_red_sandstone_stairs"
+	ItemSmoothSandstone                    = "smooth_sandstone"
+	ItemSmoothSandstoneSlab                = "smooth_sandstone_slab"
+	ItemSmoothSandstoneStairs              = "smooth_sandstone_stairs"
+	ItemSmoothStone                        = "smooth_stone"
+	ItemSmoothStoneSlab                    = "smooth_stone_slab"
+	ItemSnifferEgg                         = "sniffer_egg"
+	ItemSnifferSpawnEgg                    = "sniffer_spawn_egg"
+	ItemSnortPotterySherd                  = "snort_pottery_sherd"
+	ItemSnoutArmorTrimSmithingTemplate     = "snout_armor_trim_smithing_template"
+	ItemSnow                               = "snow"
+	ItemSnowBlock                          = "snow_block"
+	ItemSnowBrickSlab                      = "snow_brick_slab"
+	ItemSnowBrickStairs                    = "snow_brick_stairs"
+	ItemSnowBrickWall                      = "snow_brick_wall"
+	ItemSnowBricks                         = "snow_bricks"
+	ItemSnowGolemSpawnEgg                  = "snow_golem_spawn_egg"
+	ItemSnowball                           = "snowball"
+	ItemSnowyVillageMap                    = "snowy_village_map"
+	ItemSoulCampfire                       = "soul_campfire"
+	ItemSoulLantern                        = "soul_lantern"
+	ItemSoulSand                           = "soul_sand"
+	ItemSoulSoil                           = "soul_soil"
+	ItemSoulTorch                          = "soul_torch"
+	ItemSpawner                            = "spawner"
+	ItemSpectralArrow                      = "spectral_arrow"
+	ItemSpiderEye                          = "spider_eye"
+	ItemSpiderSpawnEgg                     = "spider_spawn_egg"
+	ItemSpireArmorTrimSmithingTemplate     = "spire_armor_trim_smithing_template"
+	ItemSplashPotion                       = "splash_potion"
+	ItemSponge                             = "sponge"
+	ItemSporeBlossom                       = "spore_blossom"
+	ItemSpruceBoat                         = "spruce_boat"
+	ItemSpruceButton                       = "spruce_button"
+	ItemSpruceChestBoat                    = "spruce_chest_boat"
+	ItemSpruceDoor                         = "spruce_door"
+	ItemSpruceFence                        = "spruce_fence"
+	ItemSpruceFenceGate                    = "spruce_fence_gate"
+	ItemSpruceHangingSign                  = "spruce_hanging_sign"
+	ItemSpruceLeaves                       = "spruce_leaves"
+	ItemSpruceLog                          = "spruce_log"
+	ItemSprucePlanks                       = "spruce_planks"
+	ItemSprucePressurePlate                = "spruce_pressure_plate"
+	ItemSpruceSapling                      = "spruce_sapling"
+	ItemSpruceShelf                        = "spruce_shelf"
+	ItemSpruceSign                         = "spruce_sign"
+	ItemSpruceSlab                         = "spruce_slab"
+	ItemSpruceStairs                       = "spruce_stairs"
+	ItemSpruceTrapdoor                     = "spruce_trapdoor"
+	ItemSpruceWood                         = "spruce_wood"
+	ItemSpyglass                           = "spyglass"
+	ItemSquidSpawnEgg                      = "squid_spawn_egg"
+	ItemStick                              = "stick"
+	ItemStickyPiston                       = "sticky_piston"
+	ItemStone                              = "stone"
+	ItemStoneAxe                           = "stone_axe"
+	ItemStoneBrickSlab                     = "stone_brick_slab"
+	ItemStoneBrickStairs                   = "stone_brick_stairs"
+	ItemStoneBrickWall                     = "stone_brick_wall"
+	ItemStoneBricks                        = "stone_bricks"
+	ItemStoneButton                        = "stone_button"
+	ItemStoneHoe                           = "stone_hoe"
+	ItemStonePickaxe                       = "stone_pickaxe"
+	ItemStonePressurePlate                 = "stone_pressure_plate"
+	ItemStoneShovel                        = "stone_shovel"
+	ItemStoneSlab                          = "stone_slab"
+	ItemStoneSpear                         = "stone_spear"
+	ItemStoneStairs                        = "stone_stairs"
+	ItemStoneSword                         = "stone_sword"
+	ItemStonecutter                        = "stonecutter"
+	ItemStrawBed                           = "straw_bed"
+	ItemStraySpawnEgg                      = "stray_spawn_egg"
+	ItemStriderSpawnEgg                    = "strider_spawn_egg"
+	ItemString                             = "string"
+	ItemStrippedAcaciaLog                  = "stripped_acacia_log"
+	ItemStrippedAcaciaWood                 = "stripped_acacia_wood"
+	ItemStrippedBambooBlock                = "stripped_bamboo_block"
+	ItemStrippedBirchLog                   = "stripped_birch_log"
+	ItemStrippedBirchWood                  = "stripped_birch_wood"
+	ItemStrippedCherryLog                  = "stripped_cherry_log"
+	ItemStrippedCherryWood                 = "stripped_cherry_wood"
+	ItemStrippedCrimsonHyphae              = "stripped_crimson_hyphae"
+	ItemStrippedCrimsonStem                = "stripped_crimson_stem"
+	ItemStrippedDarkOakLog                 = "stripped_dark_oak_log"
+	ItemStrippedDarkOakWood                = "stripped_dark_oak_wood"
+	ItemStrippedJungleLog                  = "stripped_jungle_log"
+	ItemStrippedJungleWood                 = "stripped_jungle_wood"
+	ItemStrippedMangroveLog                = "stripped_mangrove_log"
+	ItemStrippedMangroveWood               = "stripped_mangrove_wood"
+	ItemStrippedOakLog                     = "stripped_oak_log"
+	ItemStrippedOakWood                    = "stripped_oak_wood"
+	ItemStrippedPaleOakLog                 = "stripped_pale_oak_log"
+	ItemStrippedPaleOakWood                = "stripped_pale_oak_wood"
+	ItemStrippedPoplarLog                  = "stripped_poplar_log"
+	ItemStrippedPoplarWood                 = "stripped_poplar_wood"
+	ItemStrippedSpruceLog                  = "stripped_spruce_log"
+	ItemStrippedSpruceWood                 = "stripped_spruce_wood"
+	ItemStrippedWarpedHyphae               = "stripped_warped_hyphae"
+	ItemStrippedWarpedStem                 = "stripped_warped_stem"
+	ItemStructureBlock                     = "structure_block"
+	ItemStructureVoid                      = "structure_void"
+	ItemSugar                              = "sugar"
+	ItemSugarCane                          = "sugar_cane"
+	ItemSulfur                             = "sulfur"
+	ItemSulfurBrickSlab                    = "sulfur_brick_slab"
+	ItemSulfurBrickStairs                  = "sulfur_brick_stairs"
+	ItemSulfurBrickWall                    = "sulfur_brick_wall"
+	ItemSulfurBricks                       = "sulfur_bricks"
+	ItemSulfurCubeBucket                   = "sulfur_cube_bucket"
+	ItemSulfurCubeSpawnEgg                 = "sulfur_cube_spawn_egg"
+	ItemSulfurSlab                         = "sulfur_slab"
+	ItemSulfurSpike                        = "sulfur_spike"
+	ItemSulfurStairs                       = "sulfur_stairs"
+	ItemSulfurWall                         = "sulfur_wall"
+	ItemSunflower                          = "sunflower"
+	ItemSuspiciousGravel                   = "suspicious_gravel"
+	ItemSuspiciousSand                     = "suspicious_sand"
+	ItemSuspiciousStew                     = "suspicious_stew"
+	ItemSwampHutMap                        = "swamp_hut_map"
+	ItemSweetBerries                       = "sweet_berries"
+	ItemTadpoleBucket                      = "tadpole_bucket"
+	ItemTadpoleSpawnEgg                    = "tadpole_spawn_egg"
+	ItemTaigaVillageMap                    = "taiga_village_map"
+	ItemTallDryGrass                       = "tall_dry_grass"
+	ItemTallGrass                          = "tall_grass"
+	ItemTarget                             = "target"
+	ItemTerracotta                         = "terracotta"
+	ItemTestBlock                          = "test_block"
+	ItemTestInstanceBlock                  = "test_instance_block"
+	ItemTideArmorTrimSmithingTemplate      = "tide_armor_trim_smithing_template"
+	ItemTintedGlass                        = "tinted_glass"
+	ItemTippedArrow                        = "tipped_arrow"
+	ItemTnt                                = "tnt"
+	ItemTntMinecart                        = "tnt_minecart"
+	ItemTorch                              = "torch"
+	ItemTorchflower                        = "torchflower"
+	ItemTorchflowerSeeds                   = "torchflower_seeds"
+	ItemTotemOfUndying                     = "totem_of_undying"
+	ItemTraderLlamaSpawnEgg                = "trader_llama_spawn_egg"
+	ItemTrappedChest                       = "trapped_chest"
+	ItemTrialKey                           = "trial_key"
+	ItemTrialSpawner                       = "trial_spawner"
+	ItemTrident                            = "trident"
+	ItemTripwireHook                       = "tripwire_hook"
+	ItemTropicalFish                       = "tropical_fish"
+	ItemTropicalFishBucket                 = "tropical_fish_bucket"
+	ItemTropicalFishSpawnEgg               = "tropical_fish_spawn_egg"
+	ItemTubeCoral                          = "tube_coral"
+	ItemTubeCoralBlock                     = "tube_coral_block"
+	ItemTubeCoralFan                       = "tube_coral_fan"
+	ItemTuff                               = "tuff"
+	ItemTuffBrickSlab                      = "tuff_brick_slab"
+	ItemTuffBrickStairs                    = "tuff_brick_stairs"
+	ItemTuffBrickWall                      = "tuff_brick_wall"
+	ItemTuffBricks                         = "tuff_bricks"
+	ItemTuffSlab                           = "tuff_slab"
+	ItemTuffStairs                         = "tuff_stairs"
+	ItemTuffWall                           = "tuff_wall"
+	ItemTurtleEgg                          = "turtle_egg"
+	ItemTurtleHelmet                       = "turtle_helmet"
+	ItemTurtleScute                        = "turtle_scute"
+	ItemTurtleSpawnEgg                     = "turtle_spawn_egg"
+	ItemTwistingVines                      = "twisting_vines"
+	ItemVault                              = "vault"
+	ItemVerdantFroglight                   = "verdant_froglight"
+	ItemVexArmorTrimSmithingTemplate       = "vex_armor_trim_smithing_template"
+	ItemVexSpawnEgg                        = "vex_spawn_egg"
+	ItemVillagerSpawnEgg                   = "villager_spawn_egg"
+	ItemVindicatorSpawnEgg                 = "vindicator_spawn_egg"
+	ItemVine                               = "vine"
+	ItemWanderingTraderSpawnEgg            = "wandering_trader_spawn_egg"
+	ItemWardArmorTrimSmithingTemplate      = "ward_armor_trim_smithing_template"
+	ItemWardenSpawnEgg                     = "warden_spawn_egg"
+	ItemWarmOceanRuinsMap                  = "warm_ocean_ruins_map"
+	ItemWarpedButton                       = "warped_button"
+	ItemWarpedDoor                         = "warped_door"
+	ItemWarpedFence                        = "warped_fence"
+	ItemWarpedFenceGate                    = "warped_fence_gate"
+	ItemWarpedFungus                       = "warped_fungus"
+	ItemWarpedFungusOnAStick               = "warped_fungus_on_a_stick"
+	ItemWarpedHangingSign                  = "warped_hanging_sign"
+	ItemWarpedHyphae                       = "warped_hyphae"
+	ItemWarpedNylium                       = "warped_nylium"
+	ItemWarpedPlanks                       = "warped_planks"
+	ItemWarpedPressurePlate                = "warped_pressure_plate"
+	ItemWarpedRoots                        = "warped_roots"
+	ItemWarpedShelf                        = "warped_shelf"
+	ItemWarpedSign                         = "warped_sign"
+	ItemWarpedSlab                         = "warped_slab"
+	ItemWarpedStairs                       = "warped_stairs"
+	ItemWarpedStem                         = "warped_stem"
+	ItemWarpedTrapdoor                     = "warped_trapdoor"
+	ItemWarpedWartBlock                    = "warped_wart_block"
+	ItemWaterBucket                        = "water_bucket"
+	ItemWaxedChiseledCopper                = "waxed_chiseled_copper"
+	ItemWaxedCopperBars                    = "waxed_copper_bars"
+	ItemWaxedCopperBlock                   = "waxed_copper_block"
+	ItemWaxedCopperBulb                    = "waxed_copper_bulb"
+	ItemWaxedCopperChain                   = "waxed_copper_chain"
+	ItemWaxedCopperChest                   = "waxed_copper_chest"
+	ItemWaxedCopperDoor                    = "waxed_copper_door"
+	ItemWaxedCopperGolemStatue             = "waxed_copper_golem_statue"
+	ItemWaxedCopperGrate                   = "waxed_copper_grate"
+	ItemWaxedCopperLantern                 = "waxed_copper_lantern"
+	ItemWaxedCopperTrapdoor                = "waxed_copper_trapdoor"
+	ItemWaxedCutCopper                     = "waxed_cut_copper"
+	ItemWaxedCutCopperSlab                 = "waxed_cut_copper_slab"
+	ItemWaxedCutCopperStairs               = "waxed_cut_copper_stairs"
+	ItemWaxedExposedChiseledCopper         = "waxed_exposed_chiseled_copper"
+	ItemWaxedExposedCopper                 = "waxed_exposed_copper"
+	ItemWaxedExposedCopperBars             = "waxed_exposed_copper_bars"
+	ItemWaxedExposedCopperBulb             = "waxed_exposed_copper_bulb"
+	ItemWaxedExposedCopperChain            = "waxed_exposed_copper_chain"
+	ItemWaxedExposedCopperChest            = "waxed_exposed_copper_chest"
+	ItemWaxedExposedCopperDoor             = "waxed_exposed_copper_door"
+	ItemWaxedExposedCopperGolemStatue      = "waxed_exposed_copper_golem_statue"
+	ItemWaxedExposedCopperGrate            = "waxed_exposed_copper_grate"
+	ItemWaxedExposedCopperLantern          = "waxed_exposed_copper_lantern"
+	ItemWaxedExposedCopperTrapdoor         = "waxed_exposed_copper_trapdoor"
+	ItemWaxedExposedCutCopper              = "waxed_exposed_cut_copper"
+	ItemWaxedExposedCutCopperSlab          = "waxed_exposed_cut_copper_slab"
+	ItemWaxedExposedCutCopperStairs        = "waxed_exposed_cut_copper_stairs"
+	ItemWaxedExposedLightningRod           = "waxed_exposed_lightning_rod"
+	ItemWaxedLightningRod                  = "waxed_lightning_rod"
+	ItemWaxedOxidizedChiseledCopper        = "waxed_oxidized_chiseled_copper"
+	ItemWaxedOxidizedCopper                = "waxed_oxidized_copper"
+	ItemWaxedOxidizedCopperBars            = "waxed_oxidized_copper_bars"
+	ItemWaxedOxidizedCopperBulb            = "waxed_oxidized_copper_bulb"
+	ItemWaxedOxidizedCopperChain           = "waxed_oxidized_copper_chain"
+	ItemWaxedOxidizedCopperChest           = "waxed_oxidized_copper_chest"
+	ItemWaxedOxidizedCopperDoor            = "waxed_oxidized_copper_door"
+	ItemWaxedOxidizedCopperGolemStatue     = "waxed_oxidized_copper_golem_statue"
+	ItemWaxedOxidizedCopperGrate           = "waxed_oxidized_copper_grate"
+	ItemWaxedOxidizedCopperLantern         = "waxed_oxidized_copper_lantern"
+	ItemWaxedOxidizedCopperTrapdoor        = "waxed_oxidized_copper_trapdoor"
+	ItemWaxedOxidizedCutCopper             = "waxed_oxidized_cut_copper"
+	ItemWaxedOxidizedCutCopperSlab         = "waxed_oxidized_cut_copper_slab"
+	ItemWaxedOxidizedCutCopperStairs       = "waxed_oxidized_cut_copper_stairs"
+	ItemWaxedOxidizedLightningRod          = "waxed_oxidized_lightning_rod"
+	ItemWaxedWeatheredChiseledCopper       = "waxed_weathered_chiseled_copper"
+	ItemWaxedWeatheredCopper               = "waxed_weathered_copper"
+	ItemWaxedWeatheredCopperBars           = "waxed_weathered_copper_bars"
+	ItemWaxedWeatheredCopperBulb           = "waxed_weathered_copper_bulb"
+	ItemWaxedWeatheredCopperChain          = "waxed_weathered_copper_chain"
+	ItemWaxedWeatheredCopperChest          = "waxed_weathered_copper_chest"
+	ItemWaxedWeatheredCopperDoor           = "waxed_weathered_copper_door"
+	ItemWaxedWeatheredCopperGolemStatue    = "waxed_weathered_copper_golem_statue"
+	ItemWaxedWeatheredCopperGrate          = "waxed_weathered_copper_grate"
+	ItemWaxedWeatheredCopperLantern        = "waxed_weathered_copper_lantern"
+	ItemWaxedWeatheredCopperTrapdoor       = "waxed_weathered_copper_trapdoor"
+	ItemWaxedWeatheredCutCopper            = "waxed_weathered_cut_copper"
+	ItemWaxedWeatheredCutCopperSlab        = "waxed_weathered_cut_copper_slab"
+	ItemWaxedWeatheredCutCopperStairs      = "waxed_weathered_cut_copper_stairs"
+	ItemWaxedWeatheredLightningRod         = "waxed_weathered_lightning_rod"
+	ItemWayfinderArmorTrimSmithingTemplate = "wayfinder_armor_trim_smithing_template"
+	ItemWeatheredChiseledCopper            = "weathered_chiseled_copper"
+	ItemWeatheredCopper                    = "weathered_copper"
+	ItemWeatheredCopperBars                = "weathered_copper_bars"
+	ItemWeatheredCopperBulb                = "weathered_copper_bulb"
+	ItemWeatheredCopperChain               = "weathered_copper_chain"
+	ItemWeatheredCopperChest               = "weathered_copper_chest"
+	ItemWeatheredCopperDoor                = "weathered_copper_door"
+	ItemWeatheredCopperGolemStatue         = "weathered_copper_golem_statue"
+	ItemWeatheredCopperGrate               = "weathered_copper_grate"
+	ItemWeatheredCopperLantern             = "weathered_copper_lantern"
+	ItemWeatheredCopperTrapdoor            = "weathered_copper_trapdoor"
+	ItemWeatheredCutCopper                 = "weathered_cut_copper"
+	ItemWeatheredCutCopperSlab             = "weathered_cut_copper_slab"
+	ItemWeatheredCutCopperStairs           = "weathered_cut_copper_stairs"
+	ItemWeatheredLightningRod              = "weathered_lightning_rod"
+	ItemWeepingVines                       = "weeping_vines"
+	ItemWetSponge                          = "wet_sponge"
+	ItemWheat                              = "wheat"
+	ItemWheatSeeds                         = "wheat_seeds"
+	ItemWhiteBanner                        = "white_banner"
+	ItemWhiteBed                           = "white_bed"
+	ItemWhiteBundle                        = "white_bundle"
+	ItemWhiteCandle                        = "white_candle"
+	ItemWhiteCarpet                        = "white_carpet"
+	ItemWhiteConcrete                      = "white_concrete"
+	ItemWhiteConcretePowder                = "white_concrete_powder"
+	ItemWhiteConcreteSlab                  = "white_concrete_slab"
+	ItemWhiteConcreteStairs                = "white_concrete_stairs"
+	ItemWhiteCushion                       = "white_cushion"
+	ItemWhiteDye                           = "white_dye"
+	ItemWhiteGlazedTerracotta              = "white_glazed_terracotta"
+	ItemWhiteHarness                       = "white_harness"
+	ItemWhiteShulkerBox                    = "white_shulker_box"
+	ItemWhiteStainedGlass                  = "white_stained_glass"
+	ItemWhiteStainedGlassPane              = "white_stained_glass_pane"
+	ItemWhiteTerracotta                    = "white_terracotta"
+	ItemWhiteTulip                         = "white_tulip"
+	ItemWhiteWool                          = "white_wool"
+	ItemWhiteWoolSlab                      = "white_wool_slab"
+	ItemWhiteWoolStairs                    = "white_wool_stairs"
+	ItemWildArmorTrimSmithingTemplate      = "wild_armor_trim_smithing_template"
+	ItemWildflowers                        = "wildflowers"
+	ItemWindCharge                         = "wind_charge"
+	ItemWitchSpawnEgg                      = "witch_spawn_egg"
+	ItemWitherRose                         = "wither_rose"
+	ItemWitherSkeletonSkull                = "wither_skeleton_skull"
+	ItemWitherSkeletonSpawnEgg             = "wither_skeleton_spawn_egg"
+	ItemWitherSpawnEgg                     = "wither_spawn_egg"
+	ItemWolfArmor                          = "wolf_armor"
+	ItemWolfSpawnEgg                       = "wolf_spawn_egg"
+	ItemWoodenAxe                          = "wooden_axe"
+	ItemWoodenHoe                          = "wooden_hoe"
+	ItemWoodenPickaxe                      = "wooden_pickaxe"
+	ItemWoodenShovel                       = "wooden_shovel"
+	ItemWoodenSpear                        = "wooden_spear"
+	ItemWoodenSword                        = "wooden_sword"
+	ItemWoodlandMansionMap                 = "woodland_mansion_map"
+	ItemWritableBook                       = "writable_book"
+	ItemWrittenBook                        = "written_book"
+	ItemYellowBanner                       = "yellow_banner"
+	ItemYellowBed                          = "yellow_bed"
+	ItemYellowBundle                       = "yellow_bundle"
+	ItemYellowCandle                       = "yellow_candle"
+	ItemYellowCarpet                       = "yellow_carpet"
+	ItemYellowConcrete                     = "yellow_concrete"
+	ItemYellowConcretePowder               = "yellow_concrete_powder"
+	ItemYellowConcreteSlab                 = "yellow_concrete_slab"
+	ItemYellowConcreteStairs               = "yellow_concrete_stairs"
+	ItemYellowCushion                      = "yellow_cushion"
+	ItemYellowDye                          = "yellow_dye"
+	ItemYellowGlazedTerracotta             = "yellow_glazed_terracotta"
+	ItemYellowHarness                      = "yellow_harness"
+	ItemYellowPoplarLeaves                 = "yellow_poplar_leaves"
+	ItemYellowShulkerBox                   = "yellow_shulker_box"
+	ItemYellowStainedGlass                 = "yellow_stained_glass"
+	ItemYellowStainedGlassPane             = "yellow_stained_glass_pane"
+	ItemYellowTerracotta                   = "yellow_terracotta"
+	ItemYellowWool                         = "yellow_wool"
+	ItemYellowWoolSlab                     = "yellow_wool_slab"
+	ItemYellowWoolStairs                   = "yellow_wool_stairs"
+	ItemZoglinSpawnEgg                     = "zoglin_spawn_egg"
+	ItemZombieHead                         = "zombie_head"
+	ItemZombieHorseSpawnEgg                = "zombie_horse_spawn_egg"
+	ItemZombieNautilusSpawnEgg             = "zombie_nautilus_spawn_egg"
+	ItemZombieSpawnEgg                     = "zombie_spawn_egg"
+	ItemZombieVillagerSpawnEgg             = "zombie_villager_spawn_egg"
+	ItemZombifiedPiglinSpawnEgg            = "zombified_piglin_spawn_egg"
 )
 
 // Items lists every item, sorted.
 var Items = []string{
+	ItemAbandonedCampMap,
 	ItemAcaciaBoat,
 	ItemAcaciaButton,
+	ItemAcaciaChestBoat,
 	ItemAcaciaDoor,
 	ItemAcaciaFence,
 	ItemAcaciaFenceGate,
@@ -1531,6 +1713,7 @@ var Items = []string{
 	ItemAcaciaTrapdoor,
 	ItemAcaciaWood,
 	ItemActivatorRail,
+	ItemAllaySpawnEgg,
 	ItemAllium,
 	ItemAmethystBlock,
 	ItemAmethystCluster,
@@ -1540,9 +1723,14 @@ var Items = []string{
 	ItemAndesiteSlab,
 	ItemAndesiteStairs,
 	ItemAndesiteWall,
+	ItemAnglerPotterySherd,
 	ItemAnvil,
 	ItemApple,
+	ItemArcherPotterySherd,
+	ItemArmadilloScute,
+	ItemArmadilloSpawnEgg,
 	ItemArmorStand,
+	ItemArmsUpPotterySherd,
 	ItemArrow,
 	ItemAxolotlBucket,
 	ItemAxolotlSpawnEgg,
@@ -1553,6 +1741,7 @@ var Items = []string{
 	ItemBamboo,
 	ItemBambooBlock,
 	ItemBambooButton,
+	ItemBambooChestRaft,
 	ItemBambooDoor,
 	ItemBambooFence,
 	ItemBambooFenceGate,
@@ -1562,6 +1751,7 @@ var Items = []string{
 	ItemBambooMosaicStairs,
 	ItemBambooPlanks,
 	ItemBambooPressurePlate,
+	ItemBambooRaft,
 	ItemBambooShelf,
 	ItemBambooSign,
 	ItemBambooSlab,
@@ -1584,6 +1774,7 @@ var Items = []string{
 	ItemBigDripleaf,
 	ItemBirchBoat,
 	ItemBirchButton,
+	ItemBirchChestBoat,
 	ItemBirchDoor,
 	ItemBirchFence,
 	ItemBirchFenceGate,
@@ -1601,14 +1792,17 @@ var Items = []string{
 	ItemBirchWood,
 	ItemBlackBanner,
 	ItemBlackBed,
+	ItemBlackBundle,
 	ItemBlackCandle,
 	ItemBlackCarpet,
 	ItemBlackConcrete,
 	ItemBlackConcretePowder,
 	ItemBlackConcreteSlab,
 	ItemBlackConcreteStairs,
+	ItemBlackCushion,
 	ItemBlackDye,
 	ItemBlackGlazedTerracotta,
+	ItemBlackHarness,
 	ItemBlackShulkerBox,
 	ItemBlackStainedGlass,
 	ItemBlackStainedGlassPane,
@@ -1620,20 +1814,25 @@ var Items = []string{
 	ItemBlackstoneSlab,
 	ItemBlackstoneStairs,
 	ItemBlackstoneWall,
+	ItemBladePotterySherd,
 	ItemBlastFurnace,
 	ItemBlazePowder,
 	ItemBlazeRod,
 	ItemBlazeSpawnEgg,
 	ItemBlueBanner,
 	ItemBlueBed,
+	ItemBlueBundle,
 	ItemBlueCandle,
 	ItemBlueCarpet,
 	ItemBlueConcrete,
 	ItemBlueConcretePowder,
 	ItemBlueConcreteSlab,
 	ItemBlueConcreteStairs,
+	ItemBlueCushion,
 	ItemBlueDye,
+	ItemBlueEgg,
 	ItemBlueGlazedTerracotta,
+	ItemBlueHarness,
 	ItemBlueIce,
 	ItemBlueOrchid,
 	ItemBlueShulkerBox,
@@ -1643,17 +1842,23 @@ var Items = []string{
 	ItemBlueWool,
 	ItemBlueWoolSlab,
 	ItemBlueWoolStairs,
+	ItemBoggedSpawnEgg,
+	ItemBoltArmorTrimSmithingTemplate,
 	ItemBone,
 	ItemBoneBlock,
 	ItemBoneMeal,
 	ItemBook,
 	ItemBookshelf,
+	ItemBordureIndentedBannerPattern,
 	ItemBow,
 	ItemBowl,
 	ItemBrainCoral,
 	ItemBrainCoralBlock,
 	ItemBrainCoralFan,
 	ItemBread,
+	ItemBreezeRod,
+	ItemBreezeSpawnEgg,
+	ItemBrewerPotterySherd,
 	ItemBrewingStand,
 	ItemBrick,
 	ItemBrickSlab,
@@ -1663,14 +1868,18 @@ var Items = []string{
 	ItemBrittleIce,
 	ItemBrownBanner,
 	ItemBrownBed,
+	ItemBrownBundle,
 	ItemBrownCandle,
 	ItemBrownCarpet,
 	ItemBrownConcrete,
 	ItemBrownConcretePowder,
 	ItemBrownConcreteSlab,
 	ItemBrownConcreteStairs,
+	ItemBrownCushion,
 	ItemBrownDye,
+	ItemBrownEgg,
 	ItemBrownGlazedTerracotta,
+	ItemBrownHarness,
 	ItemBrownMushroom,
 	ItemBrownMushroomBlock,
 	ItemBrownShulkerBox,
@@ -1680,12 +1889,18 @@ var Items = []string{
 	ItemBrownWool,
 	ItemBrownWoolSlab,
 	ItemBrownWoolStairs,
+	ItemBrush,
 	ItemBubbleCoral,
 	ItemBubbleCoralBlock,
 	ItemBubbleCoralFan,
 	ItemBucket,
 	ItemBuddingAmethyst,
 	ItemBundle,
+	ItemBuriedAncientCityMap,
+	ItemBuriedMineshaftMap,
+	ItemBuriedTreasureMap,
+	ItemBuriedTrialChambersMap,
+	ItemBurnPotterySherd,
 	ItemBush,
 	ItemCactus,
 	ItemCactusFlower,
@@ -1696,6 +1911,8 @@ var Items = []string{
 	ItemCalciteStairs,
 	ItemCalciteWall,
 	ItemCalibratedSculkSensor,
+	ItemCamelHuskSpawnEgg,
+	ItemCamelSpawnEgg,
 	ItemCampfire,
 	ItemCandle,
 	ItemCarrot,
@@ -1705,14 +1922,15 @@ var Items = []string{
 	ItemCatSpawnEgg,
 	ItemCauldron,
 	ItemCaveSpiderSpawnEgg,
-	ItemChain,
 	ItemChainCommandBlock,
 	ItemChainmailBoots,
 	ItemChainmailChestplate,
 	ItemChainmailHelmet,
 	ItemChainmailLeggings,
 	ItemCharcoal,
+	ItemCherryBoat,
 	ItemCherryButton,
+	ItemCherryChestBoat,
 	ItemCherryDoor,
 	ItemCherryFence,
 	ItemCherryFenceGate,
@@ -1768,6 +1986,7 @@ var Items = []string{
 	ItemCoalBlock,
 	ItemCoalOre,
 	ItemCoarseDirt,
+	ItemCoastArmorTrimSmithingTemplate,
 	ItemCobbledDeepslate,
 	ItemCobbledDeepslateSlab,
 	ItemCobbledDeepslateStairs,
@@ -1804,13 +2023,17 @@ var Items = []string{
 	ItemCopperChest,
 	ItemCopperChestplate,
 	ItemCopperDoor,
+	ItemCopperGolemSpawnEgg,
 	ItemCopperGolemStatue,
 	ItemCopperGrate,
 	ItemCopperHelmet,
 	ItemCopperHoe,
+	ItemCopperHorseArmor,
 	ItemCopperIngot,
 	ItemCopperLantern,
 	ItemCopperLeggings,
+	ItemCopperNautilusArmor,
+	ItemCopperNugget,
 	ItemCopperOre,
 	ItemCopperPickaxe,
 	ItemCopperShovel,
@@ -1828,6 +2051,7 @@ var Items = []string{
 	ItemCrafter,
 	ItemCraftingTable,
 	ItemCreakingHeart,
+	ItemCreakingSpawnEgg,
 	ItemCreeperBannerPattern,
 	ItemCreeperHead,
 	ItemCreeperSpawnEgg,
@@ -1859,14 +2083,17 @@ var Items = []string{
 	ItemCutSandstoneSlab,
 	ItemCyanBanner,
 	ItemCyanBed,
+	ItemCyanBundle,
 	ItemCyanCandle,
 	ItemCyanCarpet,
 	ItemCyanConcrete,
 	ItemCyanConcretePowder,
 	ItemCyanConcreteSlab,
 	ItemCyanConcreteStairs,
+	ItemCyanCushion,
 	ItemCyanDye,
 	ItemCyanGlazedTerracotta,
+	ItemCyanHarness,
 	ItemCyanShulkerBox,
 	ItemCyanStainedGlass,
 	ItemCyanStainedGlassPane,
@@ -1876,8 +2103,10 @@ var Items = []string{
 	ItemCyanWoolStairs,
 	ItemDamagedAnvil,
 	ItemDandelion,
+	ItemDangerPotterySherd,
 	ItemDarkOakBoat,
 	ItemDarkOakButton,
+	ItemDarkOakChestBoat,
 	ItemDarkOakDoor,
 	ItemDarkOakFence,
 	ItemDarkOakFenceGate,
@@ -1932,6 +2161,8 @@ var Items = []string{
 	ItemDeepslateTileStairs,
 	ItemDeepslateTileWall,
 	ItemDeepslateTiles,
+	ItemDesertPyramidMap,
+	ItemDesertVillageMap,
 	ItemDetectorRail,
 	ItemDiamond,
 	ItemDiamondAxe,
@@ -1942,6 +2173,7 @@ var Items = []string{
 	ItemDiamondHoe,
 	ItemDiamondHorseArmor,
 	ItemDiamondLeggings,
+	ItemDiamondNautilusArmor,
 	ItemDiamondOre,
 	ItemDiamondPickaxe,
 	ItemDiamondShovel,
@@ -1953,6 +2185,7 @@ var Items = []string{
 	ItemDioriteWall,
 	ItemDirt,
 	ItemDirtPath,
+	ItemDiscFragment5,
 	ItemDispenser,
 	ItemDolphinSpawnEgg,
 	ItemDonkeySpawnEgg,
@@ -1965,6 +2198,7 @@ var Items = []string{
 	ItemDripstoneBlock,
 	ItemDropper,
 	ItemDrownedSpawnEgg,
+	ItemDuneArmorTrimSmithingTemplate,
 	ItemEchoShard,
 	ItemEgg,
 	ItemElderGuardianSpawnEgg,
@@ -1984,12 +2218,14 @@ var Items = []string{
 	ItemEndStoneBrickWall,
 	ItemEndStoneBricks,
 	ItemEnderChest,
+	ItemEnderDragonSpawnEgg,
 	ItemEnderEye,
 	ItemEnderPearl,
 	ItemEndermanSpawnEgg,
 	ItemEndermiteSpawnEgg,
 	ItemEvokerSpawnEgg,
 	ItemExperienceBottle,
+	ItemExplorerPotterySherd,
 	ItemExposedChiseledCopper,
 	ItemExposedCopper,
 	ItemExposedCopperBars,
@@ -2005,10 +2241,12 @@ var Items = []string{
 	ItemExposedCutCopperSlab,
 	ItemExposedCutCopperStairs,
 	ItemExposedLightningRod,
+	ItemEyeArmorTrimSmithingTemplate,
 	ItemFarmland,
 	ItemFeather,
 	ItemFermentedSpiderEye,
 	ItemFern,
+	ItemFieldMasonedBannerPattern,
 	ItemFilledMap,
 	ItemFireCharge,
 	ItemFireCoral,
@@ -2021,12 +2259,18 @@ var Items = []string{
 	ItemFletchingTable,
 	ItemFlint,
 	ItemFlintAndSteel,
+	ItemFlowArmorTrimSmithingTemplate,
+	ItemFlowBannerPattern,
+	ItemFlowPotterySherd,
 	ItemFlowerBannerPattern,
 	ItemFlowerPot,
 	ItemFloweringAzalea,
 	ItemFloweringAzaleaLeaves,
 	ItemFoxSpawnEgg,
+	ItemFriendPotterySherd,
+	ItemFrogSpawnEgg,
 	ItemFrogspawn,
+	ItemFrostbiteSpawnEgg,
 	ItemFurnace,
 	ItemFurnaceMinecart,
 	ItemGhastSpawnEgg,
@@ -2060,6 +2304,7 @@ var Items = []string{
 	ItemGoldenHoe,
 	ItemGoldenHorseArmor,
 	ItemGoldenLeggings,
+	ItemGoldenNautilusArmor,
 	ItemGoldenPickaxe,
 	ItemGoldenShovel,
 	ItemGoldenSpear,
@@ -2068,19 +2313,21 @@ var Items = []string{
 	ItemGraniteSlab,
 	ItemGraniteStairs,
 	ItemGraniteWall,
-	ItemGrass,
 	ItemGrassBlock,
 	ItemGravel,
 	ItemGrayBanner,
 	ItemGrayBed,
+	ItemGrayBundle,
 	ItemGrayCandle,
 	ItemGrayCarpet,
 	ItemGrayConcrete,
 	ItemGrayConcretePowder,
 	ItemGrayConcreteSlab,
 	ItemGrayConcreteStairs,
+	ItemGrayCushion,
 	ItemGrayDye,
 	ItemGrayGlazedTerracotta,
+	ItemGrayHarness,
 	ItemGrayShulkerBox,
 	ItemGrayStainedGlass,
 	ItemGrayStainedGlassPane,
@@ -2090,14 +2337,17 @@ var Items = []string{
 	ItemGrayWoolStairs,
 	ItemGreenBanner,
 	ItemGreenBed,
+	ItemGreenBundle,
 	ItemGreenCandle,
 	ItemGreenCarpet,
 	ItemGreenConcrete,
 	ItemGreenConcretePowder,
 	ItemGreenConcreteSlab,
 	ItemGreenConcreteStairs,
+	ItemGreenCushion,
 	ItemGreenDye,
 	ItemGreenGlazedTerracotta,
+	ItemGreenHarness,
 	ItemGreenShulkerBox,
 	ItemGreenStainedGlass,
 	ItemGreenStainedGlassPane,
@@ -2108,9 +2358,14 @@ var Items = []string{
 	ItemGrindstone,
 	ItemGuardianSpawnEgg,
 	ItemGunpowder,
+	ItemGusterBannerPattern,
+	ItemGusterPotterySherd,
 	ItemHangingRoots,
+	ItemHappyGhastSpawnEgg,
 	ItemHayBlock,
 	ItemHeartOfTheSea,
+	ItemHeartPotterySherd,
+	ItemHeartbreakPotterySherd,
 	ItemHeavyCore,
 	ItemHeavyWeightedPressurePlate,
 	ItemHoglinSpawnEgg,
@@ -2124,6 +2379,8 @@ var Items = []string{
 	ItemHornCoralBlock,
 	ItemHornCoralFan,
 	ItemHorseSpawnEgg,
+	ItemHostArmorTrimSmithingTemplate,
+	ItemHowlPotterySherd,
 	ItemHuskSpawnEgg,
 	ItemIce,
 	ItemIceBall,
@@ -2141,13 +2398,16 @@ var Items = []string{
 	ItemIronBars,
 	ItemIronBlock,
 	ItemIronBoots,
+	ItemIronChain,
 	ItemIronChestplate,
 	ItemIronDoor,
+	ItemIronGolemSpawnEgg,
 	ItemIronHelmet,
 	ItemIronHoe,
 	ItemIronHorseArmor,
 	ItemIronIngot,
 	ItemIronLeggings,
+	ItemIronNautilusArmor,
 	ItemIronNugget,
 	ItemIronOre,
 	ItemIronPickaxe,
@@ -2161,6 +2421,7 @@ var Items = []string{
 	ItemJukebox,
 	ItemJungleBoat,
 	ItemJungleButton,
+	ItemJungleChestBoat,
 	ItemJungleDoor,
 	ItemJungleFence,
 	ItemJungleFenceGate,
@@ -2169,6 +2430,7 @@ var Items = []string{
 	ItemJungleLog,
 	ItemJunglePlanks,
 	ItemJunglePressurePlate,
+	ItemJunglePyramidMap,
 	ItemJungleSapling,
 	ItemJungleShelf,
 	ItemJungleSign,
@@ -2199,14 +2461,17 @@ var Items = []string{
 	ItemLight,
 	ItemLightBlueBanner,
 	ItemLightBlueBed,
+	ItemLightBlueBundle,
 	ItemLightBlueCandle,
 	ItemLightBlueCarpet,
 	ItemLightBlueConcrete,
 	ItemLightBlueConcretePowder,
 	ItemLightBlueConcreteSlab,
 	ItemLightBlueConcreteStairs,
+	ItemLightBlueCushion,
 	ItemLightBlueDye,
 	ItemLightBlueGlazedTerracotta,
+	ItemLightBlueHarness,
 	ItemLightBlueShulkerBox,
 	ItemLightBlueStainedGlass,
 	ItemLightBlueStainedGlassPane,
@@ -2216,14 +2481,17 @@ var Items = []string{
 	ItemLightBlueWoolStairs,
 	ItemLightGrayBanner,
 	ItemLightGrayBed,
+	ItemLightGrayBundle,
 	ItemLightGrayCandle,
 	ItemLightGrayCarpet,
 	ItemLightGrayConcrete,
 	ItemLightGrayConcretePowder,
 	ItemLightGrayConcreteSlab,
 	ItemLightGrayConcreteStairs,
+	ItemLightGrayCushion,
 	ItemLightGrayDye,
 	ItemLightGrayGlazedTerracotta,
+	ItemLightGrayHarness,
 	ItemLightGrayShulkerBox,
 	ItemLightGrayStainedGlass,
 	ItemLightGrayStainedGlassPane,
@@ -2238,14 +2506,17 @@ var Items = []string{
 	ItemLilyPad,
 	ItemLimeBanner,
 	ItemLimeBed,
+	ItemLimeBundle,
 	ItemLimeCandle,
 	ItemLimeCarpet,
 	ItemLimeConcrete,
 	ItemLimeConcretePowder,
 	ItemLimeConcreteSlab,
 	ItemLimeConcreteStairs,
+	ItemLimeCushion,
 	ItemLimeDye,
 	ItemLimeGlazedTerracotta,
+	ItemLimeHarness,
 	ItemLimeShulkerBox,
 	ItemLimeStainedGlass,
 	ItemLimeStainedGlassPane,
@@ -2260,14 +2531,17 @@ var Items = []string{
 	ItemMace,
 	ItemMagentaBanner,
 	ItemMagentaBed,
+	ItemMagentaBundle,
 	ItemMagentaCandle,
 	ItemMagentaCarpet,
 	ItemMagentaConcrete,
 	ItemMagentaConcretePowder,
 	ItemMagentaConcreteSlab,
 	ItemMagentaConcreteStairs,
+	ItemMagentaCushion,
 	ItemMagentaDye,
 	ItemMagentaGlazedTerracotta,
+	ItemMagentaHarness,
 	ItemMagentaShulkerBox,
 	ItemMagentaStainedGlass,
 	ItemMagentaStainedGlassPane,
@@ -2278,7 +2552,9 @@ var Items = []string{
 	ItemMagmaBlock,
 	ItemMagmaCream,
 	ItemMagmaCubeSpawnEgg,
+	ItemMangroveBoat,
 	ItemMangroveButton,
+	ItemMangroveChestBoat,
 	ItemMangroveDoor,
 	ItemMangroveFence,
 	ItemMangroveFenceGate,
@@ -2302,6 +2578,7 @@ var Items = []string{
 	ItemMelonSlice,
 	ItemMilkBucket,
 	ItemMinecart,
+	ItemMinerPotterySherd,
 	ItemMojangBannerPattern,
 	ItemMooshroomSpawnEgg,
 	ItemMossBlock,
@@ -2314,6 +2591,7 @@ var Items = []string{
 	ItemMossyStoneBrickStairs,
 	ItemMossyStoneBrickWall,
 	ItemMossyStoneBricks,
+	ItemMournerPotterySherd,
 	ItemMud,
 	ItemMudBrickSlab,
 	ItemMudBrickStairs,
@@ -2325,22 +2603,32 @@ var Items = []string{
 	ItemMushroomStew,
 	ItemMusicDisc11,
 	ItemMusicDisc13,
+	ItemMusicDisc5,
 	ItemMusicDiscBlocks,
+	ItemMusicDiscBounce,
 	ItemMusicDiscCat,
 	ItemMusicDiscChirp,
+	ItemMusicDiscCreator,
+	ItemMusicDiscCreatorMusicBox,
 	ItemMusicDiscFar,
+	ItemMusicDiscFlurry,
+	ItemMusicDiscLavaChicken,
 	ItemMusicDiscMall,
 	ItemMusicDiscMellohi,
 	ItemMusicDiscOtherside,
 	ItemMusicDiscPigstep,
+	ItemMusicDiscPrecipice,
+	ItemMusicDiscRelic,
 	ItemMusicDiscStal,
 	ItemMusicDiscStrad,
+	ItemMusicDiscTears,
 	ItemMusicDiscWait,
 	ItemMusicDiscWard,
 	ItemMutton,
 	ItemMycelium,
 	ItemNameTag,
 	ItemNautilusShell,
+	ItemNautilusSpawnEgg,
 	ItemNetherBrick,
 	ItemNetherBrickFence,
 	ItemNetherBrickSlab,
@@ -2359,17 +2647,21 @@ var Items = []string{
 	ItemNetheriteChestplate,
 	ItemNetheriteHelmet,
 	ItemNetheriteHoe,
+	ItemNetheriteHorseArmor,
 	ItemNetheriteIngot,
 	ItemNetheriteLeggings,
+	ItemNetheriteNautilusArmor,
 	ItemNetheritePickaxe,
 	ItemNetheriteScrap,
 	ItemNetheriteShovel,
 	ItemNetheriteSpear,
 	ItemNetheriteSword,
+	ItemNetheriteUpgradeSmithingTemplate,
 	ItemNetherrack,
 	ItemNoteBlock,
 	ItemOakBoat,
 	ItemOakButton,
+	ItemOakChestBoat,
 	ItemOakDoor,
 	ItemOakFence,
 	ItemOakFenceGate,
@@ -2387,19 +2679,25 @@ var Items = []string{
 	ItemOakWood,
 	ItemObserver,
 	ItemObsidian,
+	ItemOceanMonumentMap,
 	ItemOcelotSpawnEgg,
 	ItemOchreFroglight,
+	ItemOminousBottle,
+	ItemOminousTrialKey,
 	ItemOpenEyeblossom,
 	ItemOrangeBanner,
 	ItemOrangeBed,
+	ItemOrangeBundle,
 	ItemOrangeCandle,
 	ItemOrangeCarpet,
 	ItemOrangeConcrete,
 	ItemOrangeConcretePowder,
 	ItemOrangeConcreteSlab,
 	ItemOrangeConcreteStairs,
+	ItemOrangeCushion,
 	ItemOrangeDye,
 	ItemOrangeGlazedTerracotta,
+	ItemOrangeHarness,
 	ItemOrangePoplarLeaves,
 	ItemOrangeShulkerBox,
 	ItemOrangeStainedGlass,
@@ -2435,7 +2733,9 @@ var Items = []string{
 	ItemPaleHangingMoss,
 	ItemPaleMossBlock,
 	ItemPaleMossCarpet,
+	ItemPaleOakBoat,
 	ItemPaleOakButton,
+	ItemPaleOakChestBoat,
 	ItemPaleOakDoor,
 	ItemPaleOakFence,
 	ItemPaleOakFenceGate,
@@ -2453,6 +2753,7 @@ var Items = []string{
 	ItemPaleOakWood,
 	ItemPandaSpawnEgg,
 	ItemPaper,
+	ItemParchedSpawnEgg,
 	ItemParrotSpawnEgg,
 	ItemPearlescentFroglight,
 	ItemPeony,
@@ -2467,14 +2768,17 @@ var Items = []string{
 	ItemPillagerSpawnEgg,
 	ItemPinkBanner,
 	ItemPinkBed,
+	ItemPinkBundle,
 	ItemPinkCandle,
 	ItemPinkCarpet,
 	ItemPinkConcrete,
 	ItemPinkConcretePowder,
 	ItemPinkConcreteSlab,
 	ItemPinkConcreteStairs,
+	ItemPinkCushion,
 	ItemPinkDye,
 	ItemPinkGlazedTerracotta,
+	ItemPinkHarness,
 	ItemPinkPetals,
 	ItemPinkShulkerBox,
 	ItemPinkStainedGlass,
@@ -2486,7 +2790,10 @@ var Items = []string{
 	ItemPinkWoolStairs,
 	ItemPiston,
 	ItemPitcherPlant,
+	ItemPitcherPod,
+	ItemPlainsVillageMap,
 	ItemPlayerHead,
+	ItemPlentyPotterySherd,
 	ItemPodzol,
 	ItemPointedDripstone,
 	ItemPoisonousPotato,
@@ -2535,7 +2842,9 @@ var Items = []string{
 	ItemPolishedTuffSlab,
 	ItemPolishedTuffStairs,
 	ItemPolishedTuffWall,
+	ItemPoplarBoat,
 	ItemPoplarButton,
+	ItemPoplarChestBoat,
 	ItemPoplarDoor,
 	ItemPoplarFence,
 	ItemPoplarFenceGate,
@@ -2567,6 +2876,7 @@ var Items = []string{
 	ItemPrismarineSlab,
 	ItemPrismarineStairs,
 	ItemPrismarineWall,
+	ItemPrizePotterySherd,
 	ItemPufferfish,
 	ItemPufferfishBucket,
 	ItemPufferfishSpawnEgg,
@@ -2575,14 +2885,17 @@ var Items = []string{
 	ItemPumpkinSeeds,
 	ItemPurpleBanner,
 	ItemPurpleBed,
+	ItemPurpleBundle,
 	ItemPurpleCandle,
 	ItemPurpleCarpet,
 	ItemPurpleConcrete,
 	ItemPurpleConcretePowder,
 	ItemPurpleConcreteSlab,
 	ItemPurpleConcreteStairs,
+	ItemPurpleCushion,
 	ItemPurpleDye,
 	ItemPurpleGlazedTerracotta,
+	ItemPurpleHarness,
 	ItemPurpleShulkerBox,
 	ItemPurpleStainedGlass,
 	ItemPurpleStainedGlassPane,
@@ -2606,6 +2919,7 @@ var Items = []string{
 	ItemRabbitSpawnEgg,
 	ItemRabbitStew,
 	ItemRail,
+	ItemRaiserArmorTrimSmithingTemplate,
 	ItemRavagerSpawnEgg,
 	ItemRawCopper,
 	ItemRawCopperBlock,
@@ -2613,16 +2927,20 @@ var Items = []string{
 	ItemRawGoldBlock,
 	ItemRawIron,
 	ItemRawIronBlock,
+	ItemRecoveryCompass,
 	ItemRedBanner,
 	ItemRedBed,
+	ItemRedBundle,
 	ItemRedCandle,
 	ItemRedCarpet,
 	ItemRedConcrete,
 	ItemRedConcretePowder,
 	ItemRedConcreteSlab,
 	ItemRedConcreteStairs,
+	ItemRedCushion,
 	ItemRedDye,
 	ItemRedGlazedTerracotta,
+	ItemRedHarness,
 	ItemRedMushroom,
 	ItemRedMushroomBlock,
 	ItemRedNetherBrickSlab,
@@ -2653,12 +2971,14 @@ var Items = []string{
 	ItemRepeater,
 	ItemRepeatingCommandBlock,
 	ItemResinBlock,
+	ItemResinBrick,
 	ItemResinBrickSlab,
 	ItemResinBrickStairs,
 	ItemResinBrickWall,
 	ItemResinBricks,
 	ItemResinClump,
 	ItemRespawnAnchor,
+	ItemRibArmorTrimSmithingTemplate,
 	ItemRootedDirt,
 	ItemRoseBush,
 	ItemRottenFlesh,
@@ -2671,30 +2991,38 @@ var Items = []string{
 	ItemSandstoneSlab,
 	ItemSandstoneStairs,
 	ItemSandstoneWall,
+	ItemSavannaVillageMap,
 	ItemScaffolding,
+	ItemScrapePotterySherd,
 	ItemSculk,
 	ItemSculkCatalyst,
 	ItemSculkSensor,
 	ItemSculkShrieker,
 	ItemSculkVein,
-	ItemScute,
 	ItemSeaLantern,
 	ItemSeaPickle,
 	ItemSeagrass,
+	ItemSentryArmorTrimSmithingTemplate,
+	ItemShaperArmorTrimSmithingTemplate,
+	ItemSheafPotterySherd,
 	ItemShears,
 	ItemSheepSpawnEgg,
 	ItemShelfMushroom,
+	ItemShelterPotterySherd,
 	ItemShield,
 	ItemShortDryGrass,
+	ItemShortGrass,
 	ItemShroomlight,
 	ItemShulkerBox,
 	ItemShulkerShell,
 	ItemShulkerSpawnEgg,
+	ItemSilenceArmorTrimSmithingTemplate,
 	ItemSilverfishSpawnEgg,
 	ItemSkeletonHorseSpawnEgg,
 	ItemSkeletonSkull,
 	ItemSkeletonSpawnEgg,
 	ItemSkullBannerPattern,
+	ItemSkullPotterySherd,
 	ItemSlimeBall,
 	ItemSlimeBlock,
 	ItemSlimeSpawnEgg,
@@ -2715,13 +3043,18 @@ var Items = []string{
 	ItemSmoothStone,
 	ItemSmoothStoneSlab,
 	ItemSnifferEgg,
+	ItemSnifferSpawnEgg,
+	ItemSnortPotterySherd,
+	ItemSnoutArmorTrimSmithingTemplate,
 	ItemSnow,
 	ItemSnowBlock,
 	ItemSnowBrickSlab,
 	ItemSnowBrickStairs,
 	ItemSnowBrickWall,
 	ItemSnowBricks,
+	ItemSnowGolemSpawnEgg,
 	ItemSnowball,
+	ItemSnowyVillageMap,
 	ItemSoulCampfire,
 	ItemSoulLantern,
 	ItemSoulSand,
@@ -2731,11 +3064,13 @@ var Items = []string{
 	ItemSpectralArrow,
 	ItemSpiderEye,
 	ItemSpiderSpawnEgg,
+	ItemSpireArmorTrimSmithingTemplate,
 	ItemSplashPotion,
 	ItemSponge,
 	ItemSporeBlossom,
 	ItemSpruceBoat,
 	ItemSpruceButton,
+	ItemSpruceChestBoat,
 	ItemSpruceDoor,
 	ItemSpruceFence,
 	ItemSpruceFenceGate,
@@ -2809,6 +3144,8 @@ var Items = []string{
 	ItemSulfurBrickStairs,
 	ItemSulfurBrickWall,
 	ItemSulfurBricks,
+	ItemSulfurCubeBucket,
+	ItemSulfurCubeSpawnEgg,
 	ItemSulfurSlab,
 	ItemSulfurSpike,
 	ItemSulfurStairs,
@@ -2817,22 +3154,29 @@ var Items = []string{
 	ItemSuspiciousGravel,
 	ItemSuspiciousSand,
 	ItemSuspiciousStew,
+	ItemSwampHutMap,
 	ItemSweetBerries,
+	ItemTadpoleBucket,
+	ItemTadpoleSpawnEgg,
+	ItemTaigaVillageMap,
 	ItemTallDryGrass,
 	ItemTallGrass,
 	ItemTarget,
 	ItemTerracotta,
 	ItemTestBlock,
 	ItemTestInstanceBlock,
+	ItemTideArmorTrimSmithingTemplate,
 	ItemTintedGlass,
 	ItemTippedArrow,
 	ItemTnt,
 	ItemTntMinecart,
 	ItemTorch,
 	ItemTorchflower,
+	ItemTorchflowerSeeds,
 	ItemTotemOfUndying,
 	ItemTraderLlamaSpawnEgg,
 	ItemTrappedChest,
+	ItemTrialKey,
 	ItemTrialSpawner,
 	ItemTrident,
 	ItemTripwireHook,
@@ -2852,15 +3196,20 @@ var Items = []string{
 	ItemTuffWall,
 	ItemTurtleEgg,
 	ItemTurtleHelmet,
+	ItemTurtleScute,
 	ItemTurtleSpawnEgg,
 	ItemTwistingVines,
 	ItemVault,
 	ItemVerdantFroglight,
+	ItemVexArmorTrimSmithingTemplate,
 	ItemVexSpawnEgg,
 	ItemVillagerSpawnEgg,
 	ItemVindicatorSpawnEgg,
 	ItemVine,
 	ItemWanderingTraderSpawnEgg,
+	ItemWardArmorTrimSmithingTemplate,
+	ItemWardenSpawnEgg,
+	ItemWarmOceanRuinsMap,
 	ItemWarpedButton,
 	ItemWarpedDoor,
 	ItemWarpedFence,
@@ -2941,6 +3290,7 @@ var Items = []string{
 	ItemWaxedWeatheredCutCopperSlab,
 	ItemWaxedWeatheredCutCopperStairs,
 	ItemWaxedWeatheredLightningRod,
+	ItemWayfinderArmorTrimSmithingTemplate,
 	ItemWeatheredChiseledCopper,
 	ItemWeatheredCopper,
 	ItemWeatheredCopperBars,
@@ -2962,14 +3312,17 @@ var Items = []string{
 	ItemWheatSeeds,
 	ItemWhiteBanner,
 	ItemWhiteBed,
+	ItemWhiteBundle,
 	ItemWhiteCandle,
 	ItemWhiteCarpet,
 	ItemWhiteConcrete,
 	ItemWhiteConcretePowder,
 	ItemWhiteConcreteSlab,
 	ItemWhiteConcreteStairs,
+	ItemWhiteCushion,
 	ItemWhiteDye,
 	ItemWhiteGlazedTerracotta,
+	ItemWhiteHarness,
 	ItemWhiteShulkerBox,
 	ItemWhiteStainedGlass,
 	ItemWhiteStainedGlassPane,
@@ -2978,12 +3331,14 @@ var Items = []string{
 	ItemWhiteWool,
 	ItemWhiteWoolSlab,
 	ItemWhiteWoolStairs,
+	ItemWildArmorTrimSmithingTemplate,
 	ItemWildflowers,
 	ItemWindCharge,
 	ItemWitchSpawnEgg,
 	ItemWitherRose,
 	ItemWitherSkeletonSkull,
 	ItemWitherSkeletonSpawnEgg,
+	ItemWitherSpawnEgg,
 	ItemWolfArmor,
 	ItemWolfSpawnEgg,
 	ItemWoodenAxe,
@@ -2992,18 +3347,22 @@ var Items = []string{
 	ItemWoodenShovel,
 	ItemWoodenSpear,
 	ItemWoodenSword,
+	ItemWoodlandMansionMap,
 	ItemWritableBook,
 	ItemWrittenBook,
 	ItemYellowBanner,
 	ItemYellowBed,
+	ItemYellowBundle,
 	ItemYellowCandle,
 	ItemYellowCarpet,
 	ItemYellowConcrete,
 	ItemYellowConcretePowder,
 	ItemYellowConcreteSlab,
 	ItemYellowConcreteStairs,
+	ItemYellowCushion,
 	ItemYellowDye,
 	ItemYellowGlazedTerracotta,
+	ItemYellowHarness,
 	ItemYellowPoplarLeaves,
 	ItemYellowShulkerBox,
 	ItemYellowStainedGlass,
@@ -3015,6 +3374,7 @@ var Items = []string{
 	ItemZoglinSpawnEgg,
 	ItemZombieHead,
 	ItemZombieHorseSpawnEgg,
+	ItemZombieNautilusSpawnEgg,
 	ItemZombieSpawnEgg,
 	ItemZombieVillagerSpawnEgg,
 	ItemZombifiedPiglinSpawnEgg,

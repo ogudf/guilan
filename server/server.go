@@ -33,10 +33,13 @@ import (
 type Options struct {
 	// HideSample keeps nicks out of the server list ping, which only gives the
 	// count.
-	HideSample   bool
-	MaxPlayers   func() int // 0 (or nil) = unlimited
-	ViewDistance int        // chunks, default 8
-	IsOp         func(name string) bool
+	HideSample bool
+	// NoAdvancements turns advancements off: none are sent or earned. See also
+	// World.NoAdvancements.
+	NoAdvancements bool
+	MaxPlayers     func() int // 0 (or nil) = unlimited
+	ViewDistance   int        // chunks, default 8
+	IsOp           func(name string) bool
 	// Refuse, if set, is why a networked player may not join ("" = may), such
 	// as a ban. Any goroutine; it must not block.
 	Refuse  func(name string) string

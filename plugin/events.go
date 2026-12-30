@@ -146,6 +146,18 @@ type SkinChangedEvent struct {
 	Player *server.Player
 }
 
+// CriterionEvent runs for each criterion of an advancement newly done.
+type CriterionEvent struct {
+	Player   *server.Player
+	Progress server.AdvancementProgress // the row to save
+}
+
+// AdvancementEvent runs when a player completes an advancement.
+type AdvancementEvent struct {
+	Player *server.Player
+	ID     string
+}
+
 // TickEvent runs on every tick of every world.
 type TickEvent struct {
 	World *server.World
@@ -333,6 +345,16 @@ func (c *Context) OnClientCommand(fn func(p *server.Player, command int32), at .
 // OnSkinChanged runs after a skin change.
 func (c *Context) OnSkinChanged(fn func(p *server.Player), at ...Priority) {
 	Listen(c, func(e *SkinChangedEvent) { fn(e.Player) }, at...)
+}
+
+// OnCriterion runs for each criterion newly done.
+func (c *Context) OnCriterion(fn func(p *server.Player, row server.AdvancementProgress), at ...Priority) {
+	Listen(c, func(e *CriterionEvent) { fn(e.Player, e.Progress) }, at...)
+}
+
+// OnAdvancement runs when a player completes an advancement.
+func (c *Context) OnAdvancement(fn func(p *server.Player, id string), at ...Priority) {
+	Listen(c, func(e *AdvancementEvent) { fn(e.Player, e.ID) }, at...)
 }
 
 // OnTick runs on every tick of every world.

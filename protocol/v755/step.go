@@ -20,7 +20,7 @@ func introduced() mcdata.Step {
 			"potted_flowering_azalea_bush": "potted_allium", "spore_blossom": "poppy", "moss_carpet": "green_carpet",
 			"moss_block": "green_concrete_powder", "glow_lichen": "vine[north=true]", "cave_vines": "sugar_cane",
 			"cave_vines_plant": "sugar_cane", "big_dripleaf": "oak_slab[type=top]", "big_dripleaf_stem": "sugar_cane",
-			"small_dripleaf": "grass", "hanging_roots": "dead_bush", "rooted_dirt": "coarse_dirt",
+			"small_dripleaf": "short_grass", "hanging_roots": "dead_bush", "rooted_dirt": "coarse_dirt",
 			"light": "", "candle_cake": "cake", "amethyst_block": "purple_concrete",
 			"budding_amethyst": "purple_terracotta", "amethyst_cluster": "purple_stained_glass",
 			"large_amethyst_bud": "purple_stained_glass", "medium_amethyst_bud": "purple_stained_glass_pane",

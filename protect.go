@@ -3,6 +3,7 @@ package guilan
 import (
 	"fmt"
 	"net/netip"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +25,7 @@ type watched struct {
 	history anticheat.History
 	last    protocol.PlayerMove // the packet behind the next Move hook
 	gate    antibot.Gate
+	monitor antibot.Monitor
 
 	verifier *antibot.Verifier // non nil while the falling check runs
 	since    time.Time
@@ -65,17 +67,22 @@ func (h *Host) protect() {
 	hooks.Teleport = append(hooks.Teleport, func(p *server.Player, l protocol.Location) {
 		if w := watch(p); w != nil {
 			w.ac.Teleport(l.Vec3, 0)
+			w.monitor.Reset()
 		}
 	})
 	hooks.Velocity = append(hooks.Velocity, func(p *server.Player, v protocol.Vec3) {
 		if w := watch(p); w != nil {
 			w.ac.Velocity(time.Now(), v)
+			w.monitor.Push(time.Now(), ping(p))
 		}
 	})
 	hooks.EnterWorld = append(hooks.EnterWorld, func(p *server.Player, _ *server.World) {
 		if w := watch(p); w != nil {
 			w.history = anticheat.History{}
 			w.ac.Teleport(p.Location().Vec3, 0)
+			w.monitor.Reset()
+			w.monitor.Hold(time.Now().Add(worldGrace))
+			w.monitor.Seen(time.Now())
 		}
 	})
 	hooks.Tick = append(hooks.Tick, func(sw *server.World) {
@@ -86,8 +93,9 @@ func (h *Host) protect() {
 				continue
 			}
 			w.history.Add(now, p.Location().Vec3)
-			w.ac.SetPing(time.Duration(p.Ping()) * time.Millisecond)
+			w.ac.SetPing(ping(p))
 			w.ac.SetMovement(h.movement(p))
+			h.monitorTick(sw, p, w, now)
 		}
 	})
 }
@@ -143,6 +151,10 @@ func (h *Host) move(e *server.MoveEvent) {
 	}
 	w.ac.TeleportConfirm(0) // the server only moves players with no teleport pending
 	mv := w.last
+	if mv.HasPos && h.monitored(p) && !h.monitorMove(p, w, e.To.Vec3) {
+		e.Cancelled = true
+		return
+	}
 	res := w.ac.Move(time.Now(), p.World().Blocks, &mv)
 	if res.Action != anticheat.OK || res.Ignore {
 		if res.Hover {
@@ -156,9 +168,67 @@ func (h *Host) move(e *server.MoveEvent) {
 		}
 		e.Cancelled = true // the server sends the player back to From
 		w.ac.Teleport(e.From.Vec3, 0)
+		w.monitor.Reset()
 		return
 	}
 	e.OnGround = res.OnGround // the client's flag is not trusted
+}
+
+// worldGrace is the time a client may take to load a world.
+const worldGrace = 3 * time.Second
+
+func ping(p *server.Player) time.Duration { return time.Duration(p.Ping()) * time.Millisecond }
+
+// monitored reports whether the antibot follows the movement of p.
+func (h *Host) monitored(p *server.Player) bool {
+	return h.Guard != nil && !p.Virtual() && !h.Guard.Exempt(addrOf(p))
+}
+
+// monitorMove feeds one position; false means the player was removed.
+func (h *Host) monitorMove(p *server.Player, w *watched, at protocol.Vec3) bool {
+	sw, mv := p.World(), h.movement(p)
+	free := p.CanFly() || p.Health() <= 0 || mv.Flying || mv.Gliding || mv.SlowFall || mv.Levitating
+	held := func() bool { // boats, shulkers and the like
+		box := world.Box(protocol.Vec3{X: at.X, Y: at.Y - 1, Z: at.Z}, 1, 1.1)
+		return slices.ContainsFunc(sw.EntitiesIn(box), func(e *server.Entity) bool { return e.Player() == nil })
+	}
+	switch w.monitor.Move(h.cfg.AntiBot(), time.Now(), sw.Blocks, at, free, held) {
+	case antibot.Suspect:
+		resendAround(p, at)
+	case antibot.Bot:
+		h.removeBot(p, "gravidade")
+		return false
+	}
+	return true
+}
+
+// monitorTick runs the antibot checks that depend on time.
+func (h *Host) monitorTick(sw *server.World, p *server.Player, w *watched, now time.Time) {
+	if !h.monitored(p) {
+		w.monitor.Idle(now)
+		return
+	}
+	if sw.Manual || p.Restricted() || p.Vehicle() != nil || p.Health() <= 0 {
+		w.monitor.Idle(now)
+		return
+	}
+	c := h.cfg.AntiBot()
+	if w.monitor.Check(c, now, ping(p)) == antibot.Bot {
+		h.removeBot(p, "sem resposta de movimento")
+		return
+	}
+	if p.CanFly() || !h.Guard.Attack() {
+		return
+	}
+	if v, ok := w.monitor.Probe(c, now, ping(p), sw.Blocks); ok {
+		p.SetVelocity(v)
+	}
+}
+
+func (h *Host) removeBot(p *server.Player, why string) {
+	h.log.Warn("antibot", "name", p.Name(), "ip", p.IP(), "reason", why)
+	h.Guard.Failed(addrOf(p))
+	p.Kick(protocol.C("red", "Verificação de movimento falhou. Entre novamente."))
 }
 
 // resendAround sends the real blocks at and below the feet.
@@ -195,6 +265,7 @@ func (h *Host) inspect(p *server.Player, pk protocol.Packet) bool {
 	case *protocol.PlayerMove:
 		w.last = *v
 		if v.HasPos {
+			w.monitor.Seen(now)
 			w.gate.Move(v.Pos.X, v.Pos.Y, v.Pos.Z)
 		}
 	case *protocol.ChatMessage:

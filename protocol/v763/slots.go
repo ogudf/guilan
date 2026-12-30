@@ -2,7 +2,6 @@ package v763
 
 import (
 	"maps"
-	"strings"
 
 	"github.com/ogudf/guilan/mcdata"
 	p "github.com/ogudf/guilan/protocol"
@@ -80,24 +79,7 @@ func (g *release) outgoing(s p.ItemStack) p.Compound {
 	if s.Instrument != "" {
 		set("instrument", "minecraft:"+trim(s.Instrument))
 	}
-	// 1.20.3 renamed an item that shulker contents may name.
-	if be, ok := tags["BlockEntityTag"].(p.Compound); ok && g.version >= release1203 {
-		if list, ok := be["Items"].([]any); ok {
-			out := make([]any, len(list))
-			for i, v := range list {
-				out[i] = v
-				if e, ok := v.(p.Compound); ok && e["id"] == "minecraft:grass" {
-					e = maps.Clone(e)
-					e["id"] = "minecraft:short_grass"
-					out[i] = e
-				}
-			}
-			be = maps.Clone(be)
-			be["Items"] = out
-			set("BlockEntityTag", be)
-		}
-	}
-	return tags
+	return v110.FormerContents(g.version, tags)
 }
 
 func setExtra(s *p.ItemStack, key string, v any) {
@@ -147,10 +129,7 @@ func readNBT(r *p.Reader) any {
 
 // itemName is the guilan item of a "minecraft:" name, 0 if unknown.
 func itemName(name string) int32 {
-	name = strings.TrimPrefix(name, "minecraft:")
-	if name == "short_grass" {
-		name = "grass"
-	}
+	name = mcdata.Current(name)
 	if name == "air" || mcdata.ItemName(v110.LookupItem(name)) != name {
 		return 0
 	}

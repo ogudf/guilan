@@ -32,8 +32,9 @@ func renameEvents(c p.Compound) {
 		}
 		c["click_event"] = p.Compound{"action": a["action"], key: a["value"]}
 	}
-	if extra, ok := c["extra"].([]any); ok {
-		for _, x := range extra {
+	for _, key := range []string{"extra", "with"} {
+		list, _ := c[key].([]any)
+		for _, x := range list {
 			if e, ok := x.(p.Compound); ok {
 				renameEvents(e)
 			}

@@ -85,6 +85,12 @@ func (m *Manager) hook() {
 		emit(m, func() *ActionEvent { return &ActionEvent{Player: p, Action: action} })
 	})
 	h.Item = append(h.Item, func(ev *server.ItemEvent) { m.fire(ev) })
+	h.Criterion = append(h.Criterion, func(p *server.Player, row server.AdvancementProgress) {
+		emit(m, func() *CriterionEvent { return &CriterionEvent{Player: p, Progress: row} })
+	})
+	h.Advancement = append(h.Advancement, func(p *server.Player, id string) {
+		emit(m, func() *AdvancementEvent { return &AdvancementEvent{Player: p, ID: id} })
+	})
 	h.Chat = append(h.Chat, func(ev *server.ChatEvent) { m.fire(ev) })
 	h.Command = append(h.Command, func(ev *server.CommandEvent) { m.fire(ev) })
 	h.Click = append(h.Click, func(p *server.Player, click *protocol.ClickWindow) bool {

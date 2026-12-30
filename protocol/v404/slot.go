@@ -82,7 +82,7 @@ func writeSlot(c *v110.Codec, w *p.Writer, s p.ItemStack, back map[int32]int32) 
 		}
 		maps.Copy(tag, mark)
 	}
-	w.NBT(tag)
+	w.NBT(v110.FormerContents(c.Protocol(), tag))
 }
 
 // maxTag bounds the server side tag a client may send back.

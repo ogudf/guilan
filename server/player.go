@@ -85,7 +85,8 @@ type Player struct {
 	blockUse  blockUse
 	cooldowns map[string]int // key: tick it ends
 	fakes     map[protocol.BlockPos]uint16
-	visit     int // worlds left, to drop timers of an earlier stay
+	dug       []dugBlock // see unstick
+	visit     int        // worlds left, to drop timers of an earlier stay
 
 	stale        bool // was in a manual world
 	ticks        int
@@ -93,6 +94,8 @@ type Player struct {
 	idleExempt   atomic.Bool
 	keepAliveID  int64
 	keepAliveAge int // ticks waiting for the answer, 0 none
+
+	adv advancementState // owned by the world goroutine
 }
 
 type blockUse struct {
