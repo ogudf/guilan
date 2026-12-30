@@ -1,6 +1,7 @@
 package server
 
 import (
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -66,6 +67,36 @@ func (c *Commands) Register(cmd Command) {
 		c.m[strings.ToLower(n)] = &cmd
 	}
 	c.mu.Unlock()
+	c.refreshAll()
+}
+
+// Add registers cmd under those of names that are free, replacing nothing, and
+// returns them in lower case. If cmd.Name is not one of them, the command is
+// listed under the first that is. remove takes out what was added, except names
+// that Register gave to another command since. cmd.Aliases is ignored.
+func (c *Commands) Add(cmd Command, names ...string) (added []string, remove func()) {
+	own := &cmd
+	c.mu.Lock()
+	for _, n := range names {
+		if n = strings.ToLower(n); n != "" && c.m[n] == nil {
+			c.m[n] = own
+			added = append(added, n)
+		}
+	}
+	if len(added) > 0 && !slices.Contains(added, strings.ToLower(own.Name)) {
+		own.Name = added[0]
+	}
+	c.mu.Unlock()
+	c.refreshAll()
+	return added, func() {
+		c.mu.Lock()
+		maps.DeleteFunc(c.m, func(_ string, o *Command) bool { return o == own })
+		c.mu.Unlock()
+		c.refreshAll()
+	}
+}
+
+func (c *Commands) refreshAll() {
 	for _, p := range c.s.Players() {
 		p.Send(c.declaration(p))
 	}
@@ -123,7 +154,20 @@ func (c *Commands) dispatch(p *Player, line string, reply func(protocol.Text)) {
 		reply(protocol.C("red", "Só jogadores."))
 		return
 	}
-	cmd.Run(&CommandContext{Server: c.s, Player: p, Name: strings.ToLower(name), Args: strings.Fields(rest), Line: strings.TrimSpace(rest), reply: reply})
+	name = strings.ToLower(name)
+	if len(c.s.Hooks.Command) > 0 {
+		ev := &CommandEvent{Player: p, Name: name, Command: cmd.Name}
+		if !cmd.Secret {
+			ev.Line = strings.TrimSpace(rest)
+		}
+		for _, h := range c.s.Hooks.Command {
+			h(ev)
+		}
+		if ev.Cancelled {
+			return
+		}
+	}
+	cmd.Run(&CommandContext{Server: c.s, Player: p, Name: name, Args: strings.Fields(rest), Line: strings.TrimSpace(rest), reply: reply})
 }
 
 // Execute runs a console command line on the coordinator. reply is called on

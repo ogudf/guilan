@@ -60,8 +60,11 @@ func TestRequirePack(t *testing.T) {
 		"silent":   {nil, true},
 	} {
 		t.Run(name, func(t *testing.T) {
+			// A slow (-race) spawn outlasts a short timeout, which would
+			// kick before the answer.
+			const timeout = 5 * time.Second
 			h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0",
-				Server: server.Options{PackTimeout: time.Second},
+				Server: server.Options{PackTimeout: timeout},
 				Setup: func(s *server.Server) error {
 					s.Hooks.EnterWorld = append(s.Hooks.EnterWorld, func(p *server.Player, _ *server.World) {
 						p.RequirePack(protocol.ResourcePack{URL: "http://localhost/p.zip"}, protocol.T("sem pack"))
@@ -89,7 +92,13 @@ func TestRequirePack(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			err = bot.Wait(2*time.Second, func() bool { return bot.Kicked != "" })
+			// Kicked by the answer well before the timeout; the other cases
+			// have to outlast it.
+			wait := 2 * time.Second
+			if c.answer == nil || !c.kicked {
+				wait += timeout
+			}
+			err = bot.Wait(wait, func() bool { return bot.Kicked != "" })
 			if kicked := bot.Kicked != ""; kicked != c.kicked {
 				t.Fatalf("kicked %v (%q, %v), want %v", kicked, bot.Kicked, err, c.kicked)
 			}

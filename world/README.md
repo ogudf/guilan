@@ -55,6 +55,37 @@ func partidas() ([]*world.World, error) {
 }
 ```
 
+## Luz, dia e tempo
+
+Este pacote calcula a luz dos blocos (`Light`). O relógio e o tempo são do mundo em execução, o `server.World`, que também manda a luz aos jogadores. Tudo vem ligado e cada mundo ajusta o seu:
+
+```go
+import "github.com/ogudf/guilan/server"
+
+// no Setup, ou na goroutine do mundo
+func ambiente(w *server.World) {
+	w.SetTime(server.Midnight) // Sunrise, Noon, Sunset ou Midnight, em ticks
+
+	w.SetWeather(server.Thunder)     // fica até o ciclo virar
+	w.SetWeather(server.Rain, 20*60) // chove 1 minuto e depois limpa
+	if w.Weather() != server.Clear {
+		w.SetWeather(server.Clear)
+	}
+
+	w.Rules.NoDayCycle = true     // o sol para
+	w.Rules.NoWeatherCycle = true // o tempo não muda sozinho
+	w.Rules.FullBright = true     // sem cálculo de luz: tudo claro
+}
+```
+
+- O dia tem 20 minutos e começa ao meio-dia.
+- Com duração, o tempo limpa no fim dela, mesmo com `NoWeatherCycle`.
+- `w.Strike(posição)` solta um raio só visual: não queima nem fere.
+- Lajes e escadas barram a luz pelas faces que preenchem.
+- Mundos `Manual` não recebem hora, tempo nem luz: quem os opera envia.
+
+A referência completa está no [README do server](../server/).
+
 ## API
 
 Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.

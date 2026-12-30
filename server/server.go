@@ -73,6 +73,7 @@ type Server struct {
 	ctime timers // coordinator timers
 
 	online  atomic.Pointer[[]*Player] // immutable slice
+	plugins atomic.Pointer[[]PluginInfo]
 	eid     *atomic.Int32
 	started atomic.Bool
 

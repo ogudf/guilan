@@ -177,3 +177,5 @@ func setupComandosEventos(s *server.Server) error {
 	return nil
 }
 ```
+
+Comandos e eventos também podem vir de [plugins](../../plugin/), carregados e descarregados com o servidor no ar.

@@ -280,6 +280,22 @@ Registro de comandos, seguro em concorrência.
   Reenvia a lista após mudarem as permissões do jogador (qualquer goroutine).
 - `func (c *Commands) Register(cmd Command)`  
   Adiciona ou substitui um comando.
+- `func (c *Commands) Add(cmd Command, names ...string) (added []string, remove func())`  
+  Registra só nos nomes livres, sem substituir nada.
+
+#### CommandEvent
+
+```go
+type CommandEvent struct {
+	Cancel
+	Player  *Player
+	Name    string
+	Command string
+	Line    string
+}
+```
+
+Comando prestes a rodar; `Line` fica vazia nos comandos `Secret`.
 
 #### DamageEvent
 
@@ -488,6 +504,7 @@ type Hooks struct {
 	Action     []func(*Player, protocol.ActionKind)
 	Item       []func(*ItemEvent)
 	Chat       []func(*ChatEvent)
+	Command    []func(*CommandEvent)
 	Click []func(*Player, *protocol.ClickWindow) bool
 	Closed        []func(*Player, byte)
 	ClientCommand []func(*Player, int32)
@@ -660,6 +677,17 @@ type PlaceEvent struct {
 ```
 
 Bloco prestes a ser colocado; `State` pode ser mudado.
+
+#### PluginInfo
+
+```go
+type PluginInfo struct {
+	Name, Version, Description string
+	Authors                    []string
+}
+```
+
+O que `/plugins` e `/version` mostram. `Server.SetPlugins` troca a lista e `Server.Plugins` a lê; o pacote [plugin](../plugin/) cuida disso.
 
 #### Player
 

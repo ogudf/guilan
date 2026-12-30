@@ -21,6 +21,7 @@ import (
 	"github.com/ogudf/guilan/edit"
 	"github.com/ogudf/guilan/moderation"
 	mcnet "github.com/ogudf/guilan/net"
+	"github.com/ogudf/guilan/plugin"
 	"github.com/ogudf/guilan/protocol"
 	_ "github.com/ogudf/guilan/protocol/all" // every client version
 	"github.com/ogudf/guilan/server"
@@ -104,6 +105,11 @@ type Config struct {
 	// OnBuild, if set, receives the building tools before anyone can connect,
 	// for a game that intercepts packets (see edit.Manager.Passthrough).
 	OnBuild func(*edit.Manager)
+	// Plugins are loaded before anyone can connect. Host.LoadPlugin also loads
+	// them later.
+	Plugins []plugin.Api
+	// PluginDir holds the data and config of the plugins; "" = "plugins".
+	PluginDir string
 }
 
 // Host is a running server.
@@ -120,8 +126,12 @@ type Host struct {
 	// Roles says who is admin or moderator. A game that asks during Setup or
 	// its commands keeps the value it gave in Config.Roles.
 	Roles *moderation.Roles
+	// API adds events, commands and timers to the running server without
+	// writing a plugin: h.API.OnJoin, h.API.Command...
+	API *plugin.Context
 
 	rolesDB *auth.Store // own database of Roles, without accounts
+	plugins *plugin.Manager
 
 	cfg           Config
 	parked        bool // the listener went to the Group
@@ -190,6 +200,10 @@ func Start(cfg Config) (*Host, error) {
 	if h.Server.DefaultWorld() == nil {
 		return fail(errors.New("guilan: Setup created no world"))
 	}
+	// After the game's hooks and before those of the features below, so that
+	// plugins can cancel what these would do.
+	h.plugins = plugin.New(plugin.Env{Server: h.Server, DataDir: cfg.PluginDir})
+	h.API = h.plugins.Game()
 	h.linkCommands()
 	h.attachBuild()     // after Setup, so the game's hooks decide first
 	if cfg.Containers { // after Setup, so the game's hooks decide first
@@ -203,6 +217,10 @@ func Start(cfg Config) (*Host, error) {
 		}
 	}
 	if err := h.rooms(); err != nil {
+		return fail(err)
+	}
+	h.plugins.SetServices(plugin.Env{Roles: h.Roles, Build: h.Build, Containers: h.Containers, Drops: h.Drops, DB: h.DB, DataDir: cfg.PluginDir})
+	if err := h.plugins.Load(cfg.Plugins...); err != nil {
 		return fail(err)
 	}
 	// Started before listening: with a shared port, players arrive at once.
@@ -258,6 +276,18 @@ func (h *Host) attachBuild() {
 	}
 }
 
+// LoadPlugin loads a plugin into the running server.
+func (h *Host) LoadPlugin(api plugin.Api) error { return h.plugins.Load(api) }
+
+// LoadPlugins loads several (see plugin.Manager.Load).
+func (h *Host) LoadPlugins(apis ...plugin.Api) error { return h.plugins.Load(apis...) }
+
+// UnloadPlugin removes a plugin by name (see plugin.Manager.Unload).
+func (h *Host) UnloadPlugin(name string) error { return h.plugins.Unload(name) }
+
+// ReloadPlugin unloads a plugin and loads it again.
+func (h *Host) ReloadPlugin(name string) error { return h.plugins.Reload(name) }
+
 // Addr is the address being listened on.
 func (h *Host) Addr() string { return h.listener.Addr().String() }
 
@@ -277,6 +307,9 @@ func (h *Host) Stop(reason protocol.Text, timeout time.Duration) {
 		h.listener.StopAccepting()
 	}
 	h.Server.Stop(reason, timeout)
+	if h.plugins != nil {
+		h.plugins.Close() // before the databases close
+	}
 	if h.listener != nil && !h.parked {
 		h.listener.Close(timeout)
 	}

@@ -80,3 +80,27 @@ func TestCleanChat(t *testing.T) {
 		t.Fatal("surrogate pair")
 	}
 }
+
+func TestCommandAddAndEvent(t *testing.T) {
+	s, _ := stopped(t, Options{})
+	ran := ""
+	run := func(c *CommandContext) { ran = c.Name }
+	s.Commands.Register(Command{Name: "casa", Run: run})
+	added, remove := s.Commands.Add(Command{Name: "casa", Secret: true, Run: run}, "casa", "Lar:casa")
+	if !slices.Equal(added, []string{"lar:casa"}) || s.Commands.lookup("lar:casa").Name != "lar:casa" {
+		t.Fatal(added)
+	}
+	var seen CommandEvent
+	s.Hooks.Command = append(s.Hooks.Command, func(e *CommandEvent) { seen, e.Cancelled = *e, e.Name == "casa" })
+	dispatch := func(line string) { ran = ""; s.Commands.dispatch(nil, line, func(protocol.Text) {}) }
+	if dispatch("casa x"); ran != "" || seen.Line != "x" {
+		t.Fatal("not cancelled", ran, seen)
+	}
+	if dispatch("lar:casa senha"); ran != "lar:casa" || seen.Line != "" {
+		t.Fatal("secret arguments in the event", ran, seen)
+	}
+	remove()
+	if s.Commands.lookup("lar:casa") != nil || s.Commands.lookup("casa") == nil {
+		t.Fatal("remove")
+	}
+}

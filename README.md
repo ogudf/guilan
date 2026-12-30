@@ -67,12 +67,14 @@ Moderação e `/build` vêm sempre. O resto é opcional:
 | `AntiBot` | limites por IP, verificação de queda, controle de spam |
 | `AntiCheat` | checagem de movimento, combate e blocos |
 | `Group` | vários servidores no mesmo processo, sem o jogador reconectar |
+| `Plugins` | [plugins](plugin/) carregados antes da porta abrir (também por `h.LoadPlugin`) |
 
 ## Pacotes
 
 | Pasta | Assunto |
 |---|---|
 | [server](server/) | mundos, jogadores, entidades, comandos, eventos |
+| [plugin](plugin/) | plugins ao estilo Spigot, eventos próprios |
 | [world](world/) | blocos e arquivos Anvil |
 | [protocol](protocol/) | pacotes e um codec por versão |
 | [net](net/) | conexões, criptografia, compressão |
@@ -234,10 +236,12 @@ type Config struct {
 	Setup func(*server.Server) error
 	Build *edit.Options
 	OnBuild func(*edit.Manager)
+	Plugins []plugin.Api
+	PluginDir string
 }
 ```
 
-Descreve o servidor. `Addr`, `ReusePort` (outro processo pode assumir a porta, veja `Host.Drain`), `Server`, `Net` (lido a cada conexão e ping), `Containers`, `Drops`, `Group`/`Name`/`Links`, `LoginServer`/`LoginHome` (servidor do grupo que faz o login), `Fallback`, `TransferAddr`, `Accounts` (nil = qualquer um com qualquer nick), `NickSkins`, `AntiBot`, `AntiCheat`, `Movement`, `CheckBlocks`, `BreakTime`, `OnViolation`, `Target`, `Resync`, `Log`, `Roles` (moderação, sempre ligada), `Setup` (monta o jogo; precisa criar ao menos um mundo), `Build` e `OnBuild` (ferramentas de construção).
+Descreve o servidor. `Addr`, `ReusePort` (outro processo pode assumir a porta, veja `Host.Drain`), `Server`, `Net` (lido a cada conexão e ping), `Containers`, `Drops`, `Group`/`Name`/`Links`, `LoginServer`/`LoginHome` (servidor do grupo que faz o login), `Fallback`, `TransferAddr`, `Accounts` (nil = qualquer um com qualquer nick), `NickSkins`, `AntiBot`, `AntiCheat`, `Movement`, `CheckBlocks`, `BreakTime`, `OnViolation`, `Target`, `Resync`, `Log`, `Roles` (moderação, sempre ligada), `Setup` (monta o jogo; precisa criar ao menos um mundo), `Build` e `OnBuild` (ferramentas de construção), `Plugins` e `PluginDir` (dados dos plugins; "" = `plugins`).
 
 #### Group
 
@@ -269,10 +273,11 @@ type Host struct {
 	Containers *containers.Manager
 	Guard *antibot.Guard
 	Roles *moderation.Roles
+	API *plugin.Context
 }
 ```
 
-Um servidor em execução: `Server`, `Drops` e `Containers` (nil se desligados), `Build`, `Guard` (antibot, nil se desligado) e `Roles`.
+Um servidor em execução: `Server`, `Drops` e `Containers` (nil se desligados), `Build`, `Guard` (antibot, nil se desligado), `Roles` e `API` (eventos e comandos sem plugin).
 
 - `func Start(cfg Config) (*Host, error)`  
   Monta o jogo e começa a aceitar jogadores.
@@ -286,6 +291,14 @@ Um servidor em execução: `Server`, `Drops` e `Containers` (nil se desligados),
   Passa os jogadores a outro processo na mesma porta (`Config.ReusePort`): para de aceitar e transfere. `ready` roda antes de cada um (false segura o jogador). Clientes antes de 1.20.5 continuam até sair. Retorna quando não resta ninguém no grupo ou `ctx` acaba; chame `Stop` depois.
 - `func (h *Host) Evacuate(timeout time.Duration)`  
   Fecha a porta e move todos para `Config.Fallback`, mantendo conexões. Nada faz sem grupo ou durante o encerramento; `Stop` já o faz.
+- `func (h *Host) LoadPlugin(api plugin.Api) error`  
+  Carrega um plugin com o servidor no ar.
+- `func (h *Host) LoadPlugins(apis ...plugin.Api) error`  
+  Carrega vários, respeitando as dependências.
+- `func (h *Host) ReloadPlugin(name string) error`  
+  Descarrega e carrega de novo.
+- `func (h *Host) UnloadPlugin(name string) error`  
+  Descarrega pelo nome.
 - `func (h *Host) Stop(reason protocol.Text, timeout time.Duration)`  
   Recusa novas conexões, expulsa com `reason` e encerra.
 

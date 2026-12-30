@@ -77,6 +77,16 @@ type ChatEvent struct {
 	Message string
 }
 
+// CommandEvent is a command about to run, after its permission check; cancel to
+// stop it (and answer the sender yourself).
+type CommandEvent struct {
+	Cancel
+	Player  *Player // nil for the console
+	Name    string  // as typed, lower case, without the slash
+	Command string  // Command.Name of what runs
+	Line    string  // text after the name; empty for Secret commands
+}
+
 // ItemEvent is a drop or hand swap. Drops start cancelled.
 type ItemEvent struct {
 	Cancel
@@ -125,6 +135,8 @@ type Hooks struct {
 	Action     []func(*Player, protocol.ActionKind)
 	Item       []func(*ItemEvent)
 	Chat       []func(*ChatEvent)
+	// Command also hears the console, on the coordinator.
+	Command []func(*CommandEvent)
 	// Click is every window click (menus and own inventory). Return true if
 	// handled; otherwise the server restores the client's inventory.
 	Click []func(*Player, *protocol.ClickWindow) bool

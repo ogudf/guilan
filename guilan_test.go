@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/plugin"
 	"github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/server"
 	"github.com/ogudf/guilan/testbot"
@@ -78,5 +79,37 @@ func TestGuilanImportsNoGame(t *testing.T) {
 		if p != "guilan" && !strings.Contains(p, ".") {
 			t.Error("guilan depends on", p)
 		}
+	}
+}
+
+func TestHostPlugins(t *testing.T) {
+	var log []string
+	mk := func(name string) plugin.Api {
+		return plugin.Api{Name: name, OnEnable: func(c *plugin.Context) error {
+			log = append(log, "+"+name)
+			c.OnUnload(func() { log = append(log, "-"+name) })
+			return nil
+		}}
+	}
+	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Containers: true, Plugins: []plugin.Api{mk("um")},
+		Setup: func(s *server.Server) error {
+			_, err := s.NewWorld("spawn", world.NewFlat(8, 64))
+			return err
+		}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := h.LoadPlugin(mk("dois")); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.LoadPlugins(mk("tres"), mk("quatro")); err != nil {
+		t.Fatal(err)
+	}
+	if err := h.UnloadPlugin("dois"); err != nil || len(h.Server.Plugins()) != 3 {
+		t.Fatal(err, h.Server.Plugins())
+	}
+	h.Stop(protocol.T("fim"), 3*time.Second)
+	if len(log) != 8 || log[7] != "-um" {
+		t.Fatal(log)
 	}
 }
