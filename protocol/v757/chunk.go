@@ -148,6 +148,16 @@ func UseChunks(d *v110.Dialect, o Chunks) {
 		}
 		section(c, w, s, o, fluid)
 	}
+	v110.On(d, p.StatePlay, func(c *v110.Codec, v *p.UpdateLight) ([][]byte, error) {
+		w := c.Packet("update_light")
+		w.VarInt(v.X)
+		w.VarInt(v.Z)
+		if !o.NoTrustEdges {
+			w.Bool(o.TrustEdges)
+		}
+		lightData(w, v.Lighting(), o.ByteMasks)
+		return v110.One(w)
+	})
 	v110.On(d, p.StatePlay, func(c *v110.Codec, v *p.ChunkData) ([][]byte, error) {
 		return chunk(c, v, o, types(c.Protocol()))
 	})
@@ -263,43 +273,29 @@ func heightmap(chunk *p.ChunkData) []int64 {
 	return packed(heights, 9)
 }
 
-// fullLight is the light data after "trust edges": the guilan has no light of
-// its own.
-var (
-	fullLight      = sync.OnceValue(func() []byte { return light(false) })
-	fullLightBytes = sync.OnceValue(func() []byte { return light(true) })
-)
-
-func light(byteMasks bool) []byte {
-	var lit [2048]byte
-	for i := range lit {
-		lit[i] = 0xff
-	}
-	var w p.Writer
+// lightData is the light data after "trust edges".
+func lightData(w *p.Writer, l *p.ChunkLight, byteMasks bool) {
+	sky, block := l.Masks()
 	// Bit sets: sky, block, empty sky and empty block mask.
-	mask := func(set bool) {
+	for _, mask := range [4]uint32{sky, block, 0, lightAll &^ block} {
 		switch {
-		case !set:
+		case mask == 0:
 			w.VarInt(0)
 		case byteMasks: // little endian, without trailing zeros
-			w.VarInt(3)
-			w.Bytes([]byte{0xff, 0xff, lightAll >> 16})
+			n := (bits.Len32(mask) + 7) / 8
+			w.VarInt(int32(n))
+			for i := range n {
+				w.Byte(byte(mask >> (8 * i)))
+			}
 		default:
 			w.VarInt(1)
-			w.I64(lightAll)
+			w.I64(int64(mask))
 		}
 	}
-	mask(true)
-	mask(false)
-	mask(false)
-	mask(true)
-	w.VarInt(18) // sky arrays
-	for range 18 {
-		w.VarInt(2048)
-		w.Bytes(lit[:])
-	}
-	w.VarInt(0) // block arrays
-	return w.B
+	w.VarInt(int32(bits.OnesCount32(sky)))
+	p.WriteArrays(w, &l.Sky)
+	w.VarInt(int32(bits.OnesCount32(block)))
+	p.WriteArrays(w, &l.Block)
 }
 
 // chunk writes Level Chunk with Light. Every section is sent.
@@ -365,10 +361,6 @@ func chunk(c *v110.Codec, v *p.ChunkData, o Chunks, types []int32) ([][]byte, er
 	if !o.NoTrustEdges {
 		w.Bool(o.TrustEdges)
 	}
-	if o.ByteMasks {
-		w.Bytes(fullLightBytes())
-	} else {
-		w.Bytes(fullLight())
-	}
+	lightData(w, v.Lighting(), o.ByteMasks)
 	return v110.One(w)
 }

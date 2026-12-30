@@ -81,6 +81,7 @@ func New() *v110.Dialect {
 	old := d.SoundName
 	d.SoundName = func(name string) string { return rename(old(name)) }
 	d.Section = section
+	v110.On(d, p.StatePlay, updateLight)
 	packets(d)
 	return d
 }

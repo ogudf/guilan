@@ -96,6 +96,7 @@ func New() *v110.Dialect {
 	d.SoundName = func(name string) string { return rename(old(name)) }
 	d.Meta.Insert(7) // frozen ticks
 	d.Section = section
+	v110.On(d, p.StatePlay, updateLight)
 	packets(d)
 	return d
 }

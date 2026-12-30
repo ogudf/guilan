@@ -60,7 +60,8 @@ func (p *Player) sendState() {
 	p.Send(&protocol.UpdateViewPosition{X: p.center.X, Z: p.center.Z})
 	p.streamChunks()
 	p.Send(&protocol.SpawnPosition{Pos: w.Blocks.Spawn.Block()})
-	p.Send(&protocol.TimeUpdate{Age: w.Age(), Time: -6000}) // fixed noon
+	p.Send(w.timeUpdate())
+	p.sendWeather()
 	p.sendAbilities()
 	p.Send(&protocol.UpdateHealth{Health: p.health, Food: p.food, Saturation: 5})
 	p.Send(&protocol.HeldItemChange{Slot: int8(p.inv.held)})
@@ -140,7 +141,7 @@ func (p *Player) streamChunks() {
 				if !p.chunks[k] {
 					p.chunks[k] = true
 					if !p.virtual {
-						p.Send(p.Entity.world.Blocks.Snapshot(k))
+						p.Send(p.Entity.world.chunk(k))
 						p.sendFakes(&k)
 					}
 				}

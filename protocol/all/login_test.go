@@ -11,7 +11,7 @@ import (
 
 	mcnet "github.com/ogudf/guilan/net"
 	p "github.com/ogudf/guilan/protocol"
-	"github.com/ogudf/guilan/protocol/v110"
+	v110 "github.com/ogudf/guilan/protocol/v110"
 	"github.com/ogudf/guilan/server"
 	"github.com/ogudf/guilan/world"
 )

@@ -14,6 +14,7 @@ type dots struct {
 }
 
 func (d *dots) Protocol() int32 { return waypointProtocol }
+
 func (d *dots) Send(pk protocol.Packet) bool {
 	if w, ok := pk.(*protocol.Waypoint); ok {
 		d.got = append(d.got, *w)

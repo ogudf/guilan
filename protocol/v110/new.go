@@ -18,7 +18,7 @@ func New() *Dialect {
 		BlockData:    func(s int32) int32 { return s>>4 | (s&15)<<12 },
 		SoundName:    func(name string) string { return soundNames.Replace(oldNames.Replace(name)) },
 		State:        legacyState, Item: legacyItem,
-		Section: section, Biomes: biomes,
+		Section: section, SectionLight: sectionLight, Biomes: biomes,
 		BlockEntity: blockEntity, BlockEntityIDs: map[string]string{"banner": "Banner", "skull": "Skull"},
 		Tables: &data.Tables,
 		Meta: MetaLayout{Flags: 0, Name: 2, NameVisible: 3, Silent: 4, NoGravity: -1,

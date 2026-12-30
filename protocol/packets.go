@@ -251,10 +251,11 @@ type ChunkSection struct {
 }
 
 // ChunkData is a full chunk column, y 0..255. Sections may be nil (air).
-// Light is full sky light; codecs generate it.
+// Without Light the column is sent with full sky light.
 type ChunkData struct {
 	X, Z     int32
 	Sections [16]*ChunkSection
+	Light    *ChunkLight
 }
 type UnloadChunk struct{ X, Z int32 }
 type UpdateViewPosition struct{ X, Z int32 }
@@ -446,6 +447,8 @@ const (
 	GameStopRain       = 2
 	GameChangeMode     = 3
 	GameArrowHit       = 6
+	GameRainLevel      = 7 // 0 to 1
+	GameThunderLevel   = 8 // 0 to 1
 	GameImmediateSpawn = 11
 )
 
@@ -699,6 +702,7 @@ type SpawnPosition struct {
 
 // TimeUpdate with negative Time freezes the sun.
 type TimeUpdate struct{ Age, Time int64 }
+
 type Difficulty struct {
 	Level  byte
 	Locked bool

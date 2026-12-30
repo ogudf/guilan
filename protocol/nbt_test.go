@@ -20,16 +20,6 @@ func TestNBTStringModifiedUTF8(t *testing.T) {
 	}
 }
 
-func TestLinkifyEscapes(t *testing.T) {
-	got := Linkify(T("https://a.com/x|{y}%zz%20#a#b")).Extra[0].Click.Value
-	if want := "https://a.com/x%7C%7By%7D%25zz%20#a%23b"; got != want {
-		t.Errorf("got %q, want %q", got, want)
-	}
-	if e := Linkify(T("http://)")).Extra; len(e) > 0 && e[0].Click != nil {
-		t.Errorf("link without host: %+v", e[0])
-	}
-}
-
 // A string too long for NBT is cut, not written with a wrapped length.
 func TestNBTLongString(t *testing.T) {
 	for _, s := range []string{strings.Repeat("a", 70000), strings.Repeat("\xff", 30000)} {

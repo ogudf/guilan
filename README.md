@@ -118,3 +118,203 @@ Os testes que precisam de PostgreSQL são pulados se ele não estiver no ar.
 ## Licença
 
 [MIT](LICENSE)
+
+## Exemplos do pacote raiz
+
+Um servidor completo:
+
+```go
+import (
+	"context"
+	"os"
+	"os/signal"
+	"time"
+
+	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/protocol"
+	"github.com/ogudf/guilan/server"
+	"github.com/ogudf/guilan/world"
+)
+
+func roda() error {
+	h, err := guilan.Start(guilan.Config{
+		Addr:       ":25565",
+		Containers: true,
+		Drops:      true,
+		Setup: func(s *server.Server) error {
+			_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
+			return err
+		},
+	})
+	if err != nil {
+		return err
+	}
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer cancel()
+	<-ctx.Done()
+	h.Stop(protocol.T("Desligando"), 5*time.Second)
+	return nil
+}
+```
+
+Dois servidores no mesmo processo, com `/sobrevivencia`:
+
+```go
+import (
+	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/server"
+	"github.com/ogudf/guilan/world"
+)
+
+func grupo() error {
+	g := guilan.NewGroup()
+	setup := func(s *server.Server) error {
+		_, err := s.NewWorld("spawn", world.NewFlat(16, 64))
+		return err
+	}
+	if _, err := guilan.Start(guilan.Config{Addr: ":25565", Name: "lobby", Group: g,
+		Links: guilan.LinksTo(nil, "sobrevivencia"), Setup: setup}); err != nil {
+		return err
+	}
+	_, err := guilan.Start(guilan.Config{Addr: ":25566", Name: "sobrevivencia", Group: g, Setup: setup})
+	return err
+}
+```
+
+## API
+
+Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
+
+### Tipos
+
+#### Accounts
+
+```go
+type Accounts struct {
+	DB     auth.DBConfig
+	Mojang auth.MojangConfig
+	Online bool
+	Room *world.World
+	Admitted func(*server.Player)
+	PasswordInvite func(id protocol.UUID, show bool)
+	CanChangeSkin func(*server.Player) bool
+}
+```
+
+Liga logins e skins: originais são verificados pela Mojang, os demais registram e logam numa sala separada antes de jogar. `DB`; `Mojang` (zero = endpoints oficiais); `Online` (verifica nicks originais); `Room` (mundo da sala de login, nil = plano; um novo a cada `Start`); `Admitted` (quando um retido pode jogar); `PasswordInvite` (oferecer senha a um original); `CanChangeSkin`.
+
+#### Config
+
+```go
+type Config struct {
+	Addr string
+	ReusePort bool
+	Server server.Options
+	Net func() mcnet.Options
+	Containers bool
+	Group *Group
+	Name  string
+	Links []Link
+	LoginServer, LoginHome string
+	Fallback string
+	TransferAddr string
+	Drops bool
+	Accounts *Accounts
+	NickSkins bool
+	AntiBot func() antibot.Config
+	AntiCheat func() anticheat.Config
+	Movement func(*server.Player) (anticheat.Movement, bool)
+	CheckBlocks func(*server.World) bool
+	BreakTime func(*server.Player, uint16) time.Duration
+	OnViolation func(*server.Player, anticheat.Violation)
+	Target func(*server.Player, int32) (anticheat.Attack, bool)
+	Resync func(*server.Player) bool
+	Log    *slog.Logger
+	Roles *moderation.Roles
+	Setup func(*server.Server) error
+	Build *edit.Options
+	OnBuild func(*edit.Manager)
+}
+```
+
+Descreve o servidor. `Addr`, `ReusePort` (outro processo pode assumir a porta, veja `Host.Drain`), `Server`, `Net` (lido a cada conexão e ping), `Containers`, `Drops`, `Group`/`Name`/`Links`, `LoginServer`/`LoginHome` (servidor do grupo que faz o login), `Fallback`, `TransferAddr`, `Accounts` (nil = qualquer um com qualquer nick), `NickSkins`, `AntiBot`, `AntiCheat`, `Movement`, `CheckBlocks`, `BreakTime`, `OnViolation`, `Target`, `Resync`, `Log`, `Roles` (moderação, sempre ligada), `Setup` (monta o jogo; precisa criar ao menos um mundo), `Build` e `OnBuild` (ferramentas de construção).
+
+#### Group
+
+```go
+type Group struct {
+}
+```
+
+Junta servidores de um processo: jogadores passam de um a outro pelos comandos de `Config.Links`, na mesma conexão. Cada um mantém porta, configuração, hooks e comandos.
+
+- `func NewGroup() *Group`  
+  Grupo vazio, para `Config.Group`.
+- `func (g *Group) Close(timeout time.Duration)`  
+  Corta as conexões deixadas por servidores desligados.
+- `func (g *Group) Ending() bool`  
+  Informa se `Shutdown` foi chamado.
+- `func (g *Group) Host(name string) *Host`  
+  O servidor em execução com esse nome, ou nil.
+- `func (g *Group) Shutdown()`  
+  Avisa que o processo está acabando: servidores parados desconectam todos. Chame antes de pará-los e `Close` depois.
+
+#### Host
+
+```go
+type Host struct {
+	Server *server.Server
+	Drops *drops.Manager
+	Build *edit.Manager
+	Containers *containers.Manager
+	Guard *antibot.Guard
+	Roles *moderation.Roles
+}
+```
+
+Um servidor em execução: `Server`, `Drops` e `Containers` (nil se desligados), `Build`, `Guard` (antibot, nil se desligado) e `Roles`.
+
+- `func Start(cfg Config) (*Host, error)`  
+  Monta o jogo e começa a aceitar jogadores.
+- `func (h *Host) AccountsReady() <-chan struct{}`  
+  Fecha quando o banco de contas responde; nil sem contas.
+- `func (h *Host) Addr() string`  
+  Endereço em uso.
+- `func (h *Host) DB() *gorm.DB`  
+  Banco de contas, para o jogo persistir junto; nil sem contas ou antes de `AccountsReady`.
+- `func (h *Host) Drain(ctx context.Context, ready func(*server.Player) bool)`  
+  Passa os jogadores a outro processo na mesma porta (`Config.ReusePort`): para de aceitar e transfere. `ready` roda antes de cada um (false segura o jogador). Clientes antes de 1.20.5 continuam até sair. Retorna quando não resta ninguém no grupo ou `ctx` acaba; chame `Stop` depois.
+- `func (h *Host) Evacuate(timeout time.Duration)`  
+  Fecha a porta e move todos para `Config.Fallback`, mantendo conexões. Nada faz sem grupo ou durante o encerramento; `Stop` já o faz.
+- `func (h *Host) Stop(reason protocol.Text, timeout time.Duration)`  
+  Recusa novas conexões, expulsa com `reason` e encerra.
+
+#### Link
+
+```go
+type Link struct {
+	Command string
+	Help    string
+	To      string
+	Allow func(*server.Player) bool
+	Notice string
+}
+```
+
+Comando que leva o jogador a outro servidor do grupo: `Command` (sem barra), `Help`, `To`, `Allow` (false mantém o jogador e explica) e `Notice` (aviso na chegada). O console usa para rodar comandos lá: `/nome comando`.
+
+- `func LinksTo(allow func(*server.Player) bool, names ...string) (links []Link)`  
+  Um link por servidor nomeado, com o comando de mesmo nome.
+
+### Funções
+
+- `func InLogin(w *server.World) bool`  
+  Informa se é a sala de login.
+- `func InVerify(w *server.World) bool`  
+  Informa se é a sala da checagem de queda.
+- `func LoadItemKey(path string) error`  
+  Mantém em arquivo a chave que assina os itens que clientes antigos veem sob outro nome. Vale para o processo; chame antes de `Start`.
+- `func LoginState(p *server.Player) (pending, registered bool, remaining time.Duration)`  
+  Estado de login: `pending` até logar; `registered` e `remaining` descrevem o pendente.
+- `func OpenDatabase(cfg auth.DBConfig, wait time.Duration, log *slog.Logger) (db *gorm.DB, close func(), err error)`  
+  Conecta um jogo que não roda sem banco, criando-o se faltar, desistindo após `wait`.

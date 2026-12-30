@@ -85,16 +85,7 @@ func section(c *Codec, w *p.Writer, s *p.ChunkSection) {
 	for _, v := range longs {
 		w.I64(int64(v))
 	}
-	w.Bytes(dark[:]) // block light
-	w.Bytes(lit[:])  // sky light
 }
-
-var dark, lit = [2048]byte{}, func() (b [2048]byte) {
-	for i := range b {
-		b[i] = 0xff
-	}
-	return b
-}()
 
 func biomes(_ *Codec, w *p.Writer) {
 	for range 256 {
@@ -108,12 +99,21 @@ func encodeChunk(c *Codec, chunk *p.ChunkData) ([][]byte, error) {
 	var mask int32
 	var entities []p.Compound
 	var later [][]byte
+	var empty p.ChunkSection
+	light := chunk.Lighting()
 	for i, s := range chunk.Sections {
 		if s == nil || s.NonAir == 0 {
-			continue
+			// Where light travels in the sections, a lit one goes even if empty.
+			if d.SectionLight == nil || light.Block[i+1] == nil {
+				continue
+			}
+			s = &empty
 		}
 		mask |= 1 << i
 		d.Section(c, &body, s)
+		if d.SectionLight != nil {
+			d.SectionLight(&body, light, i)
+		}
 		for j, b := range s.Blocks {
 			if b == 0 {
 				continue
@@ -144,4 +144,11 @@ func encodeChunk(c *Codec, chunk *p.ChunkData) ([][]byte, error) {
 		}
 	}
 	return append([][]byte{w.B}, later...), nil
+}
+
+// sectionLight follows a section until 1.14: block light, then sky light.
+func sectionLight(w *p.Writer, l *p.ChunkLight, i int) {
+	sky, block := l.Section(i)
+	w.Bytes(block[:])
+	w.Bytes(sky[:])
 }

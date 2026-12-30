@@ -4,6 +4,7 @@
 package world
 
 import (
+	"maps"
 	"math"
 	"sync"
 
@@ -32,6 +33,8 @@ type World struct {
 	chunks map[ChunkPos]*chunk
 	track  bool
 	dirty  map[protocol.BlockPos]struct{}
+	light  map[ChunkPos]*protocol.ChunkLight
+	stale  map[ChunkPos]*protocol.ChunkLight
 	clone  sync.Mutex // serialises Clone of a shared template
 }
 
@@ -98,6 +101,9 @@ func (w *World) SetBlock(p protocol.BlockPos, state uint16) bool {
 		c.sections[p.Y>>4] = s
 	}
 	s.Blocks[i] = state
+	if t := lightInfo(); t[old] != t[state] {
+		w.forgetLight(cp)
+	}
 	if old == 0 {
 		s.NonAir++
 	}
@@ -144,6 +150,7 @@ func (w *World) Clone() *World {
 	defer w.clone.Unlock()
 	n := New()
 	n.Spawn = w.Spawn
+	n.light = maps.Clone(w.light) // the entries are never written
 	for p, c := range w.chunks {
 		cc := &chunk{}
 		for i, s := range c.sections {

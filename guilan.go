@@ -209,7 +209,11 @@ func Start(cfg Config) (*Host, error) {
 	if err := h.Server.Start(); err != nil {
 		return fail(err)
 	}
-	net := mcnet.Config{Backend: h.Server, Auth: authenticator, Guard: guard, Log: cfg.Log, Options: cfg.Net,
+	ln, err := mcnet.ListenFrom(cfg.Addr, cfg.ReusePort)
+	if err != nil {
+		return fail(err)
+	}
+	net := mcnet.Config{Listener: ln, Backend: h.Server, Auth: authenticator, Guard: guard, Log: cfg.Log, Options: cfg.Net,
 		ReusePort: cfg.ReusePort}
 	if h.accounts != nil {
 		// A process about to take over must know the handoffs from the start.
@@ -221,7 +225,7 @@ func Start(cfg Config) (*Host, error) {
 			}
 		}
 		net.Resume = func(ctx context.Context, name string, ip netip.Addr) (bool, bool) {
-			return h.accounts.store.TakeHandOff(ctx, handoffKey(cfg.Addr), name, ip)
+			return h.accounts.store.TakeHandOff(ctx, handoffKey(ln.Addr().String()), name, ip)
 		}
 	}
 	l, err := mcnet.Listen(cfg.Addr, net)

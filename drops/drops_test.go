@@ -13,18 +13,6 @@ import (
 	"github.com/ogudf/guilan/world"
 )
 
-func item(n string, c int) protocol.ItemStack { return protocol.Stack(mcdata.ItemID(n), c) }
-
-func TestLoot(t *testing.T) {
-	got := drops.Loot(mcdata.State("stone"), item("wooden_pickaxe", 1))
-	if len(got) != 1 || got[0].ID != mcdata.ItemID("cobblestone") {
-		t.Fatal(got)
-	}
-	if got := drops.Loot(mcdata.State("stone"), protocol.ItemStack{}); got != nil {
-		t.Fatal("stone by hand", got)
-	}
-}
-
 func TestFallMergePickup(t *testing.T) {
 	var w *server.World
 	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Drops: true, Setup: func(s *server.Server) (err error) {

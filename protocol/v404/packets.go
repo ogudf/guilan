@@ -50,16 +50,7 @@ func section(c *v110.Codec, w *p.Writer, s *p.ChunkSection) {
 	for _, v := range longs {
 		w.I64(int64(v))
 	}
-	w.Bytes(dark[:]) // block light
-	w.Bytes(lit[:])  // sky light
 }
-
-var dark, lit = [2048]byte{}, func() (b [2048]byte) {
-	for i := range b {
-		b[i] = 0xff
-	}
-	return b
-}()
 
 func biomes(_ *v110.Codec, w *p.Writer) {
 	for range 256 {

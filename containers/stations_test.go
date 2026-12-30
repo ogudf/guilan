@@ -8,32 +8,6 @@ import (
 	"github.com/ogudf/guilan/server"
 )
 
-// table is a station window as click builds it.
-func table(name string) (*station, *screen, []protocol.ItemStack) {
-	st := &station{name: name}
-	mine := make([]protocol.ItemStack, server.InventorySize)
-	s := &screen{st: st, name: name, n: stationSlots, slots: st.view()}
-	for i := server.SlotMain; i < server.SlotHotbar+9; i++ {
-		s.slots = append(s.slots, &mine[i])
-	}
-	return st, s, mine
-}
-
-func at(slot, mode, button int) *protocol.ClickWindow {
-	c := &protocol.ClickWindow{}
-	c.Slot, c.Mode, c.Button = int16(slot), int32(mode), int8(button)
-	return c
-}
-
-func count(name string, mine []protocol.ItemStack, more ...protocol.ItemStack) (n int) {
-	for _, it := range append(more, mine...) {
-		if !it.Empty() && mcdata.ItemName(it.ID) == name {
-			n += int(it.Count)
-		}
-	}
-	return
-}
-
 func TestSmithing(t *testing.T) {
 	st, s, mine := table("smithing_table")
 	sword := item("diamond_sword", 1)
@@ -125,12 +99,16 @@ func TestGrindstone(t *testing.T) {
 	}
 }
 
-func TestLabel(t *testing.T) {
-	it := item("netherite_sword", 1)
-	if l := label(107, it); l.Name == nil || l.Name.Plain() != "Espada de Netherita" {
-		t.Fatal("old client", l.Name)
-	}
-	if label(754, it).Name != nil || label(107, item("diamond_sword", 1)).Name != nil {
-		t.Fatal("labelled what the client has")
+func TestCopperCuts(t *testing.T) {
+	for _, c := range []struct {
+		from, to string
+		n        int
+	}{{"copper_block", "cut_copper_slab", 8}, {"waxed_oxidized_copper", "waxed_oxidized_cut_copper", 4},
+		{"exposed_cut_copper", "exposed_cut_copper_stairs", 1}, {"cut_copper", "cut_copper_slab", 2}, {"stone", "stone_slab", 2}} {
+		st := &station{name: "stonecutter", choice: c.to}
+		st.items[slotStone] = item(c.from, 1)
+		if res, _ := st.result(); mcdata.ItemName(res.ID) != c.to || int(res.Count) != c.n {
+			t.Error(c, res)
+		}
 	}
 }

@@ -13,6 +13,14 @@ type Rules struct {
 	Protected bool
 	// Regen heals half a heart every Regen ticks; 0 never does.
 	Regen int
+	// FullBright sends every chunk fully lit instead of computing its light.
+	// Chunks already sent keep what they had.
+	FullBright bool
+	// NoDayCycle stops the sun; World.SetTime still moves it.
+	NoDayCycle bool
+	// NoWeatherCycle stops the weather from changing by itself; World.SetWeather
+	// still changes it.
+	NoWeatherCycle bool
 }
 
 func (p *Player) protected() bool { return p.Entity.world.Rules.Protected }

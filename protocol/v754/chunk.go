@@ -2,7 +2,6 @@ package v754
 
 import (
 	"math/bits"
-	"sync"
 
 	p "github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/protocol/v110"
@@ -46,24 +45,26 @@ func heightmap(chunk *p.ChunkData) []int64 {
 
 const lightAll = 1<<18 - 1 // 16 sections plus one below and above
 
-// fullLight is the light packet after the trust edges flag: the guilan has no
-// light of its own.
-var fullLight = sync.OnceValue(func() []byte {
-	var lit [2048]byte
-	for i := range lit {
-		lit[i] = 0xff
-	}
-	var w p.Writer
-	w.VarInt(lightAll) // sky mask
-	w.VarInt(0)        // block mask
-	w.VarInt(0)        // empty sky mask
-	w.VarInt(lightAll) // empty block mask
-	for range 18 {
-		w.VarInt(2048)
-		w.Bytes(lit[:])
-	}
-	return w.B
-})
+// updateLight is the Update Light packet by itself.
+func updateLight(c *v110.Codec, v *p.UpdateLight) ([][]byte, error) {
+	w := c.Packet("update_light")
+	w.VarInt(v.X)
+	w.VarInt(v.Z)
+	w.Bool(true) // trust edges
+	lightData(w, v.Lighting())
+	return v110.One(w)
+}
+
+// lightData is the Update Light packet after what precedes the masks.
+func lightData(w *p.Writer, l *p.ChunkLight) {
+	sky, block := l.Masks()
+	w.VarInt(int32(sky))
+	w.VarInt(int32(block))
+	w.VarInt(0) // empty sky mask
+	w.VarInt(int32(lightAll &^ block))
+	p.WriteArrays(w, &l.Sky)
+	p.WriteArrays(w, &l.Block)
+}
 
 const plains = 1
 
@@ -120,7 +121,7 @@ func chunk(c *v110.Codec, v *p.ChunkData) ([][]byte, error) {
 	light.VarInt(v.X)
 	light.VarInt(v.Z)
 	light.Bool(true) // trust edges
-	light.Bytes(fullLight())
+	lightData(light, v.Lighting())
 	return [][]byte{light.B, w.B}, nil
 }
 

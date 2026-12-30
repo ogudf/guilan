@@ -102,7 +102,10 @@ type Dialect struct {
 
 	// Chunks.
 	Section func(c *Codec, w *p.Writer, s *p.ChunkSection) // one non-empty section
-	Biomes  func(c *Codec, w *p.Writer)                    // of a full chunk
+	// SectionLight writes the light after a section; nil from 1.14, where it
+	// has a packet or a place of its own.
+	SectionLight func(w *p.Writer, l *p.ChunkLight, i int)
+	Biomes       func(c *Codec, w *p.Writer) // of a full chunk
 	// BlockEntity is what a state needs to look right and the action of Update
 	// Block Entity; nil if nothing. state is the guilan's.
 	BlockEntity    func(c *Codec, state uint16, pos p.BlockPos) (p.Compound, byte)

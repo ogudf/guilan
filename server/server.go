@@ -140,7 +140,7 @@ func (s *Server) NewWorld(name string, blocks *world.World) (*World, error) {
 		return nil, fmt.Errorf("server: cannot create world %q", name)
 	}
 	blocks.Track()
-	w := &World{Blocks: blocks, name: name, s: s, players: map[int32]*Player{}, entities: map[int32]*Entity{}}
+	w := &World{Blocks: blocks, name: name, s: s, dayTime: Noon, players: map[int32]*Player{}, entities: map[int32]*Entity{}}
 	w.actor = newActor(name, s.log)
 	w.stats.Store(&WorldInfo{Name: name, TPS: TickRate})
 	s.worlds[name] = w

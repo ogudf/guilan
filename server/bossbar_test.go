@@ -16,9 +16,12 @@ func (l *barLink) Send(pk protocol.Packet) bool {
 	}
 	return true
 }
+
 func (l *barLink) Kick(protocol.Text) {}
-func (l *barLink) IP() netip.Addr     { return netip.Addr{} }
-func (l *barLink) Protocol() int32    { return 0 }
+
+func (l *barLink) IP() netip.Addr { return netip.Addr{} }
+
+func (l *barLink) Protocol() int32 { return 0 }
 
 func TestBossBar(t *testing.T) {
 	l := &barLink{}

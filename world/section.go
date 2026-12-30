@@ -33,6 +33,7 @@ func (w *World) PutSection(x, y, z int32, s *protocol.ChunkSection) {
 		w.chunks[p] = c
 	}
 	c.sections[y] = s
+	w.forgetLight(p)
 }
 
 // Sections lists the section coordinates that hold data.

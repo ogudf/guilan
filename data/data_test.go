@@ -1,37 +1,53 @@
 package data_test
 
 import (
-	"maps"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"slices"
+	"strconv"
 	"testing"
 
+	// The codecs declare the content of their versions.
 	_ "github.com/ogudf/guilan"
 	"github.com/ogudf/guilan/data"
 	"github.com/ogudf/guilan/mcdata"
 )
 
-// Fails when the registry changed and go generate ./data was not run.
-func TestInSync(t *testing.T) {
-	for name, l := range map[string][2][]string{
-		"blocks":     {data.Blocks, mcdata.BlockNames()},
-		"items":      {data.Items, mcdata.ItemNames()},
-		"entities":   {data.Entities, mcdata.EntityNames()},
-		"effects":    {data.Effects, mcdata.EffectNames()},
-		"enchants":   {data.Enchants, mcdata.EnchantNames()},
-		"particles":  {data.Particles, mcdata.ParticleNames()},
-		"sounds":     {data.Sounds, mcdata.SoundNames()},
-		"properties": {data.Properties, slices.Sorted(maps.Keys(mcdata.PropertyValues()))},
-	} {
-		if !slices.Equal(l[0], l[1]) {
-			t.Errorf("%s: %d constants, registry has %d; run go generate ./data", name, len(l[0]), len(l[1]))
+// checkTable compares a generated file with its list and with the registry. It
+// fails when the registry changed and go generate ./data was not run.
+func checkTable(t *testing.T, file string, list, registry []string) {
+	t.Helper()
+	if !slices.Equal(list, registry) {
+		t.Errorf("%s: %d constants, registry has %d; run go generate ./data", file, len(list), len(registry))
+	}
+	if !slices.IsSorted(list) || len(slices.Compact(slices.Clone(list))) != len(list) {
+		t.Errorf("%s: list not sorted or with repeats", file)
+	}
+	f, err := parser.ParseFile(token.NewFileSet(), file, nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var declared []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		if g, ok := n.(*ast.GenDecl); ok && g.Tok == token.CONST {
+			for _, s := range g.Specs {
+				v, _ := strconv.Unquote(s.(*ast.ValueSpec).Values[0].(*ast.BasicLit).Value)
+				declared = append(declared, v)
+			}
 		}
+		return true
+	})
+	slices.Sort(declared)
+	if !slices.Equal(declared, list) {
+		t.Errorf("%s: %d constants declared, %d listed", file, len(declared), len(list))
 	}
-	var values []string
-	for _, v := range mcdata.PropertyValues() {
-		values = append(values, v...)
-	}
-	slices.Sort(values)
-	if !slices.Equal(data.Values, slices.Compact(values)) {
-		t.Error("values out of date; run go generate ./data")
+}
+
+// The example of the package documentation works.
+func TestPackageExample(t *testing.T) {
+	stairs := mcdata.StateWith(data.BlockOakStairs, data.PropFacing, data.ValueEast)
+	if stairs == mcdata.StateWith(data.BlockOakStairs, data.PropFacing, data.ValueWest) || mcdata.ItemID(data.ItemApple) == 0 {
+		t.Fatal("names not resolved")
 	}
 }

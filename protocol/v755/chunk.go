@@ -2,7 +2,6 @@ package v755
 
 import (
 	"math/bits"
-	"sync"
 
 	p "github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/protocol/v110"
@@ -14,30 +13,33 @@ const (
 	lightAll = 1<<18 - 1
 )
 
-// fullLight is the light packet after the chunk position: the guilan has no
-// light of its own.
-var fullLight = sync.OnceValue(func() []byte {
-	var lit [2048]byte
-	for i := range lit {
-		lit[i] = 0xff
-	}
-	var w p.Writer
+// updateLight is the Update Light packet by itself.
+func updateLight(c *v110.Codec, v *p.UpdateLight) ([][]byte, error) {
+	w := c.Packet("update_light")
+	w.VarInt(v.X)
+	w.VarInt(v.Z)
+	lightData(w, v.Lighting())
+	return v110.One(w)
+}
+
+// lightData is the Update Light packet after the chunk position.
+func lightData(w *p.Writer, l *p.ChunkLight) {
 	w.Bool(true) // trust edges
+	sky, block := l.Masks()
 	// Bit sets: sky, block, empty sky and empty block mask.
-	w.VarInt(1)
-	w.I64(lightAll)
-	w.VarInt(0)
-	w.VarInt(0)
-	w.VarInt(1)
-	w.I64(lightAll)
-	w.VarInt(18) // sky arrays
-	for range 18 {
-		w.VarInt(2048)
-		w.Bytes(lit[:])
+	for _, mask := range [4]uint32{sky, block, 0, lightAll &^ block} {
+		if mask == 0 {
+			w.VarInt(0)
+			continue
+		}
+		w.VarInt(1)
+		w.I64(int64(mask))
 	}
-	w.VarInt(0) // block arrays
-	return w.B
-})
+	w.VarInt(int32(bits.OnesCount32(sky)))
+	p.WriteArrays(w, &l.Sky)
+	w.VarInt(int32(bits.OnesCount32(block)))
+	p.WriteArrays(w, &l.Block)
+}
 
 // packed packs values of the given width into longs, no entry spanning two.
 func packed(values []uint64, size int) []int64 {
@@ -155,6 +157,6 @@ func chunk(c *v110.Codec, v *p.ChunkData) ([][]byte, error) {
 	light := c.Packet("update_light")
 	light.VarInt(v.X)
 	light.VarInt(v.Z)
-	light.Bytes(fullLight())
+	lightData(light, v.Lighting())
 	return [][]byte{light.B, w.B}, nil
 }

@@ -34,14 +34,18 @@ type World struct {
 	// before the first player arrives.
 	Rules Rules
 
-	name     string
-	s        *Server
-	actor    *actor
-	timers   timers
-	players  map[int32]*Player
-	entities map[int32]*Entity
-	moves    []move
-	closing  bool
+	name    string
+	dayTime int64
+	weather weather
+	// fullBright is Rules.FullBright as the players have it.
+	fullBright bool
+	s          *Server
+	actor      *actor
+	timers     timers
+	players    map[int32]*Player
+	entities   map[int32]*Entity
+	moves      []move
+	closing    bool
 
 	stats     atomic.Pointer[WorldInfo]
 	statSince time.Time
@@ -206,6 +210,8 @@ func (w *World) tick() {
 		}
 		w.flushMoves()
 	}
+	w.tickTime()
+	w.tickWeather()
 	w.timers.tick(w.actor, w.panicked)
 	w.flushMoves()
 	for _, e := range w.Entities() {
@@ -315,6 +321,7 @@ func (w *World) visible(v *Player, e *Entity) bool {
 // sync sends the visible effects of the tick.
 func (w *World) sync() {
 	w.flushBlocks()
+	w.flushLight()
 	players := w.Players()
 	entities := w.Entities()
 	for _, e := range entities {

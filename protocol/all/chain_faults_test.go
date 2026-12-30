@@ -5,7 +5,7 @@ import (
 
 	"github.com/ogudf/guilan/mcdata"
 	p "github.com/ogudf/guilan/protocol"
-	"github.com/ogudf/guilan/protocol/v110"
+	v110 "github.com/ogudf/guilan/protocol/v110"
 )
 
 // sent is the slot a codec writes for item, as the client would send it back.

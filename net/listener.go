@@ -19,10 +19,8 @@ import (
 	"net/netip"
 	"regexp"
 	"runtime/debug"
-	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/ogudf/guilan/protocol"
@@ -52,6 +50,8 @@ type Config struct {
 	// one without downtime (Linux). A taken port then fails instead of moving
 	// to the next one.
 	ReusePort bool
+	// Listener, when set, is served in place of opening one at the address.
+	Listener net.Listener
 	// Resume, if set, vouches for a client that arrives transferred: it is let
 	// in without the Guard's login limits. online says whether to verify it
 	// with the Authenticator again.
@@ -108,11 +108,9 @@ func Listen(addr string, cfg Config) (*Listener, error) {
 	if err != nil {
 		return nil, err
 	}
-	var ln net.Listener
-	if cfg.ReusePort {
-		ln, err = listenShared(addr)
-	} else {
-		ln, err = listenFrom(addr)
+	ln, err := cfg.Listener, error(nil)
+	if ln == nil {
+		ln, err = ListenFrom(addr, cfg.ReusePort)
 	}
 	if err != nil {
 		return nil, err
@@ -685,18 +683,3 @@ type (
 
 // listenFrom listens on addr or, while its port is taken, on the next one, so
 // the server gets the lowest free port from the configured one.
-func listenFrom(addr string) (net.Listener, error) {
-	ln, err := net.Listen("tcp", addr)
-	if !errors.Is(err, syscall.EADDRINUSE) {
-		return ln, err
-	}
-	host, service, splitErr := net.SplitHostPort(addr)
-	port, convErr := strconv.Atoi(service)
-	if splitErr != nil || convErr != nil || port == 0 {
-		return nil, err
-	}
-	for port++; port <= 65535 && errors.Is(err, syscall.EADDRINUSE); port++ {
-		ln, err = net.Listen("tcp", net.JoinHostPort(host, strconv.Itoa(port)))
-	}
-	return ln, err
-}
