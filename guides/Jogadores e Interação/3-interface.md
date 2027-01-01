@@ -46,7 +46,7 @@ func particulas(w *server.World, em protocol.Vec3) {
 
 ## Boss bar
 
-É um objeto compartilhado: mudou, muda para todos que a veem. Segura de qualquer goroutine.
+Precisa de cliente 1.9 ou mais novo. É um objeto compartilhado: mudou, muda para todos que a veem. Segura de qualquer goroutine.
 
 ```go
 func barraDeTempo(s *server.Server, w *server.World) {
@@ -72,7 +72,7 @@ func barraDeTempo(s *server.Server, w *server.World) {
 
 ## Tab: cabeçalho e rodapé
 
-O servidor nunca envia tab, scoreboard nem times por conta própria: são pacotes do jogo.
+O servidor nunca envia tab, scoreboard nem times por conta própria: são pacotes do jogo. `guilan/tablist` ([Tab pronto](4-tab.md)) cuida disto e da lista; à mão:
 
 ```go
 func cabecalho(p *server.Player, online int) {
@@ -84,6 +84,8 @@ func cabecalho(p *server.Player, online int) {
 ```
 
 ## Scoreboard lateral
+
+O caminho normal é `guilan/sidebar` ([Sidebar](5-sidebar.md)). Direto nos pacotes:
 
 Crie o objetivo, mostre-o na posição 1 e envie as linhas. Maior `Value` fica em cima. Cada `Entry` é única e tem no máximo 40 caracteres; `§` + letra dá cor.
 
@@ -111,6 +113,8 @@ Remover e recriar todas as linhas pisca; em um placar que muda muito, envie só 
 
 ## Hologramas
 
+Clientes 1.7 não os mostram corretamente.
+
 ```go
 func holograma(w *server.World) {
 	h := w.Spawn(server.NewHologram(protocol.Vec3{X: 2.5, Y: 66, Z: 2.5}, protocol.C("aqua", "Loja")))
@@ -126,7 +130,19 @@ Para mostrar um holograma só a alguns, use `h.VisibleTo` ou `h.Hide(p)` / `h.Sh
 
 ## Resource packs
 
-Clientes 1.17+ baixam o pacote da URL que você mandar; os mais antigos não recebem nada. `Hash` é o SHA-1 do arquivo (40 dígitos hexadecimais) e, com `Required`, recusar desconecta. A resposta chega como `ResourcePackStatus` em `Hooks.Packet`.
+Você hospeda um `.zip` em HTTP(S) e manda a URL e o SHA-1 do arquivo (`sha1sum texturas.zip`, 40 dígitos hexadecimais). Funciona da 1.8 em diante; a 1.7 não recebe nada.
+
+Para **exigir** o pacote, use `RequirePack`: quem recusa, falha ao baixar ou não responde em 2 minutos (`server.Options.PackTimeout`) é desconectado, em qualquer versão.
+
+```go
+func exigirTexturas(s *server.Server, url, sha1 string) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
+		p.RequirePack(protocol.ResourcePack{URL: url, Hash: sha1}, protocol.C("red", "Este servidor precisa das texturas."))
+	}))
+}
+```
+
+Opcional: envie com `Send` e reaja à resposta, que chega em `Hooks.Packet`.
 
 ```go
 func texturas(s *server.Server, url, sha1 string) {
@@ -148,7 +164,9 @@ func texturas(s *server.Server, url, sha1 string) {
 }
 ```
 
-`ResourcePack.ID` identifica o pacote para retirá-lo com `ResourcePackRemove` (1.20.3+; antes disso ele fica até outro substituir).
+`ResourcePack.ID` identifica o pacote para retirá-lo com `p.RemovePack(id)` (1.20.3+; antes disso ele fica até outro substituir). Cada versão do jogo pede um `pack_format`: escolha a URL por `p.Protocol()` ou use `supported_formats` no `pack.mcmeta`.
+
+Falhou o download? Confira se a URL abre de fora da sua rede e baixa direto o `.zip`, se o SHA-1 é o do arquivo atual e se o `pack.mcmeta` está na raiz do zip.
 
 Se você serve o arquivo na mesma máquina, `p.Address()` devolve o host e a porta que o cliente digitou para conectar, útil para montar a URL (`""` para jogadores virtuais).
 

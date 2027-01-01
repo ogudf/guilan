@@ -2,18 +2,21 @@
 
 ## ItemStack
 
+`items.New` monta um item por partes:
+
 ```go
 func espadaLendaria() protocol.ItemStack {
-	nome := protocol.C("light_purple", "Lâmina do Alvorecer")
-	nome.NoItalic = true
-	it := protocol.Stack(mcdata.ItemID(data.ItemDiamondSword), 1)
-	it.Name = &nome
-	it.Lore = []protocol.Text{protocol.C("gray", "Forjada ontem.")}
-	it.Enchants = []protocol.Enchant{{ID: data.EnchantSharpness, Level: 3}, {ID: data.EnchantFireAspect, Level: 1}}
-	it.Unbreakable = true
-	return it
+	return items.New(data.ItemDiamondSword).
+		Name(protocol.C("light_purple", "Lâmina do Alvorecer")).
+		Lore(protocol.C("gray", "Forjada ontem.")).
+		Enchant(data.EnchantSharpness, 3).
+		Enchant(data.EnchantFireAspect, 1).
+		Unbreakable().
+		Tag("lendaria"). // etiqueta sua, invisível ao jogador
+		Stack()
 }
 
+// O mesmo direto nos campos.
 func armaduraTingida() protocol.ItemStack {
 	cor := int32(0xff3030)
 	it := protocol.Stack(mcdata.ItemID(data.ItemLeatherChestplate), 1)
@@ -22,7 +25,10 @@ func armaduraTingida() protocol.ItemStack {
 }
 ```
 
-O zero de `ItemStack` é um slot vazio (`it.Empty()`). `it.Tag` é uma etiqueta livre do servidor, útil para reconhecer itens especiais.
+- O zero de `ItemStack` é um slot vazio (`it.Empty()`), e `Count` não passa de 64.
+- Reconheça itens especiais por `Tag`, nunca pelo nome.
+- `mcdata.ItemID` entra em pânico com nome desconhecido. Para nomes digitados, use `items.Lookup(nome, n)`.
+- Para gravar no banco, `items.Save` e `items.Load`: os IDs numéricos mudam entre versões do motor.
 
 ## Inventário
 
@@ -40,71 +46,73 @@ func kit(p *server.Player) {
 	}
 	inv.SetHeld(0)
 }
+
+// Cobra n esmeraldas; false não tira nada.
+func cobrar(p *server.Player, n int) bool {
+	id := mcdata.ItemID(data.ItemEmerald)
+	return p.Inventory().Take(n, func(it protocol.ItemStack) bool { return it.ID == id && it.Tag == "" })
+}
 ```
+
+`Get` devolve uma cópia: depois de mudá-la, devolva com `Set`.
 
 ## Menus
 
-Um menu é um baú cujos itens são botões; nada pode ser retirado. `Build` roda ao abrir e após cada clique. Um `menu.Menus` pertence a **uma goroutine**: crie um por mundo.
+Um menu é um baú cujos itens são botões; nada pode ser retirado. `menu.Attach`, chamado uma vez no `Setup`, cuida de cliques, fechamento e troca de mundo. `Build` roda ao abrir e após cada clique: não consulte banco nele.
 
 ```go
 func lojaMenu(p *server.Player) menu.Menu {
-	quantidade := 1
+	quantidade := 1 // estado deste menu, só deste jogador
 	return menu.Menu{
 		Title: protocol.T("Loja"),
-		Rows:  3,
+		Rows:  3, // slots 0 a 26
 		Build: func() map[int]menu.Button {
 			return map[int]menu.Button{
-				11: {Item: protocol.Stack(mcdata.ItemID(data.ItemArrow), quantidade), OnClick: func(c menu.Click) {
-					p.Inventory().Add(protocol.Stack(mcdata.ItemID(data.ItemArrow), quantidade))
-				}},
-				13: {Item: protocol.Stack(mcdata.ItemID(data.ItemPaper), quantidade), OnClick: func(c menu.Click) {
-					if c.Right {
-						quantidade = max(1, quantidade-1)
-					} else {
-						quantidade = min(64, quantidade+1)
-					}
-				}},
-				15: {Item: protocol.Stack(mcdata.ItemID(data.ItemBarrier), 1), OnClick: func(c menu.Click) {
-					c.Menus.Close(c.Viewer)
-				}},
+				11: {Item: items.New(data.ItemArrow).Count(quantidade).Lore(protocol.C("gold", "1 esmeralda cada")).Stack(),
+					OnClick: func(c menu.Click) {
+						if !cobrar(p, quantidade) {
+							p.Message(protocol.C("red", "Faltam esmeraldas."))
+							return
+						}
+						p.Inventory().Add(protocol.Stack(mcdata.ItemID(data.ItemArrow), quantidade))
+					}},
+				13: {Item: items.New(data.ItemPaper).Count(quantidade).Name(protocol.T("Esquerdo +1, direito -1")).Stack(),
+					OnClick: func(c menu.Click) {
+						if c.Right {
+							quantidade = max(1, quantidade-1)
+						} else {
+							quantidade = min(64, quantidade+1)
+						}
+					}},
+				15: {Item: items.New(data.ItemBarrier).Name(protocol.C("red", "Fechar")).Stack(),
+					OnClick: func(c menu.Click) { c.Menus.Close(c.Viewer) }},
 			}
 		},
 	}
 }
 
-func ligarMenus(s *server.Server, menus *menu.Menus) {
-	s.Hooks.Click.Add(func(p *server.Player, c *protocol.ClickWindow) bool {
-		return !menus.Click(p, c)
-	})
-	s.Hooks.Closed.Add(server.Pass2(func(p *server.Player, janela byte) { menus.Closed(p, janela) }))
-	s.Hooks.LeaveWorld.Add(server.Pass2(func(p *server.Player, _ *server.World) { menus.Forget(p.ID()) }))
-}
-```
-
-Preencha `menus.Inventory` com os 36 slots do jogador para o cliente não ver o inventário "vazio" sob o menu:
-
-```go
-func novoMenus(s *server.Server) *menu.Menus {
-	m := menu.NewMenus()
-	m.Inventory = func(id protocol.UUID) []protocol.ItemStack {
-		for _, p := range s.Players() {
-			if p.ID() == id {
-				out := make([]protocol.ItemStack, 36)
-				for i := range out {
-					out[i] = p.Inventory().Get(server.SlotMain + i)
-				}
-				return out
+// Uma lista longa, com páginas prontas.
+func catalogo(p *server.Player) menu.Menu {
+	return menu.Paged(protocol.T("Lãs"), 4, func() []menu.Button {
+		var bs []menu.Button
+		for _, nome := range data.Items {
+			if strings.HasSuffix(nome, "_wool") {
+				it := protocol.Stack(mcdata.ItemID(nome), 1)
+				bs = append(bs, menu.Button{Item: it, OnClick: func(menu.Click) { p.Inventory().Add(it) }})
 			}
 		}
-		return nil
-	}
-	return m
+		return bs
+	}, nil) // ou a função que devolve o menu anterior
 }
 ```
+
+- `c.Menus.Open(c.Viewer, outro)` troca de menu dentro do clique; `hub.Refresh(p)` redesenha por fora.
+- Botão sem `OnClick` é decoração. O slot é `linha*9 + coluna`, ambas a partir de zero.
+- O hub só pode ser usado na goroutine do mundo do jogador.
 
 ## Baús, fornalhas e funis
 
-Basta `Config.Containers: true`. O conteúdo fica **em memória** e se perde ao reiniciar. Para ler o de um baú (`h.Containers` é o gerente):
+Basta `Config.Containers: true`, que traz também bancada e mesas de trabalho. O conteúdo fica **em memória** e se perde ao reiniciar. Para ler o de um baú (`h.Containers` é o gerente, que só existe depois de `Start`; o que `Slots` devolve pode ser alterado para encher o baú):
 
 ```go
 func contarNoBau(m *containers.Manager, w *server.World, pos protocol.BlockPos) int {
@@ -118,9 +126,11 @@ func contarNoBau(m *containers.Manager, w *server.World, pos protocol.BlockPos) 
 }
 ```
 
+A janela de troca do jogo está em [Lojas de villager](8-lojas-de-villager.md).
+
 ## Itens no chão
 
-Com `Config.Drops: true`, blocos quebrados e itens largados caem, se juntam, são recolhidos e somem em 5 minutos. Para soltar um você mesmo (`h.Drops`):
+Com `Config.Drops: true`, blocos quebrados e itens largados caem, se juntam, são recolhidos e somem em 5 minutos. Jogadores só quebram blocos com `Config.NoBuild: true` ([Construção](../Mundos%20e%20Constru%C3%A7%C3%A3o/2-construcao.md)). Para soltar um você mesmo (`h.Drops`):
 
 ```go
 func chover(d *drops.Manager, w *server.World, em protocol.Vec3) {
@@ -138,17 +148,17 @@ func setupItensMenus(s *server.Server) error {
 	if _, err := s.NewWorld("spawn", world.NewFlat(32, 64)); err != nil {
 		return err
 	}
-	menus := novoMenus(s) // um só mundo, um só Menus
-	ligarMenus(s, menus)
-	s.Commands.Register(server.Command{Name: "kit", Run: func(c *server.CommandContext) {
-		if c.Player != nil {
-			kit(c.Player)
-		}
+	tablist.Attach(s, tablist.Options{})
+	hub := menu.Attach(s)
+	s.Commands.Register(server.Command{Name: "kit", PlayerOnly: true, Run: func(c *server.CommandContext) {
+		kit(c.Player)
+		c.Player.Inventory().Add(protocol.Stack(mcdata.ItemID(data.ItemEmerald), 32))
 	}})
-	s.Commands.Register(server.Command{Name: "loja", Run: func(c *server.CommandContext) {
-		if c.Player != nil {
-			menus.Open(c.Player, lojaMenu(c.Player))
-		}
+	s.Commands.Register(server.Command{Name: "loja", PlayerOnly: true, Run: func(c *server.CommandContext) {
+		hub.Open(c.Player, lojaMenu(c.Player))
+	}})
+	s.Commands.Register(server.Command{Name: "las", PlayerOnly: true, Run: func(c *server.CommandContext) {
+		hub.Open(c.Player, catalogo(c.Player))
 	}})
 	return nil
 }

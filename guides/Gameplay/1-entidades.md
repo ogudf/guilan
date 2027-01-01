@@ -7,13 +7,11 @@ Tudo o que se vê num mundo é uma `*server.Entity` (jogadores a embutem). Todos
 ```go
 func criar(w *server.World) {
 	// Nome fixo no código: NewEntity (pânico se desconhecido).
-	v := server.NewEntity(data.EntityVillager, protocol.At(2.5, 64, 2.5))
+	v := server.NewEntity(data.EntityVillager, protocol.At(2.5, 65, 2.5))
 	v.Invulnerable = true
 	v.SetCustomName(protocol.C("green", "Vendedor"), true)
-	v.OnInteract = func(e *server.InteractEvent) {
-		if e.Hand == protocol.MainHand { // pode disparar uma vez por mão
-			e.Player.Message(protocol.T("Quer comprar algo?"))
-		}
+	v.OnClick = func(e *server.InteractEvent) { // qualquer botão, uma vez por clique
+		e.Player.Message(protocol.T("Quer comprar algo?"))
 	}
 	w.Spawn(v)
 }
@@ -24,6 +22,8 @@ func invocar(w *server.World, nome string, em protocol.Location) error {
 	return err
 }
 ```
+
+`OnInteract` é só o botão direito e pode disparar uma vez por mão (confira `e.Hand`); `OnAttack` é só o esquerdo.
 
 Clientes antigos sem um tipo veem um parecido, ou nada.
 
@@ -72,7 +72,7 @@ func zumbi(w *server.World, em protocol.Location) {
 
 ## Projéteis
 
-`Launch` cria um com a física certa. Dano e efeitos são seus.
+`Launch` cria um com a física certa. Dano e efeitos são seus. Arcos, varinhas e explosões: [Projéteis](9-projeteis.md).
 
 ```go
 func bolaDeNeve(p *server.Player) {
@@ -110,11 +110,11 @@ func montaria(w *server.World, em protocol.Location) {
 
 ## Manequins
 
-Parecem jogadores, com skin, mas não contam como online e não têm eventos de jogador.
+Parecem jogadores, com skin, mas não contam como online e não têm eventos de jogador. Para atendentes e adversários, veja [NPCs e bots](10-npcs-e-bots.md).
 
 ```go
 func manequim(w *server.World) {
-	m := server.NewMannequin(protocol.At(-2.5, 64, 2.5), "Recordista", nil) // nil = skin padrão
+	m := server.NewMannequin(protocol.At(-2.5, 65, 2.5), "Recordista", nil) // nil = skin padrão
 	m.SetEquipment(protocol.EquipMainHand, protocol.Stack(mcdata.ItemID(data.ItemDiamondSword), 1))
 	w.Spawn(m)
 }
@@ -152,8 +152,9 @@ func setupEntidades(s *server.Server) error {
 		return err
 	}
 	criar(w)
-	zumbi(w, protocol.At(12.5, 64, 12.5))
-	montaria(w, protocol.At(-6.5, 64, -6.5))
+	tablist.Attach(s, tablist.Options{}) // para os jogadores se enxergarem
+	zumbi(w, protocol.At(12.5, 65, 12.5))
+	montaria(w, protocol.At(-6.5, 65, -6.5))
 	manequim(w)
 	s.Commands.Register(server.Command{Name: "neve", Run: func(c *server.CommandContext) {
 		if c.Player != nil {

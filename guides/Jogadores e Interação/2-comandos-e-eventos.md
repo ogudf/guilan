@@ -17,8 +17,9 @@ func comandos(s *server.Server) {
 				c.Reply(protocol.C("red", "Uso: /dar <item> [quantidade]"))
 				return
 			}
-			id := mcdata.ItemID(c.Args[0])
-			if id <= 0 {
+			// Lookup, e não mcdata.ItemID: esse entra em pânico com nome desconhecido.
+			it, ok := items.Lookup(c.Args[0], 1)
+			if !ok {
 				c.Reply(protocol.C("red", "Item desconhecido."))
 				return
 			}
@@ -28,7 +29,8 @@ func comandos(s *server.Server) {
 					n = v
 				}
 			}
-			p.Inventory().Add(protocol.Stack(id, n))
+			it.Count = int8(n)
+			p.Inventory().Add(it)
 		},
 		// Candidatos para o último argumento (Tab).
 		Complete: func(c *server.CommandContext) []string {
@@ -47,11 +49,9 @@ func comandos(s *server.Server) {
 		Run:   func(c *server.CommandContext) { c.Reply(protocol.C("gold", "Olá, VIP.")) },
 	})
 
-	s.Commands.Register(server.Command{Name: "virarvip", Run: func(c *server.CommandContext) {
-		if c.Player != nil {
-			c.Player.SetValue(chaveVIP{}, true)
-			c.Server.Commands.Refresh(c.Player) // reenvia a lista de comandos
-		}
+	s.Commands.Register(server.Command{Name: "virarvip", PlayerOnly: true, Run: func(c *server.CommandContext) {
+		c.Player.SetValue(chaveVIP{}, true)
+		c.Server.Commands.Refresh(c.Player) // reenvia a lista de comandos
 	}})
 
 	s.Commands.Register(server.Command{Name: "dizer", Help: "/dizer <texto>", Run: func(c *server.CommandContext) {
@@ -62,11 +62,11 @@ func comandos(s *server.Server) {
 type chaveVIP struct{}
 ```
 
-`Secret: true` impede que os argumentos sejam registrados ou repassados (senhas). Do código: `s.Execute("dizer oi", reply)` roda como console.
+`PlayerOnly: true` recusa o console, então `c.Player` nunca é nil. `Secret: true` impede que os argumentos sejam registrados ou repassados (senhas). Do código: `s.Execute("dizer oi", reply)` roda como console.
 
 ## Hooks
 
-Registre com `Add`. A função devolve `true` para seguir ou `false` para parar a fila e recusar o evento; `server.Pass` adapta uma que não devolve nada (nela, recuse com `e.Cancelled = true`). A prioridade vai de `server.Lowest` (o padrão) a `server.Max`: a mais alta roda primeiro e, no mesmo nível, a última registrada. Os do motor (anticheat, moderação) rodam antes dos seus. Ver [Hook](../../server/README.md#hook).
+Registre com `Add`. A função devolve `true` para seguir ou `false` para parar a fila e recusar o evento; `server.Pass` adapta uma que não devolve nada (nela, recuse com `e.Cancelled = true`). A prioridade vai de `server.Lowest` (o padrão) a `server.Max`: a mais alta roda primeiro e, no mesmo nível, a última registrada. As proteções do motor (anticheat, login, moderação) rodam antes dos seus; o comportamento padrão (dano do `combat`, baús, drops, `/build`) roda depois. Ver [Hook](../../server/README.md#hook).
 
 | Hook | Quando |
 |---|---|
@@ -78,12 +78,12 @@ Registre com `Add`. A função devolve `true` para seguir ou `false` para parar 
 | `Use`, `ReleaseUse`, `Item`, `HeldSlot` | itens (botão direito, largar, trocar de mão) |
 | `Attack`, `Interact`, `Swing`, `Stab` | entidades |
 | `Click`, `Closed` | janelas |
-| `MerchantOpen`, `MerchantClose`, `TradeSelect`, `Trade`, `Traded` | [troca com lojas](../../containers/README.md#troca-com-villagers) |
-| `Eat`, `FoodChange`, `Exhaust`, `Regen`, `Starve` | [fome](../../server/README.md#fome) |
-| `Effect`, `EffectAction` | [efeitos](../../server/README.md#efeitos) |
+| `MerchantOpen`, `MerchantClose`, `TradeSelect`, `Trade`, `Traded` | [lojas de villager](../Gameplay/8-lojas-de-villager.md) |
+| `Eat`, `FoodChange`, `Exhaust`, `Regen`, `Starve` | [fome](../Gameplay/7-efeitos-e-fome.md#fome) |
+| `Effect`, `EffectAction` | [efeitos](../Gameplay/7-efeitos-e-fome.md) |
 | `BlockContact` | [blocos que machucam](../../combat/README.md#blocos) |
-| `Redstone`, `Piston`, `NoteBlock`, `RedstoneUse`, `ComparatorSignal`, `Dispense`, `TNT`, `BlockDrop` | [redstone](../../server/README.md#redstone) |
-| `Criterion`, `Advancement` | [conquistas](../../server/README.md#conquistas) |
+| `Redstone`, `Piston`, `NoteBlock`, `RedstoneUse`, `ComparatorSignal`, `Dispense`, `TNT`, `BlockDrop` | [redstone](../Mundos%20e%20Constru%C3%A7%C3%A3o/6-redstone.md) |
+| `Criterion`, `Advancement` | [conquistas](7-conquistas.md) |
 | `Command` | comando digitado |
 | `WorldPanic` | falha num tick |
 | `Chat`, `Action`, `ClientCommand`, `Activity`, `SkinChanged` | diversos |
@@ -106,14 +106,20 @@ func proteger(s *server.Server, spawn *server.World) {
 	}))
 	// Quem cai volta ao spawn.
 	s.Hooks.Move.Add(server.Pass(func(e *server.MoveEvent) {
-		if e.To.Y < 40 {
+		if !e.Cancelled && e.To.Y < 40 {
 			e.Player.Teleport(nil, e.Player.World().Blocks.Spawn)
 		}
 	}))
 }
 ```
 
-Modo `Adventure` já impede cavar e colocar. Largar itens vem **cancelado** por padrão; para permitir, `e.Cancelled = false` em `Hooks.Item`.
+Três travas já vêm ligadas, e este exemplo só faz diferença quando você as tira:
+
+- o modo de entrada é `Adventure`, que impede cavar e colocar;
+- o `/build` recusa quem não está construindo, mesmo em sobrevivência: libere com `Config.NoBuild: true` ou `edit.Options.Editable` ([Construção](../Mundos%20e%20Constru%C3%A7%C3%A3o/2-construcao.md));
+- quem cai abaixo de y -64 já volta ao spawn.
+
+Para um mundo inteiro, `w.Rules.Protected = true` e `w.Rules.Void = 40` fazem o mesmo sem hook ([Ambiente](../Mundos%20e%20Constru%C3%A7%C3%A3o/5-ambiente.md)). Largar itens vem **cancelado** por padrão; para permitir, `e.Cancelled = false` em `Hooks.Item`.
 
 ## Botão direito
 
@@ -121,7 +127,7 @@ Modo `Adventure` já impede cavar e colocar. Largar itens vem **cancelado** por 
 func bussola(s *server.Server) {
 	id := mcdata.ItemID(data.ItemCompass)
 	s.Hooks.Use.Add(server.Pass(func(e *server.UseEvent) {
-		if e.Item.ID != id || e.Hand != protocol.MainHand {
+		if e.Item.ID != id || e.Hand != protocol.MainHand || e.Repeat { // Repeat: segundo aviso do mesmo clique
 			return
 		}
 		e.Cancelled = true
@@ -139,6 +145,9 @@ func bussola(s *server.Server) {
 ```go
 func chat(s *server.Server) {
 	s.Hooks.Chat.Add(server.Pass(func(e *server.ChatEvent) {
+		if e.Cancelled { // mutado, por exemplo
+			return
+		}
 		e.Cancelled = true // entrego eu mesmo, só no mundo do autor
 		e.Player.World().Message(protocol.Join(
 			protocol.C("gray", "["), protocol.C("green", e.Player.Name()), protocol.C("gray", "] "),
@@ -186,4 +195,4 @@ func setupComandosEventos(s *server.Server) error {
 }
 ```
 
-Comandos e eventos também podem vir de [plugins](../../plugin/), carregados e descarregados com o servidor no ar.
+Comandos e eventos também podem vir de [plugins](../Iniciando%20um%20Servidor/5-plugins.md), carregados e descarregados com o servidor no ar.

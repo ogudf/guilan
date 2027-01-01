@@ -4,7 +4,7 @@ A lógica do jogo trabalha com **pacotes semânticos** (`guilan/protocol`) e IDs
 
 ## Enviar
 
-Quando não há método pronto, envie o pacote:
+Quando não há método pronto, envie o pacote. Para o mundo todo, hora e clima já têm método (`w.SetTime`, `w.SetWeather`, em [Ambiente](../Mundos%20e%20Constru%C3%A7%C3%A3o/5-ambiente.md)); estes mudam só um jogador:
 
 ```go
 func chuva(p *server.Player, ligada bool) {
@@ -16,7 +16,7 @@ func chuva(p *server.Player, ligada bool) {
 }
 
 func noite(p *server.Player) {
-	p.Send(&protocol.TimeUpdate{Time: -18000}) // negativo congela o sol
+	p.Send(&protocol.TimeUpdate{Time: -18000}) // negativo congela o sol; o mundo reenvia a hora a cada segundo
 }
 
 func esperaDoItem(p *server.Player, item string, ticks int32) {
@@ -53,7 +53,9 @@ Para entidades que você controla só por pacotes, reserve um ID com `s.NewEntit
 
 ## Versões
 
-Suportadas: as listadas em `protocol.Versions()` (veja a tabela em [protocol](../../protocol/)). `p.Protocol()` dá a do cliente, 0 para virtuais.
+Suportadas: as listadas em `protocol.Versions()` (veja a tabela em [protocol](../../protocol/)). `p.Protocol()` dá a do cliente, 0 para virtuais. Os snapshots de 1º de abril contam como a versão em que se baseiam.
+
+A mais antiga é a 1.7.2. Da 1.7 à 1.8 faltam barra de chefe, recarga de itens e segunda mão; na 1.7 faltam também títulos, action bar, cabeçalho do tab, pacote de recursos e modo espectador.
 
 ```go
 func aviso(p *server.Player) {

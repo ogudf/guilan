@@ -2,6 +2,8 @@
 
 As ferramentas vêm ligadas em todo servidor (`guilan.Config.NoBuild` as deixa de fora). Um admin digita `/build on`, recebe a hotbar (varinha, blocos, operações, copiar, desfazer, esquemas, regras) e `/build off` devolve o inventário. Uso detalhado em [CONSTRUCAO.md](../CONSTRUCAO.md).
 
+**Jogadores comuns não quebram nem colocam blocos em nenhum mundo editável, e por padrão todos são.** Portas e alçapões também só abrem com uma regra. Num jogo em que se constrói, use `Config.NoBuild: true` ou deixe os mundos de jogo fora de `Editable`.
+
 ## Ajustar
 
 ```go
@@ -11,8 +13,8 @@ func comConstrucao(addr string) (*guilan.Host, error) {
 		Build: &edit.Options{
 			Dir:     "dados", // onde ficam mundos/ e esquemas/
 			IsAdmin: func(p *server.Player) bool { return strings.EqualFold(p.Name(), "dono") },
-			// Nunca em partidas.
-			Editable: func(w *server.World) bool { return !strings.HasPrefix(w.Name(), "guilan:partida") },
+			// Só no spawn e nos mundos criados pelas ferramentas.
+			Editable: func(w *server.World) bool { return w.Name() == "guilan:spawn" },
 			Left: func(p *server.Player) {
 				p.Inventory().Set(server.SlotHotbar+8, protocol.Stack(mcdata.ItemID(data.ItemCompass), 1))
 			},

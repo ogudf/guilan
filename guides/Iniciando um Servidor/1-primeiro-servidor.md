@@ -2,6 +2,16 @@
 
 Um jogo é um programa que chama `guilan.Start`. Em `Config.Setup` você recebe o `*server.Server`, cria mundos, registra hooks e comandos. A porta só abre depois que `Setup` volta.
 
+Requer Go 1.27:
+
+```sh
+mkdir meujogo && cd meujogo
+go mod init meujogo
+go get github.com/ogudf/guilan@latest
+```
+
+`main.go`:
+
 ```go
 package main
 
@@ -16,6 +26,7 @@ import (
 	"github.com/ogudf/guilan"
 	"github.com/ogudf/guilan/protocol"
 	"github.com/ogudf/guilan/server"
+	"github.com/ogudf/guilan/tablist"
 	"github.com/ogudf/guilan/world"
 )
 
@@ -36,10 +47,17 @@ func main() {
 
 func setup(s *server.Server) error {
 	// O primeiro mundo é onde se entra. Setup precisa criar pelo menos um.
-	_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
-	return err
+	if _, err := s.NewWorld("spawn", world.NewFlat(32, 64)); err != nil {
+		return err
+	}
+	tablist.Attach(s, tablist.Options{}) // sem isto os jogadores não se enxergam
+	return nil
 }
 ```
+
+Rode `go mod tidy && go run .` e conecte em `localhost:25565`. Se a porta estiver ocupada, o motor usa a próxima livre, sem erro: confie em `h.Addr()`.
+
+Para virar admin, digite `setadmin SeuNick` no terminal. Sem banco, o cargo dura até o servidor parar.
 
 ## O que já vem ligado
 
@@ -49,6 +67,10 @@ func setup(s *server.Server) error {
 - `/ajuda`, além de `/plugins` (os plugins carregados) e `/version` (a versão do Guilan, com aviso de release nova, ou a de um plugin).
 
 Moderação e `/build` são desligados com `Config.NoModeration` e `Config.NoBuild`.
+
+## O que vem desligado
+
+O motor é para minigames, então quase tudo da sobrevivência é opcional: baús, itens no chão, combate, fome, redstone, conquistas, ciclo do dia e clima. O jogador entra em modo aventura e, por causa do `/build`, não quebra nem coloca blocos nem em sobrevivência ([Construção](../Mundos%20e%20Constru%C3%A7%C3%A3o/2-construcao.md)).
 
 ## O que se liga em `Config`
 
@@ -89,4 +111,7 @@ import mcnet "github.com/ogudf/guilan/net"
 | `h.Stop(motivo, prazo)` | expulsa todos e encerra. Não chame de dentro de uma goroutine de mundo |
 | `h.Drops`, `h.Containers`, `h.Guard` | gerentes dos módulos; `nil` se desligados |
 | `h.Roles` | quem é admin ou moderador |
-| `h.Build` | ferramentas de construção |
+| `h.Build` | ferramentas de construção; `nil` com `NoBuild` |
+| `h.API` | eventos, comandos e tarefas com o servidor no ar ([Plugins](5-plugins.md)) |
+
+O `Host` só existe depois de `Start`. Dentro do `Setup` ainda não há `h.Drops`, `h.Containers` nem `h.Build`.

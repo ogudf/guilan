@@ -41,8 +41,9 @@ A mesma semente dá sempre o mesmo mapa.
 
 ```go
 func mapaSalvo(pasta string) (*world.World, error) {
-	if w, _, err := world.LoadMCA(pasta); err == nil {
-		return w, nil
+	if _, err := os.Stat(pasta); err == nil {
+		w, _, err := world.LoadMCA(pasta) // um mapa com erro não é sobrescrito
+		return w, err
 	}
 	w := arquipelago(1)
 	return w, w.SaveMCA(pasta)

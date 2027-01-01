@@ -87,6 +87,8 @@ func (m *partida) vivos() (n int) {
 
 Quem morre vira espectador (`p.SetGameMode(protocol.Spectator)`, no `Died` do [combate pronto](../Gameplay/4-combate-pronto.md)). Quem entra no meio da partida já chega em `Adventure` e não conta como vivo.
 
+Se alguém sai, `vivos()` já o desconta no segundo seguinte. Um jogo inteiro, com salas e placar: [Minigame completo](5-minigame-completo.md).
+
 ## Juntando
 
 Para várias partidas ao mesmo tempo, crie uma por sala em `rooms.Options.New` ([Salas](1-salas-times-moderacao.md)).
@@ -97,6 +99,7 @@ func setupFases(s *server.Server) error {
 	if err != nil {
 		return err
 	}
+	tablist.Attach(s, tablist.Options{})
 	m := &partida{w: w}
 	w.Every(server.TickRate, m.tick)
 	return nil

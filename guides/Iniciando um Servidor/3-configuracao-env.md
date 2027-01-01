@@ -23,7 +23,9 @@ func lerConfig() (*envfile.Env, error) {
 }
 ```
 
-`String`, `Int`, `Bool` e `List` (separada por vírgulas) devolvem o zero do tipo quando o valor não serve.
+`String`, `Int`, `Bool` e `List` (separada por vírgulas) devolvem o zero do tipo quando o valor não serve. Cuidado: `VAGAS=abc` vira 0, que em `MaxPlayers` é **sem limite**.
+
+Linhas começadas por `#` são comentários (não vale no fim de uma linha), e aspas em volta do valor são removidas.
 
 ## Usar
 
@@ -38,7 +40,7 @@ func iniciarConfigurado() (*guilan.Host, error) {
 		Server: server.Options{
 			MaxPlayers: func() int { return env.Int("VAGAS") },
 			Refuse: func(nick string) string {
-				if env.Bool("MANUTENCAO") && !slices.Contains(env.List("DONOS"), nick) {
+				if env.Bool("MANUTENCAO") && !slices.ContainsFunc(env.List("DONOS"), func(d string) bool { return strings.EqualFold(d, nick) }) {
 					return "Em manutenção."
 				}
 				return ""

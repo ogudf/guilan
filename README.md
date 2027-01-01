@@ -57,7 +57,7 @@ Cada mundo roda na própria goroutine, a 20 ticks por segundo, e é dono dos blo
 
 ## O que se liga em `Config`
 
-Moderação e `/build` vêm sempre. O resto é opcional:
+Moderação e `/build` vêm ligados (`NoModeration` e `NoBuild` os tiram). O resto é opcional:
 
 | Campo | O que traz |
 |---|---|
@@ -104,6 +104,8 @@ Moderação e `/build` vêm sempre. O resto é opcional:
 | [cmd](cmd/) | executáveis |
 
 Os [guias](guides/) ensinam a montar um jogo, assunto por assunto.
+
+As [skills](skills/) ensinam o mesmo a agentes de código (Claude Code, Codex e outros): copie para o projeto do seu jogo e peça o que quiser.
 
 ## Na raiz
 

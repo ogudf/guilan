@@ -1,6 +1,6 @@
 # 2. Combate
 
-O motor valida o ataque (alcance, visão, anticheat) e avisa em `Hooks.Attack`. **Dano, morte e respawn são do jogo.** As fórmulas vanilla estão em `guilan/items`.
+O motor valida o ataque (alcance, visão, anticheat) e avisa em `Hooks.Attack`. **Dano, morte e respawn são do jogo.** Se quer só as regras do Minecraft, use o [combate pronto](4-combate-pronto.md); este guia é para quem vai escrever as próprias. As fórmulas vanilla estão em `guilan/items`.
 
 ## Corpo a corpo com as regras vanilla
 
@@ -8,7 +8,7 @@ O motor valida o ataque (alcance, visão, anticheat) e avisa em `Hooks.Attack`. 
 func corpoACorpo(s *server.Server) {
 	s.Hooks.Attack.Add(server.Pass(func(e *server.InteractEvent) {
 		alvo := e.Target.Player()
-		if alvo == nil || alvo.GameMode() != protocol.Survival {
+		if e.Cancelled || alvo == nil || alvo.GameMode() != protocol.Survival {
 			return
 		}
 		atacante := e.Player
@@ -137,7 +137,7 @@ func setupCombate(s *server.Server) error {
 	if _, err := s.NewWorld("arena", world.NewFlat(32, 64)); err != nil {
 		return err
 	}
-	// Os jogadores só se veem com a lista do tab: veja o guia "Jogadores".
+	tablist.Attach(s, tablist.Options{}) // para se enxergarem
 	s.Hooks.PreJoin.Add(server.Pass(func(e *server.JoinEvent) { e.GameMode = protocol.Survival }))
 	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		for i, nome := range []string{data.ItemIronSword, data.ItemBow} {

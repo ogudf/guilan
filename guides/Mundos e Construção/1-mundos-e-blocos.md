@@ -2,7 +2,7 @@
 
 Há dois tipos: `world.World` são os blocos (dados puros); `server.World` é o mundo em execução, com jogadores e entidades. `s.NewWorld` transforma o primeiro no segundo, e os blocos passam a ser do servidor.
 
-Altura fixa: y de 0 a 255. Nomes sem `:` ganham o prefixo `guilan:`.
+Altura fixa: y de 0 a 255. `world.NewFlat(raio, y)` cria um piso cujo topo é o bloco em `y`, então se anda em `y+1`. Nomes sem `:` ganham o prefixo `guilan:`.
 
 ## Construir um mapa
 
@@ -108,7 +108,9 @@ func opcoes(w *server.World) {
 }
 ```
 
-`w.Manual = true` desliga a replicação do servidor (chunks, entidades, movimento): só para quem vai escrever o próprio motor de partida, como o replay do PvP.
+`w.Manual = true` desliga a replicação do servidor (chunks, entidades, movimento): só para quem vai escrever o próprio motor de partida, como um replay.
+
+Hora, clima, luz, vazio e proteção ficam em `w.Rules`: veja [Ambiente](5-ambiente.md).
 
 ## Juntando
 

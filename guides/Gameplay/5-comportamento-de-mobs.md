@@ -8,7 +8,7 @@
 
 ```go
 func guarda(w *server.World) *server.Entity {
-	casa := protocol.Vec3{X: 10.5, Y: 64, Z: 10.5}
+	casa := protocol.Vec3{X: 10.5, Y: 65, Z: 10.5}
 	e := w.Spawn(server.NewEntity(data.EntityZombie, protocol.Location{Vec3: casa}))
 	mobs.Chaser{
 		Area:    world.AABB{Min: protocol.Vec3{X: 2, Y: 60, Z: 2}, Max: protocol.Vec3{X: 20, Y: 70, Z: 20}},
@@ -45,8 +45,8 @@ func reporGuarda(w *server.World) (parar func()) {
 
 ```go
 func carregador(w *server.World) {
-	ida := protocol.Vec3{X: -10.5, Y: 64, Z: 0.5}
-	volta := protocol.Vec3{X: -10.5, Y: 64, Z: 15.5}
+	ida := protocol.Vec3{X: -10.5, Y: 65, Z: 0.5}
+	volta := protocol.Vec3{X: -10.5, Y: 65, Z: 15.5}
 	e := w.Spawn(server.NewEntity(data.EntityVillager, protocol.Location{Vec3: ida}))
 	e.Invulnerable = true
 	var andar func()

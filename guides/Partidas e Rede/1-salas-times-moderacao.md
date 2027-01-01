@@ -4,7 +4,7 @@
 
 `guilan/rooms` divide o jogo em mundos de lotação fixa que não se conhecem: tab, chat, entradas e saídas ficam em cada um. O jogador vai para a sala mais cheia com vaga; sala vazia é removida. Já vem com `/votekick` e `/sim`.
 
-`rooms.Attach` cria o saguão, então deve vir **antes** de qualquer mundo e de outros hooks.
+`rooms.Attach` cria o saguão, então deve vir **antes** de qualquer outro mundo.
 
 ```go
 func setupSalas(s *server.Server) error {
@@ -37,13 +37,14 @@ func setupSalas(s *server.Server) error {
 
 ## Times
 
-Times do próprio Minecraft: cor, prefixo, nametag, colisão e fogo amigo. `teams.Attach` deve vir **antes** dos seus hooks de `Attack`: golpes entre aliados chegam com `e.Cancelled` já ligado, e seu hook precisa respeitar isso.
+Times do próprio Minecraft: cor, prefixo, nametag, colisão e fogo amigo. Golpes entre aliados chegam com `e.Cancelled` já ligado, e seu hook precisa respeitar isso.
 
 ```go
 func setupTimes(s *server.Server) error {
 	if _, err := s.NewWorld("arena", world.NewFlat(32, 64)); err != nil {
 		return err
 	}
+	tablist.Attach(s, tablist.Options{})
 	ts := teams.Attach(s)
 	for nome, cor := range map[string]string{"vermelho": "red", "azul": "blue"} {
 		err := ts.Create(nome, teams.Options{
@@ -73,7 +74,7 @@ func setupTimes(s *server.Server) error {
 }
 ```
 
-`ts.CanHurt(atacante, alvo)` serve para projéteis e explosões, que não passam por `Attack`. Os membros continuam no time depois de sair; use `ts.Leave` se não quiser. As cores dos nomes e prefixos aparecem no tab se o jogo listar os jogadores.
+`ts.CanHurt(atacante, alvo)` serve para projéteis e explosões, que não passam por `Attack`. Os membros continuam no time depois de sair; use `ts.Leave` se não quiser. As cores dos nomes e prefixos aparecem no tab se o jogo listar os jogadores (`tablist.Attach`, abaixo, ou `rooms`).
 
 ## Moderação
 
@@ -87,60 +88,36 @@ Ligada por padrão; `guilan.Config.NoModeration` tira os comandos e as puniçõe
 
 Cargos e punições persistem no banco das contas; sem `Accounts`, configure um em `moderation.Config.DB`. Sem banco, valem só enquanto o processo roda (e `OPERATORS`, se você os passar).
 
-O **mute é o jogo quem aplica**: o motor só avisa.
+O primeiro admin sai do terminal do servidor: `setadmin SeuNick`. Sem contas verificadas, cargo por nick não protege nada, porque qualquer um entra com o seu.
+
+O motor descarta o chat de quem está mutado. Comandos seus que levam mensagem (`/msg`, `/r`) precisam conferir:
 
 ```go
-type mutes struct {
-	mu  sync.Mutex
-	ate map[string]time.Time // nick em minúsculas
-}
-
-func (m *mutes) config() moderation.Config {
-	return moderation.Config{
-		Operators: func() []string { return []string{"dono"} },
-		Mute: func(nick string, d time.Duration, motivo string, restaurado bool) {
-			m.mu.Lock()
-			defer m.mu.Unlock()
-			if d <= 0 {
-				d = 100 * 365 * 24 * time.Hour // permanente
-			}
-			m.ate[nick] = time.Now().Add(d)
-		},
-		Unmute: func(nick string) bool {
-			m.mu.Lock()
-			defer m.mu.Unlock()
-			_, ok := m.ate[nick]
-			delete(m.ate, nick)
-			return ok
-		},
-	}
-}
-
-func (m *mutes) aplicar(s *server.Server) {
-	s.Hooks.Chat.Add(server.Pass(func(e *server.ChatEvent) {
-		m.mu.Lock()
-		defer m.mu.Unlock()
-		if time.Now().Before(m.ate[strings.ToLower(e.Player.Name())]) {
-			e.Cancelled = true
-			e.Player.Message(protocol.C("red", "Você está mutado."))
-		}
-	}))
-}
-
 func iniciarModerado(addr string) (*guilan.Host, error) {
-	m := &mutes{ate: map[string]time.Time{}}
-	roles := moderation.New(m.config())
+	roles := moderation.New(moderation.Config{
+		Operators: func() []string { return []string{"dono"} }, // admins fixos, mesmo sem banco
+	})
 	return guilan.Start(guilan.Config{Addr: addr, Roles: roles, Setup: func(s *server.Server) error {
-		_, err := s.NewWorld("spawn", world.NewFlat(16, 64))
-		m.aplicar(s)
+		if _, err := s.NewWorld("spawn", world.NewFlat(16, 64)); err != nil {
+			return err
+		}
 		s.Commands.Register(server.Command{Name: "equipe", Allow: roles.IsStaff, Run: func(c *server.CommandContext) {
 			c.Reply(protocol.T("Você é da equipe."))
 		}})
-		return err
+		s.Commands.Register(server.Command{Name: "msg", PlayerOnly: true, Run: func(c *server.CommandContext) {
+			if _, mutado := roles.Active(moderation.KindMute, c.Player.Name()); mutado {
+				c.Reply(protocol.C("red", "Você está mutado."))
+				return
+			}
+			// ... entregar a mensagem
+		}})
+		return nil
 	}})
 }
 ```
 
-Para punir, revogar ou consultar o histórico pelo código, veja [Punições pelo código](../../moderation/README.md#punições-pelo-código).
+Use `OpOnly` para comandos só de admins e `Allow: roles.IsStaff` para incluir mods.
 
-Se o chat também tiver comando próprio de mensagem privada ou global, verifique o mute nele.
+Com `moderation.Config.Mute` preenchido, a regra muda: o motor só avisa e quem silencia é o jogo, em todo lugar. Deixe `nil` se não precisa mostrar o mute de outro jeito.
+
+Para punir, revogar ou consultar o histórico pelo código, veja [Punições pelo código](../../moderation/README.md#punições-pelo-código).

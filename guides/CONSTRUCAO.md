@@ -12,7 +12,7 @@ guilan.Start(guilan.Config{
 	},
 })
 ```
-Ver `guilan/cmd/guilan` (`go run github.com/ogudf/guilan/cmd/guilan -admin SeuNick`). Opções, todas com padrão:
+Para experimentar: `go run github.com/ogudf/guilan/cmd/guilan@latest -admin SeuNick`. Opções, todas com padrão:
 
 | Campo | Padrão | Para quê |
 |---|---|---|
@@ -34,8 +34,10 @@ Se o jogo intercepta pacotes (`Hooks.Packet` devolvendo `false`), deve deixar pa
 Todo o resto é feito com itens e menus. O inventário também é devolvido ao trocar de mundo (inclusive ao entrar numa partida), ao desconectar, ao morrer, no desligamento e quando o admin perde o cargo (em até 1 s).
 
 ## Onde se pode construir
-- No **spawn** e nos **mundos de construção** criados por admins.
-- **Nunca** em partidas, replays, sala de login ou verificação. Assim nenhuma partida em andamento é alterada. As regras de bloco também só valem no spawn e nos mundos de construção.
+- Nos **mundos de construção** criados por admins, sempre.
+- Nos mundos do jogo que `Editable` aceitar. O padrão aceita **todos** os que não são `Manual`: se há partidas, exclua os mundos delas.
+
+Nesses mundos valem as regras de bloco, e jogadores comuns não quebram, não colocam e não abrem portas sem uma regra. Um jogo em que se constrói precisa de `Config.NoBuild: true` ou de `Editable` devolvendo `false` nos mundos dele.
 
 ## Hotbar
 | Slot | Item | Uso |
@@ -96,7 +98,7 @@ No livro (Esquemas e mundos), a opção **Mundo Próprio**:
 | Caminho | Conteúdo |
 |---|---|
 | `mundos/<nome>/` | mundo salvo (formato Anvil, ver `MCA.md`). Um `mundos/<nome>.mca` colocado à mão também é carregado |
-| `mundos/spawn/` | se existir, substitui o spawn gerado ao ligar o servidor; apague para voltar ao original |
+| `mundos/spawn/` | o spawn salvo; só é usado ao ligar se o jogo chamar `edit.LoadSpawn`. Apague para voltar ao original |
 | `mundos/regras.json` | regras de bloco e modo dos mundos (gravado a cada mudança) |
 | `esquemas/<nome>.esq` | esquemas (JSON com gzip, blocos por nome) |
 
@@ -118,7 +120,7 @@ Com a etiqueta, clique num bloco. No menu, escolha **onde vale** (este bloco, a 
 Para remover: "Remover as regras deste bloco" ou "Listar regras" (clique remove).
 
 - Entre permissões vale a mais específica (bloco, região, tipo, todo bloco) e, empatando, a mais nova. Todas as ações do nível mais específico rodam. "Negar" também impede "abrir"; mensagem e teleporte ainda rodam.
-- Jogadores comuns **não quebram nem colocam** nada sem uma regra "permitir". Para isso o mundo precisa estar em modo **sobrevivência** (em aventura o próprio cliente impede).
+- Jogadores comuns **não quebram nem colocam** nada sem uma regra "permitir". Para isso o mundo precisa estar em modo **sobrevivência** (em aventura o servidor e o cliente impedem).
 - Quem está em `/build on` ignora "negar".
 - Portas e alçapões só abrem com uma regra. Com item na mão, agachar coloca o bloco em vez de acionar.
 
@@ -127,4 +129,3 @@ Para remover: "Remover as regras deste bloco" ou "Listar regras" (clique remove)
 - O que estiver no inventário criativo fora da hotbar se perde ao desligar (são blocos do criativo).
 - Não há comando para voltar ao spawn: para jogadores comuns num mundo de construção, crie uma regra de teleporte para o spawn.
 - Entidades, baús e placas não são copiados.
-- Não use o editor de kits (`/kit`) com o modo construção ligado.

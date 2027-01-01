@@ -1,6 +1,6 @@
 # 4. Canais de chat e mensagem privada
 
-`Hooks.Chat` entrega cada mensagem antes de ir ao ar. Cancele e distribua como quiser. Os hooks do motor (moderação, antibot) rodam antes.
+`Hooks.Chat` entrega cada mensagem antes de ir ao ar. Cancele e distribua como quiser. Os hooks do motor (moderação, antibot) rodam antes: quem está mutado chega com `e.Cancelled` ligado.
 
 ## Local e global
 
@@ -63,7 +63,7 @@ func privado(s *server.Server) {
 }
 ```
 
-Se o jogo tem mute ([Moderação](1-salas-times-moderacao.md)), verifique-o também em `/msg` e `/r`.
+Se o jogo tem mute ([Moderação](1-salas-times-moderacao.md)), confira `roles.Active` também em `/msg` e `/r`: o automático só cobre o chat.
 
 ## Juntando
 

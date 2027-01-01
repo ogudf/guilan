@@ -2,7 +2,7 @@
 
 ## Contas
 
-Com `Config.Accounts`, originais são verificados pela Mojang e os demais passam por uma sala de login (`/registrar`, `/login`, `/senha`, `/skin`), com 60 s de prazo. Precisa de PostgreSQL; o padrão (`auth.DefaultDB()`) é `localhost:5432`, `pguser`/`pgpass`. O banco conecta em segundo plano: se estiver fora, o servidor sobe mesmo assim.
+Com `Config.Accounts`, originais são verificados pela Mojang e os demais passam por uma sala de login (`/registrar`, `/login`, `/senha`, `/skin`), com 60 s de prazo. Precisa de PostgreSQL; o padrão (`auth.DefaultDB()`) é `localhost:5432`, `pguser`/`pgpass`. O banco conecta em segundo plano: se estiver fora, o servidor sobe mesmo assim. Em produção, troque a senha padrão.
 
 ```go
 func comContas(addr string, setup func(*server.Server) error) (*guilan.Host, error) {
@@ -77,6 +77,8 @@ func pontuar(h *guilan.Host, p *server.Player) {
 
 Sem contas, `Config.NickSkins: true` veste cada jogador com a skin do nick original (só visual).
 
+Para moedas, níveis e inventário prefira o `store` ([Salvando dados](2-salvando-dados.md)), que carrega na entrada e salva na saída.
+
 ## Antibot
 
 Limita conexões, pings, logins e registros por IP, entra em modo de ataque, faz a verificação de queda, vigia o movimento durante todo o jogo e barra spam. A função é consultada a cada uso, então os valores mudam em execução.
@@ -86,7 +88,8 @@ func antibotAjustado() antibot.Config {
 	c := antibot.DefaultConfig()
 	c.ConnPerIP = 3
 	c.BanTime = 10 * time.Minute
-	c.Allow = append(c.Allow, netip.MustParsePrefix("127.0.0.0/8")) // isento
+	// Só em desenvolvimento: isenta localhost e redes locais.
+	// c.Allow = antibot.DefaultAllow()
 	return c
 }
 

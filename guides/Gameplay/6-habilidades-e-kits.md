@@ -48,7 +48,7 @@ Reconheça o item por `Tag`, nunca pelo nome ou tipo.
 func ligarHabilidades(s *server.Server) {
 	s.Hooks.Use.Add(server.Pass(func(e *server.UseEvent) {
 		h, ok := habilidades[e.Item.Tag]
-		if !ok || e.Hand != protocol.MainHand {
+		if !ok || e.Hand != protocol.MainHand || e.Repeat { // Repeat: segundo aviso do mesmo clique
 			return
 		}
 		e.Cancelled = true

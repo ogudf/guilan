@@ -10,6 +10,7 @@ func servidor(g *guilan.Group, nome, addr string, links ...guilan.Link) (*guilan
 		Addr: addr, Group: g, Name: nome, Links: links,
 		Fallback: "hub", // para onde vão se este for desligado com o processo de pé
 		Setup: func(s *server.Server) error {
+			tablist.Attach(s, tablist.Options{})
 			_, err := s.NewWorld(nome, world.NewFlat(16, 64))
 			return err
 		},
@@ -45,6 +46,8 @@ func desligarRede(g *guilan.Group, hosts []*guilan.Host) {
 - No console, `/arena <comando>` roda o comando no outro servidor.
 - Por código: `p.MoveTo(outroHost.Server)`, na goroutine do mundo do jogador. `p.Moved()` reconhece quem chegou assim.
 - Nicks são exclusivos no grupo todo.
+- `guilan.LinksTo(permite, "arena", "bedwars")` cria de uma vez um link para cada nome, com o comando de mesmo nome.
+- `h.Evacuate(prazo)` fecha a porta e leva todos ao `Fallback` com o jogo ainda de pé; `h.Stop` já faz isso sozinho.
 - O que um jogador carrega entre servidores não inclui inventário nem `Value`: persista o que importar.
 
 ## Servidor de login separado

@@ -76,7 +76,7 @@ func TestJogo(t *testing.T) {
 
 ## Dois bots
 
-Com `OnePerIP` ligado, use `Options.LocalIP` (`"127.0.0.2"`). Com o antibot ligado, isente a rede local em `antibot.Config.Allow`, ou o bot, que não simula a queda, não passa da verificação.
+Com `OnePerIP` ligado, use `Options.LocalIP` (`"127.0.0.2"`). Com o antibot ligado, isente a rede local com `c.Allow = antibot.DefaultAllow()`, ou o bot, que não simula a queda, não passa da verificação.
 
 ## Rodar
 

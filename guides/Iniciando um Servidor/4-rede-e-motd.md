@@ -8,12 +8,14 @@
 |---|---|
 | `MOTD` | texto da lista de servidores, com marcação `[cor:texto]` |
 | `MaxPlayers` | o número mostrado na lista |
-| `OnePerIP` | um cliente por IP |
+| `OnePerIP` | um cliente por IP (atrapalha quem divide a mesma internet) |
 | `LAN` | anuncia na rede local |
 | `CompressionThreshold` | tamanho a partir do qual comprime; negativo desliga |
 | `TabAvatars` | criptografa também não verificados, para aparecerem cabeças no tab (1.20.5+) |
 
 `MaxPlayers` daqui só é exibido. Quem limita a entrada é `server.Options.MaxPlayers`.
+
+Com a porta de `Config.Addr` ocupada, o servidor abre na próxima livre. Confira `h.Addr()`.
 
 ## MOTD que muda
 

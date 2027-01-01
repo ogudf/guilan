@@ -1,5 +1,7 @@
 # 1. Jogadores
 
+`world.NewFlat(32, 64)` põe o piso em y 64: os pés ficam em 65.
+
 ## Entrada
 
 `PreJoin` decide como o jogador entra; `Join` roda logo depois. Os dois rodam no coordenador, **antes de o jogador ter mundo** (`p.World()` é nil). Em `Join` você pode mexer direto no jogador, ou usar `p.Do`, que espera ele chegar.
@@ -8,7 +10,7 @@
 func entrada(s *server.Server, lobby *server.World) {
 	s.Hooks.PreJoin.Add(server.Pass(func(e *server.JoinEvent) {
 		e.World = lobby
-		e.Location = protocol.At(0.5, 64, 0.5) // zero = spawn do mundo
+		e.Location = protocol.At(0.5, 65, 0.5) // zero = spawn do mundo
 		e.GameMode = protocol.Survival          // o padrão é Adventure
 	}))
 	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
@@ -24,7 +26,7 @@ func entrada(s *server.Server, lobby *server.World) {
 
 ## Lista de jogadores (obrigatório)
 
-O motor **não envia `PlayerInfo`**. Sem isso os jogadores não se enxergam. Este é o mínimo:
+O motor **não envia `PlayerInfo`**. Sem isso os jogadores não se enxergam. O normal é chamar `tablist.Attach` ([Tab pronto](4-tab.md)); à mão, o mínimo é:
 
 ```go
 func listaDeJogadores(s *server.Server) {
@@ -42,7 +44,7 @@ func listaDeJogadores(s *server.Server) {
 				o.Send(um(p))
 			}
 		}
-	}))
+	}), server.Max)
 	s.Hooks.Quit.Add(server.Pass(func(p *server.Player) {
 		s.SendAll(&protocol.PlayerInfo{Action: protocol.InfoRemove,
 			Entries: []protocol.PlayerInfoEntry{{UUID: p.ID()}}})
@@ -52,7 +54,7 @@ func listaDeJogadores(s *server.Server) {
 }
 ```
 
-Registre este hook **antes** dos que mostram o jogador a alguém. Se usar `guilan/rooms`, ele já cuida da lista.
+A prioridade `server.Max` faz este hook rodar antes dos que mostram o jogador a alguém: no mesmo nível, o último registrado roda primeiro. Se usar `guilan/rooms`, ele já cuida da lista.
 
 ## Estado do jogador
 
@@ -76,9 +78,7 @@ func status(p *server.Player) string {
 }
 ```
 
-`p.RemoveEffect(nome)` encerra um efeito só, e `p.Experience()` devolve pontos e nível.
-
-A [fome](../../server/README.md#fome) vem desligada. Num modo de sobrevivência, ligue com `World.Hunger`.
+`p.RemoveEffect(nome)` encerra um efeito só, e `p.Experience()` devolve pontos e nível. O servidor executa os efeitos (veneno fere, regeneração cura): não aplique de novo. A fome vem desligada. Ver [Efeitos e fome](../Gameplay/7-efeitos-e-fome.md).
 
 ## Recargas
 
@@ -114,12 +114,12 @@ O anticheat já conhece o voo e os efeitos do servidor; o que mudar o movimento 
 
 ```go
 func mover(p *server.Player, destino *server.World) {
-	p.Teleport(nil, protocol.At(10.5, 64, 10.5))    // mesmo mundo
+	p.Teleport(nil, protocol.At(10.5, 65, 10.5))    // mesmo mundo
 	p.Teleport(destino, destino.Blocks.Spawn)       // troca ao fim do handler
 }
 
 func moverDeFora(p *server.Player, w *server.World) {
-	p.Transfer(w, protocol.At(0.5, 64, 0.5)) // qualquer goroutine
+	p.Transfer(w, protocol.At(0.5, 65, 0.5)) // qualquer goroutine
 }
 
 func expulsar(p *server.Player) { p.Kick(protocol.C("red", "Partida encerrada.")) }
@@ -136,17 +136,22 @@ func descongelar(p *server.Player) { p.SetRestricted(false) }
 
 ## Jogadores virtuais
 
-Aparecem e combatem como os outros, sem conexão. Você os controla com `Input`. É a base do bot do PvP.
+Aparecem e combatem como os outros, sem conexão. Você os controla com `Input`. Um que persegue e bate: [NPCs e bots](../Gameplay/10-npcs-e-bots.md).
 
 ```go
 func boneco(s *server.Server, w *server.World) error {
-	p, err := s.AddVirtualPlayer("Treino", nil, w, protocol.At(3.5, 64, 0.5), protocol.Survival)
+	p, err := s.AddVirtualPlayer("Treino", nil, w, protocol.At(3.5, 65, 0.5), protocol.Survival)
 	if err != nil {
 		return err
 	}
 	// Liste-o no tab (veja acima), senão os clientes não o desenham.
 	p.Do(func() {
-		w.Every(2*server.TickRate, func() { p.Input(&protocol.ArmSwing{Hand: protocol.MainHand}) })
+		var acenar func()
+		acenar = func() {
+			p.Input(&protocol.ArmSwing{Hand: protocol.MainHand})
+			p.After(2*server.TickRate, acenar) // para quando ele sai do mundo
+		}
+		acenar()
 	})
 	return nil
 }
@@ -162,7 +167,7 @@ func setupJogadores(s *server.Server) error {
 	if err != nil {
 		return err
 	}
-	listaDeJogadores(s) // primeiro
+	listaDeJogadores(s)
 	entrada(s, w)
 	s.Commands.Register(server.Command{Name: "preparar", Run: func(c *server.CommandContext) {
 		if p := c.Player; p != nil {

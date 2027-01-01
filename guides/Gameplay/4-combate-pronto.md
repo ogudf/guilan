@@ -2,13 +2,14 @@
 
 `guilan/combat` aplica as regras vanilla sem você escrevê-las: golpes entre jogadores e mobs, armadura, instantes sem dano, escudo, fogo, queda, estado "em combate" e crédito do abate. Para regras próprias, veja o [guia Combate](2-combate.md); não use os dois no mesmo mundo.
 
-`combat.Attach` vai no `Setup`, **antes** dos seus hooks de `Attack`.
+`combat.Attach` vai no `Setup`. O dano é o comportamento padrão do motor, que roda depois dos seus hooks: cancele em `Hooks.Attack` para recusar um golpe.
 
 ```go
 func ligarCombate(s *server.Server) *combat.Manager {
 	return combat.Attach(s, combat.Options{
 		Active:     func(w *server.World) bool { return w.Name() == "guilan:arena" },
 		FallDamage: true,
+		BlockDamage: true, // fogo, lava, cacto, afogamento...
 		Wear:       true, // gasta armas e armaduras
 		Combat:     10 * server.TickRate,
 		CanHurt: func(atacante, vitima *server.Entity) bool {
@@ -30,6 +31,8 @@ func ligarCombate(s *server.Server) *combat.Manager {
 	})
 }
 ```
+
+Com `BlockDamage`, cada dano de bloco passa antes por `Hooks.BlockContact` ([lista](../../combat/README.md#blocos)).
 
 `Dealt` e `Taken` multiplicam o dano (antes e depois da armadura). `partes` diz quanto cada atacante contribuiu, para assistências.
 
