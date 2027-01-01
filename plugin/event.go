@@ -1,40 +1,56 @@
 package plugin
 
 import (
+	"cmp"
 	"reflect"
 	"slices"
+	"sync/atomic"
+
+	"github.com/ogudf/guilan/server"
 )
 
-// Priority orders the listeners of one event, as in Bukkit: lowest first, so
-// that the higher ones have the last word on Cancelled and other fields.
-type Priority int
+// Priority orders the listeners of one event: the highest runs first. See
+// server.Hook.
+type Priority = server.Priority
 
+// The ten levels.
 const (
-	Lowest Priority = iota - 2
-	Low
-	Normal // the default
-	High
-	Highest
-	Monitor // only to watch the outcome: change nothing
+	Lowest      = server.Lowest // the default
+	VeryLow     = server.VeryLow
+	Low         = server.Low
+	BelowNormal = server.BelowNormal
+	Normal      = server.Normal
+	AboveNormal = server.AboveNormal
+	High        = server.High
+	VeryHigh    = server.VeryHigh
+	Highest     = server.Highest
+	Max         = server.Max
 )
 
 type listener struct {
 	owner *Context
 	kind  reflect.Type
 	level Priority
-	call  func(any)
+	order uint64 // of registration
+	call  func(any) bool
 }
+
+var registrations atomic.Uint64
 
 // Listen runs fn on every event of type E given to Call, the server's ones
 // included (see the types of this package). E is any type, normally a pointer
 // to a struct, so that listeners can change it; a plugin declares its own and
-// exports it for the others. Listeners run by priority and, within one, those
-// of the game and then of the plugins in load order. E is matched exactly, not
-// by interface.
-func Listen[E any](c *Context, fn func(E), at ...Priority) {
-	p := Normal
+// exports it for the others. E is matched exactly, not by interface.
+//
+// Listeners run from Max to Lowest (the default) and, within one priority, the
+// last registered first. One that returns false stops the chain: the ones after
+// it do not run, and neither does the server's behaviour, for an event with
+// server.Cancel is cancelled and a click is handled. Events that only tell what
+// happened just stop reaching the other listeners.
+func Listen[E any](c *Context, fn func(E) bool, at ...Priority) {
+	p := Lowest
 	if len(at) > 0 {
-		p = min(max(at[0], Lowest), Monitor)
+		p = min(max(at[0], Lowest), Max)
 	}
 	c.mu.Lock()
 	if c.off {
@@ -42,8 +58,11 @@ func Listen[E any](c *Context, fn func(E), at ...Priority) {
 		return
 	}
 	c.listeners = append(c.listeners, &listener{owner: c, kind: reflect.TypeFor[E](), level: p,
-		call: func(ev any) { fn(ev.(E)) }})
+		order: registrations.Add(1), call: func(ev any) bool { return fn(ev.(E)) }})
 	live := c.live
+	if join := c.manager.joins[reflect.TypeFor[E]()]; join != nil {
+		c.removers = append(c.removers, join(c, func(ev any) bool { return fn(ev.(E)) }, p))
+	}
 	c.mu.Unlock()
 	if live {
 		c.manager.index()
@@ -73,7 +92,25 @@ func (m *Manager) listening(t reflect.Type) []*listener {
 
 func (m *Manager) fire(ev any) {
 	for _, l := range m.listening(reflect.TypeOf(ev)) {
-		l.owner.guard(func() { l.call(ev) })
+		next := true // a listener that panics does not stop the chain
+		l.owner.guard(func() {
+			if next = l.call(ev); !next {
+				stop(ev)
+			}
+		})
+		if !next {
+			return
+		}
+	}
+}
+
+// stop refuses what ev is about.
+func stop(ev any) {
+	switch e := ev.(type) {
+	case *ClickEvent:
+		e.Handled = true
+	case interface{ SetCancelled() }:
+		e.SetCancelled()
 	}
 }
 
@@ -96,7 +133,9 @@ func (m *Manager) index() {
 		}
 		c.mu.RUnlock()
 	}
-	slices.SortStableFunc(all, func(a, b *listener) int { return int(a.level - b.level) })
+	slices.SortFunc(all, func(a, b *listener) int {
+		return cmp.Or(cmp.Compare(b.level, a.level), cmp.Compare(b.order, a.order))
+	})
 	table := map[reflect.Type][]*listener{}
 	for _, l := range all {
 		table[l.kind] = append(table[l.kind], l)

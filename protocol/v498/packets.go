@@ -55,6 +55,7 @@ func packets(d *v110.Dialect) {
 		return v110.One(w)
 	})
 	v110.On(d, s, openWindow)
+	v110.On(d, s, tradeList)
 
 	older := v110.EncoderOf[p.DigAck](d, s)
 	v110.On(d, s, func(c *v110.Codec, v *p.DigAck) ([][]byte, error) {

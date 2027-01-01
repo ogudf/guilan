@@ -46,7 +46,7 @@ Reconheça o item por `Tag`, nunca pelo nome ou tipo.
 
 ```go
 func ligarHabilidades(s *server.Server) {
-	s.Hooks.Use = append(s.Hooks.Use, func(e *server.UseEvent) {
+	s.Hooks.Use.Add(server.Pass(func(e *server.UseEvent) {
 		h, ok := habilidades[e.Item.Tag]
 		if !ok || e.Hand != protocol.MainHand {
 			return
@@ -59,7 +59,7 @@ func ligarHabilidades(s *server.Server) {
 		}
 		p.ItemCooldown(h.item, h.recarga)
 		h.usar(p)
-	})
+	}))
 }
 ```
 

@@ -376,6 +376,10 @@ func Schema(t *testing.T, releases map[int32]string, extra ...p.Packet) {
 		&p.SetSlot{WindowID: 0, Slot: 36, Item: sword}, &p.SetSlot{WindowID: -1, Slot: -1},
 		&p.WindowItems{WindowID: 1, Items: []p.ItemStack{sword, {}, stack("lime_wool")}},
 		&p.OpenWindow{WindowID: 1, Type: p.WindowGeneric9x3, Title: text},
+		&p.OpenWindow{WindowID: 1, Type: p.WindowMerchant, Title: text},
+		&p.TradeList{WindowID: 1, Level: 2, XP: 10, ShowProgress: true, CanRestock: true, Trades: []p.TradeOffer{
+			{Buy: stack("emerald"), Sell: sword, MaxUses: 3, XP: 1},
+			{Buy: stack("emerald"), Buy2: stack("stick"), Sell: stack("bread"), Disabled: true, Uses: 3, MaxUses: 3}}},
 		&p.CloseWindow{WindowID: 1}, &p.WindowProperty{WindowID: 1, Property: 1, Value: 2},
 		&p.EntityEquipment{EntityID: 9, Items: []p.EquipmentItem{{Slot: p.EquipHead, Item: sword}}},
 		&p.EntityAttributes{EntityID: 9, Attributes: []p.Attribute{{Key: "generic.attack_speed", Value: 4,

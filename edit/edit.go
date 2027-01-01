@@ -48,6 +48,7 @@ type Manager struct {
 	mu       sync.Mutex
 	sessions map[protocol.UUID]*session
 	busy     map[*server.World]*job
+	saving   map[string]bool // worlds being written to disk
 	loading  map[string]bool
 	privates map[privateKey]*private
 	copies   int
@@ -109,7 +110,7 @@ func Attach(opt Options) *Manager {
 		opt.Editable = func(w *server.World) bool { return !w.Manual }
 	}
 	m := &Manager{opt: opt, srv: opt.Server, sessions: map[protocol.UUID]*session{},
-		busy: map[*server.World]*job{}, loading: map[string]bool{}, privates: map[privateKey]*private{}, worlds: map[string]*server.World{}}
+		busy: map[*server.World]*job{}, loading: map[string]bool{}, saving: map[string]bool{}, privates: map[privateKey]*private{}, worlds: map[string]*server.World{}}
 	os.RemoveAll(filepath.Join(opt.Dir, "mundos", ".desfazer")) // of a previous run
 	m.rules = openRules(filepath.Join(opt.Dir, "mundos", "regras.json"), opt.Log)
 	m.hooks()

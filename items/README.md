@@ -209,10 +209,13 @@ const (
 	DamageFall
 	DamageMagic
 	DamageFreeze
+	DamageContact
+	DamageDrown
+	DamageSuffocation
 )
 ```
 
-Corpo a corpo, projétil, explosão, fogo/lava, queimadura, queda, magia e congelamento (as quatro últimas ignoram pontos de armadura, exceto o contato com fogo).
+Corpo a corpo, projétil, explosão, fogo/lava, queimadura, queda, magia, congelamento, contato (cacto, arbusto), afogamento e sufocamento. A armadura conta para os quatro primeiros e para o contato; os demais ignoram os pontos de armadura.
 
 #### Effect
 

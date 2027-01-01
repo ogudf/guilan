@@ -41,8 +41,8 @@ func TestWorldTickAndQuit(t *testing.T) {
 	s, w := stopped(t, Options{})
 	p, _ := add(w, "Ana")
 	ticks, every, panics := 0, 0, 0
-	s.Hooks.Tick = append(s.Hooks.Tick, func(*World) { ticks++ })
-	s.Hooks.WorldPanic = append(s.Hooks.WorldPanic, func(*World, any) { panics++ })
+	s.Hooks.Tick.Add(Pass(func(*World) { ticks++ }))
+	s.Hooks.WorldPanic.Add(Pass2(func(*World, any) { panics++ }))
 	w.Every(1, func() { every++ })
 	w.After(1, func() { panic("contained") })
 	w.tick()

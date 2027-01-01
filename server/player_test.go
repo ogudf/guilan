@@ -35,7 +35,7 @@ func TestPlayerData(t *testing.T) {
 func TestPlayerInbox(t *testing.T) {
 	s, w := stopped(t, Options{})
 	p, _ := add(w, "Ana")
-	s.Hooks.Inbound = append(s.Hooks.Inbound, func(_ *Player, pk protocol.Packet) bool { return pk != nil })
+	s.Hooks.Inbound.Add(func(_ *Player, pk protocol.Packet) bool { return pk != nil })
 	if p.Filter(nil) || !p.Filter(&protocol.ArmSwing{}) {
 		t.Fatal("inbound hooks")
 	}

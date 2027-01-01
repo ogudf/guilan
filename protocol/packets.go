@@ -168,6 +168,10 @@ type TabCompleteRequest struct {
 	Text        string
 }
 
+// SelectTrade is the client choosing an offer of a TradeList (1.13+). Older
+// clients send a PluginMessage on "MC|TrSel".
+type SelectTrade struct{ Index int32 }
+
 // PluginMessage goes both ways.
 type PluginMessage struct {
 	Channel string
@@ -488,6 +492,7 @@ const (
 const (
 	WindowBlastFurnace = 9
 	WindowFurnace      = 13
+	WindowMerchant     = 18 // see TradeList
 	WindowHopper       = 15
 	WindowSmoker       = 21
 )
@@ -502,6 +507,27 @@ type OpenWindow struct {
 	WindowID byte
 	Type     int32
 	Title    Text
+}
+
+// TradeList fills the merchant window with its offers. Send it after
+// OpenWindow and again when something changes.
+type TradeList struct {
+	WindowID byte
+	Trades   []TradeOffer // at most 255
+	// Level of the villager, 1 to 5, and its experience (1.14+).
+	Level, XP int32
+	// ShowProgress draws the level and the experience bar (1.14+).
+	ShowProgress bool
+	// CanRestock tells that used up offers come back (1.14.3+).
+	CanRestock bool
+}
+
+// TradeOffer is one line of a TradeList. Buy2 may be empty.
+type TradeOffer struct {
+	Buy, Buy2, Sell ItemStack
+	Disabled        bool // sold out
+	Uses, MaxUses   int32
+	XP              int32 // villager experience it gives (1.14+)
 }
 
 // CloseWindow forces the client to close a window.

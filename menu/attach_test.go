@@ -41,10 +41,10 @@ func TestHub(t *testing.T) {
 		hub.Open(p, open)
 		id := m.Window(p.ID())
 		hub.Refresh(p)
-		if id == 0 || !h.Server.Hooks.Click[0](p, &protocol.ClickWindow{WindowID: id}) {
+		if id == 0 || h.Server.Hooks.Click.All()[0](p, &protocol.ClickWindow{WindowID: id}) {
 			t.Error("click hook", id)
 		}
-		h.Server.Hooks.Closed[0](p, id)
+		h.Server.Hooks.Closed.All()[0](p, id)
 		if m.Window(p.ID()) != 0 {
 			t.Error("closed hook")
 		}

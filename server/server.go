@@ -34,12 +34,19 @@ type Options struct {
 	// HideSample keeps nicks out of the server list ping, which only gives the
 	// count.
 	HideSample bool
-	// NoAdvancements turns advancements off: none are sent or earned. See also
-	// World.NoAdvancements.
-	NoAdvancements bool
-	MaxPlayers     func() int // 0 (or nil) = unlimited
-	ViewDistance   int        // chunks, default 8
-	IsOp           func(name string) bool
+	// Advancements turns advancements on in every world (default off). See also
+	// World.Advancements.
+	Advancements bool
+	// Hunger turns hunger on in every world (default off: the bar stays full,
+	// nothing is spent and the server leaves eating to the game). See also
+	// World.Hunger.
+	Hunger bool
+	// Redstone turns redstone on in every world (default off). See also
+	// World.Redstone.
+	Redstone     bool
+	MaxPlayers   func() int // 0 (or nil) = unlimited
+	ViewDistance int        // chunks, default 8
+	IsOp         func(name string) bool
 	// Refuse, if set, is why a networked player may not join ("" = may), such
 	// as a ban. Any goroutine; it must not block.
 	Refuse  func(name string) string
@@ -75,10 +82,11 @@ type Server struct {
 	coord *actor
 	ctime timers // coordinator timers
 
-	online  atomic.Pointer[[]*Player] // immutable slice
-	plugins atomic.Pointer[[]PluginInfo]
-	eid     *atomic.Int32
-	started atomic.Bool
+	online   atomic.Pointer[[]*Player] // immutable slice
+	plugins  atomic.Pointer[[]PluginInfo]
+	releases releaseCache
+	eid      *atomic.Int32
+	started  atomic.Bool
 
 	ctx    context.Context
 	cancel context.CancelFunc
@@ -144,6 +152,9 @@ func (s *Server) NewWorld(name string, blocks *world.World) (*World, error) {
 		return nil, fmt.Errorf("server: cannot create world %q", name)
 	}
 	blocks.Track()
+	if s.opt.Redstone {
+		blocks.TakeUpdates() // also what the game builds before the first tick
+	}
 	w := &World{Blocks: blocks, name: name, s: s, dayTime: Noon, players: map[int32]*Player{}, entities: map[int32]*Entity{}}
 	w.actor = newActor(name, s.log)
 	w.stats.Store(&WorldInfo{Name: name, TPS: TickRate})
@@ -182,9 +193,7 @@ func (s *Server) RemoveWorld(w *World) {
 			p.Teleport(def, def.Blocks.Spawn)
 		}
 		w.flushMoves()
-		for _, h := range s.Hooks.WorldRemoved {
-			w.actor.guard(func() { h(w) }, w.panicked)
-		}
+		tell(&s.Hooks.WorldRemoved, w, func(f func()) { w.actor.guard(f, w.panicked) })
 		w.actor.stop()
 	})
 }
@@ -435,9 +444,7 @@ func (s *Server) join(p *Player, at *JoinEvent) {
 	ev := at
 	if ev == nil {
 		ev = &JoinEvent{Player: p, World: s.DefaultWorld(), GameMode: protocol.Adventure}
-		for _, h := range s.Hooks.PreJoin {
-			s.coord.guard(func() { h(ev) }, nil)
-		}
+		tell(&s.Hooks.PreJoin, ev, func(f func()) { s.coord.guard(f, nil) })
 	}
 	if ev.Location == (protocol.Location{}) {
 		ev.Location = ev.World.Blocks.Spawn
@@ -469,9 +476,7 @@ func (s *Server) join(p *Player, at *JoinEvent) {
 	s.online.Store(&online)
 	s.log.Info("player joined", "name", p.name, "ip", p.IP(), "protocol", p.Protocol(), "virtual", p.virtual)
 	s.Publish(Event{Kind: EventJoin, Player: p.name, UUID: p.uuid})
-	for _, h := range s.Hooks.Join {
-		s.coord.guard(func() { h(p) }, nil)
-	}
+	tell(&s.Hooks.Join, p, func(f func()) { s.coord.guard(f, nil) })
 	p.enter(ev.World, ev.Location, !p.adopted)
 }
 
@@ -480,9 +485,7 @@ func (s *Server) quit(p *Player) {
 	online := slices.DeleteFunc(slices.Clone(s.Players()), func(o *Player) bool { return o == p })
 	s.online.Store(&online)
 	p.dropBossBars()
-	for _, h := range s.Hooks.Quit {
-		s.coord.guard(func() { h(p) }, nil)
-	}
+	tell(&s.Hooks.Quit, p, func(f func()) { s.coord.guard(f, nil) })
 	s.Publish(Event{Kind: EventQuit, Player: p.name, UUID: p.uuid})
 	p.release()
 	s.log.Info("player left", "name", p.name)

@@ -186,9 +186,7 @@ func (e *Entity) SetVelocity(v protocol.Vec3) {
 	e.world.SendViewers(e, pk)
 	if p := e.player; p != nil {
 		p.Send(pk)
-		for _, h := range p.s.Hooks.Velocity {
-			h(p, v)
-		}
+		tell2(&p.s.Hooks.Velocity, p, v, nil)
 	}
 }
 

@@ -9,6 +9,9 @@ import (
 // Cancel is embedded in events that can be refused.
 type Cancel struct{ Cancelled bool }
 
+// SetCancelled refuses the event.
+func (c *Cancel) SetCancelled() { c.Cancelled = true }
+
 // JoinEvent lets hooks choose where and how a player enters.
 type JoinEvent struct {
 	Player     *Player
@@ -94,68 +97,106 @@ type ItemEvent struct {
 	Status protocol.DigStatus
 }
 
-// Hooks are the extension points. Append to them before Start; they are read
-// concurrently afterwards. The comment on each block says which goroutine
+// Hooks are the extension points: see Hook. Register before Start or, with
+// Add, at any time. The comment on each block says which goroutine
 // calls it.
 type Hooks struct {
 	// coordinator. Join runs before the player enters its first world.
-	PreJoin []func(*JoinEvent)
-	Join    []func(*Player)
-	Quit    []func(*Player)
+	PreJoin Hook[func(*JoinEvent) bool]
+	Join    Hook[func(*Player) bool]
+	Quit    Hook[func(*Player) bool]
 
 	// Inbound runs on the player's group thread for every decoded packet,
 	// before it is queued for the world; false drops it. Use only thread-safe
 	// methods and your own per player state.
-	Inbound []func(*Player, protocol.Packet) bool
+	Inbound Hook[func(*Player, protocol.Packet) bool]
 
 	// goroutine of the player's world
-	EnterWorld []func(*Player, *World)
-	LeaveWorld []func(*Player, *World)
-	Packet     []func(*Player, protocol.Packet) bool // false drops the packet
+	EnterWorld Hook[func(*Player, *World) bool]
+	LeaveWorld Hook[func(*Player, *World) bool]
+	Packet     Hook[func(*Player, protocol.Packet) bool] // false drops the packet
 	// Activity runs when a packet shows the player did something: walked,
 	// looked around, used the inventory, hit, chatted... Not for what the
 	// client sends by itself.
-	Activity []func(*Player)
+	Activity Hook[func(*Player) bool]
 	// Listed hides online players from a viewer's command suggestions: all
 	// must return true for other to be suggested. Any goroutine.
-	Listed     []func(viewer, other *Player) bool
-	Move       []func(*MoveEvent)
-	Teleport   []func(*Player, protocol.Location)
-	Velocity   []func(*Player, protocol.Vec3)
-	Attack     []func(*InteractEvent)
-	Interact   []func(*InteractEvent)
-	Swing      []func(*Player, protocol.Hand)
-	Stab       []func(*Player) // spear jab (1.21.11+)
-	Dig        []func(*DigEvent)
-	Broken     []func(p *Player, pos protocol.BlockPos, state uint16) // a player broke a block
-	Place      []func(*PlaceEvent)
-	Use        []func(*UseEvent)
-	ReleaseUse []func(*Player)
-	HeldSlot   []func(*Player, int)
-	Action     []func(*Player, protocol.ActionKind)
-	Item       []func(*ItemEvent)
-	Chat       []func(*ChatEvent)
+	Listed     Hook[func(viewer, other *Player) bool]
+	Move       Hook[func(*MoveEvent) bool]
+	Teleport   Hook[func(*Player, protocol.Location) bool]
+	Velocity   Hook[func(*Player, protocol.Vec3) bool]
+	Attack     Hook[func(*InteractEvent) bool]
+	Interact   Hook[func(*InteractEvent) bool]
+	Swing      Hook[func(*Player, protocol.Hand) bool]
+	Stab       Hook[func(*Player) bool] // spear jab (1.21.11+)
+	Dig        Hook[func(*DigEvent) bool]
+	Broken     Hook[func(p *Player, pos protocol.BlockPos, state uint16) bool] // a player broke a block
+	Place      Hook[func(*PlaceEvent) bool]
+	Use        Hook[func(*UseEvent) bool]
+	ReleaseUse Hook[func(*Player) bool]
+	HeldSlot   Hook[func(*Player, int) bool]
+	// Hunger (see World.Hunger). Eat runs before a meal ends; FoodChange,
+	// Exhaust, Regen and Starve before each change by the rules.
+	Eat Hook[func(*EatEvent) bool]
+	// Effect runs before a player gets an effect; EffectAction before an
+	// active effect does something (a poison tick, a heal...). Both cancel.
+	Effect       Hook[func(*EffectEvent) bool]
+	EffectAction Hook[func(*EffectActionEvent) bool]
+	FoodChange   Hook[func(*FoodChangeEvent) bool]
+	Exhaust      Hook[func(*ExhaustEvent) bool]
+	Regen        Hook[func(*RegenEvent) bool]
+	Starve       Hook[func(*StarveEvent) bool]
+	// BlockContact runs before a block hurts, burns or affects who touches it
+	// (see combat.Options.BlockDamage).
+	BlockContact Hook[func(*BlockContactEvent) bool]
+	// Redstone (see World.Redstone). Redstone runs before a signal changes a
+	// block, Piston before one moves, NoteBlock before one sounds and
+	// RedstoneUse before a player flips a lever, presses a button and the
+	// like; all cancel. ComparatorSignal asks what a comparator reads from a
+	// block.
+	Redstone         Hook[func(*RedstoneEvent) bool]
+	Piston           Hook[func(*PistonEvent) bool]
+	NoteBlock        Hook[func(*NoteEvent) bool]
+	RedstoneUse      Hook[func(*RedstoneUseEvent) bool]
+	ComparatorSignal Hook[func(*ComparatorEvent) bool]
+	// Dispense and TNT run before a dispenser, dropper or crafter acts and
+	// before TNT lights; both cancel. BlockDrop asks for the item of a block
+	// the circuit broke.
+	Dispense  Hook[func(*DispenseEvent) bool]
+	TNT       Hook[func(*TNTEvent) bool]
+	BlockDrop Hook[func(*World, protocol.BlockPos, uint16) bool]
+	Action    Hook[func(*Player, protocol.ActionKind) bool]
+	Item      Hook[func(*ItemEvent) bool]
+	Chat      Hook[func(*ChatEvent) bool]
 	// Command also hears the console, on the coordinator.
-	Command []func(*CommandEvent)
-	// Click is every window click (menus and own inventory). Return true if
+	Command Hook[func(*CommandEvent) bool]
+	// Click is every window click (menus and own inventory). Return false if
 	// handled; otherwise the server restores the client's inventory.
-	Click []func(*Player, *protocol.ClickWindow) bool
+	Click Hook[func(*Player, *protocol.ClickWindow) bool]
 	// Closed is a window closed by the client.
-	Closed        []func(*Player, byte)
-	ClientCommand []func(*Player, int32)
-	SkinChanged   []func(*Player) // refresh the tab entry here
+	Closed Hook[func(*Player, byte) bool]
+	// MerchantOpen, Trade and the three below are run by package containers.
+	// Trade runs before an exchange and Traded after it: save the merchant
+	// there. TradeSelect is the player picking an offer in the list.
+	MerchantOpen  Hook[func(*MerchantEvent) bool]
+	MerchantClose Hook[func(*Player, *Merchant) bool]
+	TradeSelect   Hook[func(p *Player, m *Merchant, index int) bool]
+	Trade         Hook[func(*TradeEvent) bool]
+	Traded        Hook[func(*TradeEvent) bool]
+	ClientCommand Hook[func(*Player, int32) bool]
+	SkinChanged   Hook[func(*Player) bool] // refresh the tab entry here
 	// Criterion runs for each criterion newly done: save the row here, without
 	// blocking (see Player.Async). Advancement runs when one is completed.
-	Criterion   []func(*Player, AdvancementProgress)
-	Advancement []func(p *Player, id string)
-	Tick        []func(*World)
+	Criterion   Hook[func(*Player, AdvancementProgress) bool]
+	Advancement Hook[func(p *Player, id string) bool]
+	Tick        Hook[func(*World) bool]
 	// WorldRemoved runs once a removed world has sent its players away: drop
 	// what was kept for it.
-	WorldRemoved []func(*World)
+	WorldRemoved Hook[func(*World) bool]
 	// CanSee: all must return true for viewer to see the entity.
-	CanSee []func(viewer *Player, target *Entity) bool
+	CanSee Hook[func(viewer *Player, target *Entity) bool]
 	// WorldPanic runs after a panic in a world's tick or message.
-	WorldPanic []func(*World, any)
+	WorldPanic Hook[func(*World, any) bool]
 }
 
 // Event kinds published by the server. Other packages may publish their own.

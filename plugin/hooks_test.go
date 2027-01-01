@@ -17,15 +17,15 @@ func TestEveryHookHasAnEvent(t *testing.T) {
 		for i := range hooks.NumField() {
 			field := hooks.Field(i)
 			on := reflect.ValueOf(c).MethodByName("On" + field.Name)
-			if !on.IsValid() || on.Type().In(0) != field.Type.Elem() || !on.Type().IsVariadic() {
+			if !on.IsValid() || !listens(on.Type().In(0), hookFunc(field.Type)) || !on.Type().IsVariadic() {
 				t.Errorf("no On%s", field.Name)
 				continue
 			}
-			ft := field.Type.Elem()
+			ft := on.Type().In(0)
 			on.Call([]reflect.Value{reflect.MakeFunc(ft, func([]reflect.Value) (out []reflect.Value) {
 				called[field.Name] = true
-				for i := range ft.NumOut() {
-					out = append(out, reflect.Zero(ft.Out(i)))
+				for range ft.NumOut() {
+					out = append(out, reflect.ValueOf(true))
 				}
 				return out
 			})})
@@ -39,6 +39,9 @@ func TestEveryHookHasAnEvent(t *testing.T) {
 	for i := range hooks.NumField() {
 		name := hooks.Type().Field(i).Name
 		list := hooks.Field(i)
+		if list.Kind() == reflect.Struct { // a server.Hook
+			list = list.Addr().MethodByName("All").Call(nil)[0]
+		}
 		if list.Len() == 0 {
 			t.Errorf("%s not dispatched", name)
 			continue
@@ -53,4 +56,27 @@ func TestEveryHookHasAnEvent(t *testing.T) {
 			t.Errorf("On%s not called", name)
 		}
 	}
+}
+
+// listens tells if a listener takes what the hook gives and returns whether the
+// chain goes on.
+func listens(fn, hook reflect.Type) bool {
+	if fn.NumIn() != hook.NumIn() || fn.NumOut() != 1 || fn.Out(0).Kind() != reflect.Bool {
+		return false
+	}
+	for i := range fn.NumIn() {
+		if fn.In(i) != hook.In(i) {
+			return false
+		}
+	}
+	return true
+}
+
+// hookFunc is the type of the functions of a field of server.Hooks.
+func hookFunc(t reflect.Type) reflect.Type {
+	if t.Kind() == reflect.Slice {
+		return t.Elem()
+	}
+	all, _ := reflect.PointerTo(t).MethodByName("All")
+	return all.Type.Out(0).Elem()
 }

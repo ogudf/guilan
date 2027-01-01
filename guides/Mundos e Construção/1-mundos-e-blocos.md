@@ -104,7 +104,7 @@ Ajuste antes do primeiro jogador chegar.
 ```go
 func opcoes(w *server.World) {
 	w.TrackRange = 48      // entidades só até 48 blocos; bom em saguões cheios
-	w.NoLocatorBar = true // esconde a barra localizadora (1.21.6+)
+	w.LocatorBar = true    // mostra a barra localizadora (1.21.6+)
 }
 ```
 

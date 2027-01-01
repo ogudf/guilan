@@ -27,7 +27,7 @@ func (w *World) SetTime(t int64) {
 
 func (w *World) timeUpdate() *protocol.TimeUpdate {
 	t := w.Time()
-	if w.Rules.NoDayCycle {
+	if !w.Rules.DayCycle {
 		// A negative time freezes the sun; zero has no sign, a whole day does.
 		if t == 0 {
 			t = DayLength
@@ -40,7 +40,7 @@ func (w *World) timeUpdate() *protocol.TimeUpdate {
 // tickTime runs the clock. Clients advance it themselves: every second is
 // enough to keep them together.
 func (w *World) tickTime() {
-	if !w.Rules.NoDayCycle {
+	if w.Rules.DayCycle {
 		w.dayTime++
 	}
 	if !w.Manual && w.Age()%TickRate == 0 {

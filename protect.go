@@ -26,6 +26,7 @@ type watched struct {
 	last    protocol.PlayerMove // the packet behind the next Move hook
 	gate    antibot.Gate
 	monitor antibot.Monitor
+	dig     oldDig
 
 	verifier *antibot.Verifier // non nil while the falling check runs
 	since    time.Time
@@ -49,34 +50,34 @@ func newVerifyWorld() *world.World {
 // runs before Setup, so a game's hooks only see what passed.
 func (h *Host) protect() {
 	hooks := &h.Server.Hooks
-	hooks.Join = append(hooks.Join, func(p *server.Player) {
+	hooks.Join.Always(server.Pass(func(p *server.Player) {
 		w := &watched{}
 		w.ac = anticheat.NewPlayer(func() anticheat.Config { return h.antiCheat() }, func(v anticheat.Violation) { h.violation(p, v) })
 		if p.Moved() && p.Passport().Walked {
 			w.gate.Open()
 		}
 		p.SetValue(guardKey{}, w)
-	})
-	hooks.Quit = append(hooks.Quit, func(p *server.Player) {
+	}))
+	hooks.Quit.Always(server.Pass(func(p *server.Player) {
 		if w := watch(p); w != nil {
 			p.Passport().Walked = w.gate.IsOpen()
 		}
-	})
-	hooks.Packet = append(hooks.Packet, h.inspect)
-	hooks.Move = append(hooks.Move, h.move)
-	hooks.Teleport = append(hooks.Teleport, func(p *server.Player, l protocol.Location) {
+	}))
+	hooks.Packet.Always(h.inspect)
+	hooks.Move.Always(server.Pass(h.move))
+	hooks.Teleport.Always(server.Pass2(func(p *server.Player, l protocol.Location) {
 		if w := watch(p); w != nil {
 			w.ac.Teleport(l.Vec3, 0)
 			w.monitor.Reset()
 		}
-	})
-	hooks.Velocity = append(hooks.Velocity, func(p *server.Player, v protocol.Vec3) {
+	}))
+	hooks.Velocity.Always(server.Pass2(func(p *server.Player, v protocol.Vec3) {
 		if w := watch(p); w != nil {
 			w.ac.Velocity(time.Now(), v)
 			w.monitor.Push(time.Now(), ping(p))
 		}
-	})
-	hooks.EnterWorld = append(hooks.EnterWorld, func(p *server.Player, _ *server.World) {
+	}))
+	hooks.EnterWorld.Always(server.Pass2(func(p *server.Player, _ *server.World) {
 		if w := watch(p); w != nil {
 			w.history = anticheat.History{}
 			w.ac.Teleport(p.Location().Vec3, 0)
@@ -84,8 +85,8 @@ func (h *Host) protect() {
 			w.monitor.Hold(time.Now().Add(worldGrace))
 			w.monitor.Seen(time.Now())
 		}
-	})
-	hooks.Tick = append(hooks.Tick, func(sw *server.World) {
+	}))
+	hooks.Tick.Always(server.Pass(func(sw *server.World) {
 		now := time.Now()
 		for _, p := range sw.Players() {
 			w := watch(p)
@@ -97,7 +98,7 @@ func (h *Host) protect() {
 			w.ac.SetMovement(h.movement(p))
 			h.monitorTick(sw, p, w, now)
 		}
-	})
+	}))
 }
 
 // movement tells the anticheat what the player is currently able to do.
@@ -307,21 +308,37 @@ func (h *Host) inspect(p *server.Player, pk protocol.Packet) bool {
 		return w.ac.Attack(now, sw.Blocks, anticheat.Attack{Target: v.Target, Eye: p.Eye(), History: &watch(t.Player()).history,
 			Width: width, Height: height}) == anticheat.OK
 	case *protocol.PlayerDig:
-		if !checked {
-			break
-		}
 		switch v.Status {
 		case protocol.DigStart:
-			if w.ac.DigStart(now, sw.Blocks, p.Eye(), p.Location().Direction(), v.Pos, h.breakTime(p, sw.Block(v.Pos))) != anticheat.OK {
+			state := sw.Block(v.Pos)
+			need := h.breakTime(p, state)
+			if client, ok := clientBreakTime(p.Protocol(), state, p.Inventory().HeldItem(), need); ok {
+				w.dig.begin(now, v.Pos, state, need, ping(p))
+				need = client // all the anticheat may ask of one attempt
+			}
+			if checked && w.ac.DigStart(now, sw.Blocks, p.Eye(), p.Location().Direction(), v.Pos, need) != anticheat.OK {
 				restore(v.Pos)
 				return false
 			}
 		case protocol.DigCancel:
-			w.ac.DigCancel()
+			w.dig.cancel(v.Pos)
+			if checked {
+				w.ac.DigCancel()
+			}
 		case protocol.DigFinish:
-			if w.ac.DigFinish(now, sw.Blocks, p.Eye(), p.Location().Direction(), v.Pos) != anticheat.OK {
+			if checked && w.ac.DigFinish(now, sw.Blocks, p.Eye(), p.Location().Direction(), v.Pos) != anticheat.OK {
 				restore(v.Pos)
 				return false
+			}
+			if left, ok := w.dig.finish(now, v.Pos, sw.Block(v.Pos)); ok {
+				if left > 0 {
+					// The refusal ends the prediction of newer clients.
+					p.Send(&protocol.DigAck{Pos: v.Pos, State: sw.Block(v.Pos), Status: v.Status})
+					restore(v.Pos)
+					p.ActionBar(timeLeft(left))
+					return false
+				}
+				p.ActionBar(protocol.T(""))
 			}
 		}
 	case *protocol.PlayerPlace:

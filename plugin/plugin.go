@@ -5,7 +5,10 @@
 //	var Api = plugin.Api{Name: "ola", Version: "1.0", OnEnable: enable}
 //
 //	func enable(c *plugin.Context) error {
-//		c.OnJoin(func(p *server.Player) { p.Message(protocol.T("Olá!")) })
+//		c.OnJoin(func(p *server.Player) bool {
+//			p.Message(protocol.T("Olá!"))
+//			return true
+//		})
 //		return nil
 //	}
 //
@@ -73,6 +76,8 @@ type Env struct {
 
 // Manager loads plugins into one server.
 type Manager struct {
+	joins map[reflect.Type]joiner // filled by hook, then only read
+
 	env  Env
 	game *Context // of no plugin; see Game
 
@@ -91,6 +96,7 @@ func New(env Env) *Manager {
 	m.enabled.Store(&[]*Context{})
 	m.game = newContext(env, Api{NoNamespace: true})
 	m.game.live, m.game.manager = true, m
+	m.game.active.Store(true)
 	m.hook()
 	return m
 }

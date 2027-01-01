@@ -24,7 +24,7 @@ func (d *dots) Send(pk protocol.Packet) bool {
 
 func TestLocatorBar(t *testing.T) {
 	s := New(Options{})
-	w := &World{s: s, players: map[int32]*Player{}}
+	w := &World{s: s, players: map[int32]*Player{}, LocatorBar: true}
 	join := func(name string) (*Player, *dots) {
 		d := &dots{}
 		p := newPlayer(s, d, mcnet.Profile{Name: name, UUID: protocol.OfflineUUID(name)}, func() {})
@@ -64,9 +64,9 @@ func TestLocatorBar(t *testing.T) {
 	step(protocol.WaypointUntrack)
 	b.sneaking = false
 	step(protocol.WaypointTrack)
-	w.NoLocatorBar = true
+	w.LocatorBar = false
 	step(protocol.WaypointUntrack)
-	w.NoLocatorBar = false
+	w.LocatorBar = true
 	step(protocol.WaypointTrack)
 	seen.got = nil
 	w.forgetWaypoints(b)

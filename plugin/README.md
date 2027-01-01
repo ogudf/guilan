@@ -20,8 +20,9 @@ var Api = plugin.Api{
 }
 
 func enable(c *plugin.Context) error {
-	c.OnJoin(func(p *server.Player) {
+	c.OnJoin(func(p *server.Player) bool {
 		p.Message(protocol.T("Olá, " + p.Name()))
+		return true
 	})
 	return c.Command(server.Command{Name: "ola", Run: func(x *server.CommandContext) {
 		x.Reply(protocol.T("olá"))
@@ -61,7 +62,7 @@ Ao descarregar, somem os eventos, comandos, serviços e tarefas registrados pelo
 
 `c.Command` cria `/comando` e `/plugin:comando`, apelidos incluídos. Com `NoNamespace: true` ficam só `/comando`. Um plugin nunca toma o nome de um comando do jogo ou de outro plugin: nesse caso só a forma com prefixo funciona, e sem prefixo o carregamento falha.
 
-`/plugins` lista os carregados e `/version <plugin>` mostra versão, descrição e autores.
+`/plugins` lista os carregados e `/version <plugin>` mostra versão, descrição e autores. Sem argumento, `/version` mostra a versão do Guilan (a registrada no build) e avisa se há release mais nova no GitHub, na mesma versão principal ou numa superior, consultado no máximo a cada 10 minutos.
 
 ## Eventos
 
@@ -69,18 +70,33 @@ Há um método `On...` para cada hook do servidor (`OnChat`, `OnDig`, `OnTick`..
 
 ```go
 func eventos(c *plugin.Context) {
-	c.OnChat(func(e *server.ChatEvent) {
-		if e.Message == "segredo" {
-			e.Cancelled = true
-		}
+	c.OnChat(func(e *server.ChatEvent) bool {
+		return e.Message != "segredo" // false: ninguém mais vê e a mensagem não sai
 	}, plugin.High)
-	plugin.Listen(c, func(e *plugin.PlayerQuitEvent) {
+	plugin.Listen(c, func(e *plugin.PlayerQuitEvent) bool {
 		c.Log.Info("saiu", "nome", e.Player.Name())
+		return true
 	})
 }
 ```
 
-A ordem segue a prioridade: `Lowest`, `Low`, `Normal` (padrão), `High`, `Highest` e `Monitor` (só observar). Os ganchos de filtro (`OnPacket`, `OnCanSee`...) devolvem `false` para cancelar, e `OnClick` devolve `true` quando tratou o clique.
+Todo ouvinte devolve `bool`: `true` segue a fila, `false` a encerra. Os seguintes não rodam, nem o comportamento padrão do servidor, que é o fim da fila, em `Lowest`: evento com `server.Cancel` fica cancelado e o clique fica tratado. Em eventos que só avisam (`OnJoin`, `OnTick`...), `false` apenas impede os outros ouvintes.
+
+São 10 níveis, do que roda primeiro ao último: `Max`, `Highest`, `VeryHigh`, `High`, `AboveNormal`, `Normal`, `BelowNormal`, `Low`, `VeryLow` e `Lowest` (o de quem não informa prioridade). Dentro do mesmo nível, o último registrado roda primeiro.
+
+Os ouvintes dividem a fila com as funções que o jogo registra em `s.Hooks` (ver [Hook](../server/README.md#hook)): mesmos níveis e mesma ordem de registro.
+
+### Redstone
+
+Com o [redstone](../server/README.md#redstone) ligado há `OnRedstone`, `OnPiston`, `OnNoteBlock`, `OnRedstoneUse`, `OnComparatorSignal`, `OnDispense`, `OnTNT` e `OnBlockDrop`:
+
+```go
+func redstone(c *plugin.Context) {
+	c.OnRedstoneUse(func(e *server.RedstoneUseEvent) bool {
+		return e.Player.Name() != "visitante" // false: a alavanca não mexe
+	})
+}
+```
 
 ### Eventos próprios
 
@@ -101,7 +117,7 @@ func vende(c *plugin.Context, p *server.Player) {
 }
 ```
 
-Outro plugin escuta com `plugin.Listen(c, func(e *loja.VendaEvent) { ... })`. Os ouvintes rodam na goroutine de quem chamou.
+Outro plugin escuta com `plugin.Listen(c, func(e *loja.VendaEvent) bool { ... })`. Os ouvintes rodam na goroutine de quem chamou.
 
 Os eventos do servidor também podem ser disparados com `Call`. Isso só avisa os ouvintes: não executa a ação (chamar `ChatEvent` não envia a mensagem).
 
@@ -111,7 +127,10 @@ Os eventos do servidor também podem ser disparados com `Call`. Isso só avisa o
 
 ```go
 func direto(h *guilan.Host) error {
-	h.API.OnJoin(func(p *server.Player) { p.Message(protocol.T("bem-vindo")) })
+	h.API.OnJoin(func(p *server.Player) bool {
+		p.Message(protocol.T("bem-vindo"))
+		return true
+	})
 	h.API.Every(20*60, func() { h.Server.Broadcast(protocol.T("um minuto")) })
 	return h.API.Command(server.Command{Name: "site", Run: func(x *server.CommandContext) {
 		x.Reply(protocol.T("exemplo.com"))
@@ -119,7 +138,7 @@ func direto(h *guilan.Host) error {
 }
 ```
 
-`s.Hooks` e `s.Commands.Register` continuam valendo no `Setup`.
+`s.Hooks.X.Add` e `s.Commands.Register` também valem no `Setup`.
 
 ## Dados, tarefas e serviços
 

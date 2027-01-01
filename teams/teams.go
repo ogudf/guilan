@@ -101,9 +101,9 @@ type Manager struct {
 // friendly fire arrive at them with Cancelled set.
 func Attach(srv *server.Server) *Manager {
 	m := &Manager{teams: map[string]*team{}, of: map[string]string{}, viewers: map[*server.Player]bool{}}
-	srv.Hooks.Join = append(srv.Hooks.Join, m.join)
-	srv.Hooks.Quit = append(srv.Hooks.Quit, m.quit)
-	srv.Hooks.Attack = append(srv.Hooks.Attack, m.attack)
+	srv.Hooks.Join.Always(server.Pass(m.join))
+	srv.Hooks.Quit.Always(server.Pass(m.quit))
+	srv.Hooks.Attack.Always(server.Pass(m.attack))
 	return m
 }
 

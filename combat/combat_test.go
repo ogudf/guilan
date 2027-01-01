@@ -15,6 +15,7 @@ import (
 type fight struct {
 	c      *combat.Manager
 	w      *server.World
+	s      *server.Server
 	a, b   *server.Player
 	killer *server.Player
 	deaths int
@@ -23,7 +24,8 @@ type fight struct {
 func setup(t *testing.T) *fight {
 	f := &fight{}
 	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Setup: func(s *server.Server) (err error) {
-		f.c = combat.Attach(s, combat.Options{FallDamage: true, Died: func(_ *server.Entity, k *server.Player, _ map[protocol.UUID]float64) {
+		f.s = s
+		f.c = combat.Attach(s, combat.Options{FallDamage: true, BlockDamage: true, Died: func(_ *server.Entity, k *server.Player, _ map[protocol.UUID]float64) {
 			f.killer = k
 			f.deaths++
 		}})
@@ -80,6 +82,43 @@ func TestKillerSurvivesRespawn(t *testing.T) {
 		}
 		if f.c.Hurt(f.a.Entity, combat.Hit{Amount: 1}) != true || f.c.Hurt(f.a.Entity, combat.Hit{Amount: 1}) != false {
 			t.Error("a second hit at once must not count")
+		}
+	})
+}
+
+// Hits that do no damage (a snowball) must not leave shares that divide to NaN.
+func TestNoDamageHitsGiveNoShare(t *testing.T) {
+	var shares map[protocol.UUID]float64
+	f := &fight{}
+	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Setup: func(s *server.Server) (err error) {
+		f.c = combat.Attach(s, combat.Options{Died: func(_ *server.Entity, _ *server.Player, m map[protocol.UUID]float64) { shares = m }})
+		f.w, err = s.NewWorld("spawn", world.NewFlat(32, 64))
+		return err
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer h.Stop(protocol.T("fim"), 3*time.Second)
+	a, err := h.Server.AddVirtualPlayer("aaa", nil, f.w, f.w.Blocks.Spawn, protocol.Survival)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for end := time.Now().Add(10 * time.Second); ; time.Sleep(10 * time.Millisecond) {
+		n := 0
+		f.do(func() { n = len(f.w.Players()) })
+		if n == 1 {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("player did not arrive")
+		}
+	}
+	f.do(func() {
+		mob := f.w.Spawn(server.NewEntity("zombie", f.w.Blocks.Spawn))
+		f.c.Hurt(mob, combat.Hit{Source: a.Entity, Kind: items.DamageProjectile})
+		f.c.Hurt(mob, combat.Hit{Amount: 1000, Kind: items.DamageMelee})
+		if shares == nil || len(shares) != 0 {
+			t.Errorf("shares: %v", shares)
 		}
 	})
 }

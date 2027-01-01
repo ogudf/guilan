@@ -53,7 +53,7 @@ var visible = sync.OnceValue(func() (v struct {
 
 func (p *Player) advancing() bool {
 	w := p.Entity.world
-	return w != nil && !p.s.opt.NoAdvancements && !w.NoAdvancements
+	return w != nil && (p.s.opt.Advancements || w.Advancements)
 }
 
 // HasAdvancement reports whether the player has done the advancement. On the
@@ -87,9 +87,7 @@ func (p *Player) Grant(advancement, criterion string) bool {
 	p.setCriterion(a.ID, criterion, time.Now())
 	row := AdvancementProgress{Player: p.uuid.String(), Advancement: a.ID, Criterion: criterion,
 		DoneAt: p.adv.done[a.ID][criterion]}
-	for _, h := range p.s.Hooks.Criterion {
-		h(p, row)
-	}
+	tell2(&p.s.Hooks.Criterion, p, row, nil)
 	just := !had && p.completed(a)
 	if p.adv.shown {
 		pk := &protocol.Advancements{Progress: []protocol.CriteriaProgress{p.criteria(a)}}
@@ -158,9 +156,7 @@ func (p *Player) earned(a mcdata.Advancement) {
 	if a.Experience > 0 {
 		p.AddExperience(a.Experience)
 	}
-	for _, h := range p.s.Hooks.Advancement {
-		h(p, a.ID)
-	}
+	tell2(&p.s.Hooks.Advancement, p, a.ID, nil)
 	d := a.Display
 	if !d.Chat {
 		return

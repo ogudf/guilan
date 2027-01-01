@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 
+	"github.com/ogudf/guilan/items"
 	"github.com/ogudf/guilan/mcdata"
 	"github.com/ogudf/guilan/protocol"
 )
@@ -146,6 +147,22 @@ type DamageEvent struct {
 	Amount float32
 }
 
+// BlockContactEvent is a block about to act on who touches it: lava, a lit
+// campfire, water over the eyes... Cancel it to spare the entity this time, or
+// change what it does. Package combat publishes it.
+type BlockContactEvent struct {
+	Cancel
+	Entity    *Entity
+	Pos       protocol.BlockPos
+	State     uint16
+	Damage    float32 // before armor; 0 for none
+	Kind      items.DamageSource
+	Fire      int    // ticks the entity burns, if the damage gets through
+	Effect    string // potion effect given to a player, "" none
+	Amplifier int8
+	Ticks     int32 // duration of Effect
+}
+
 const deathTicks = TickRate // the client's death animation
 
 // Health in half hearts; 0 for objects.
@@ -159,7 +176,7 @@ func (e *Entity) Health() float32 {
 // MaxHealth of the entity.
 func (e *Entity) MaxHealth() float32 {
 	if e.player != nil {
-		return 20
+		return e.player.maxHealth()
 	}
 	return e.maxHealth
 }
@@ -179,7 +196,7 @@ func (e *Entity) SetHealth(h float32) {
 		e.player.SetHealth(h)
 		return
 	}
-	if e.dead || e.maxHealth <= 0 {
+	if e.dead || e.maxHealth <= 0 || h != h { // NaN would never die
 		return
 	}
 	e.health = max(0, min(e.maxHealth, h))
@@ -214,7 +231,15 @@ func (e *Entity) Damage(amount float32, source *Entity) bool {
 	w.SendViewers(e, hurt)
 	if p := e.player; p != nil {
 		p.Send(hurt)
-		p.SetHealth(p.health - ev.Amount)
+		soaked := min(p.hunger.absorption, ev.Amount)
+		p.setAbsorption(p.hunger.absorption - soaked)
+		p.exhaust(0.1, ExhaustHurt)
+		// A hit this tick or the last one is the attacker's own swing.
+		if a := source; a != nil && a != e && a.player != nil && a.world == w && a.player.ticks-a.player.swungAt <= 1 {
+			a.player.exhaust(0.1, ExhaustAttack)
+		}
+		p.SetHealth(p.health - (ev.Amount - soaked))
+		p.hurtEffects()
 		if p.health <= 0 {
 			if source != nil && source.player != nil && source != e {
 				source.player.killed(e)

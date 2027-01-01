@@ -2,7 +2,7 @@
 // double and trapped), barrels, dispensers and droppers as storage, furnaces,
 // blast furnaces, smokers, hoppers and shulker boxes, and the smithing table,
 // grindstone, stonecutter, loom and cartography table as chest windows (see
-// stations.go).
+// stations.go). It also runs the trading window of villagers (see merchant.go).
 //
 // A broken shulker box drops as an item that keeps its contents (see
 // shulker.go).
@@ -12,6 +12,7 @@
 package containers
 
 import (
+	"slices"
 	"strings"
 	"sync"
 
@@ -45,6 +46,7 @@ var kinds = map[string]kind{
 	"barrel":        {27, protocol.WindowGeneric9x3, "Barril"},
 	"dispenser":     {9, protocol.WindowGeneric3x3, "Ejetor"},
 	"dropper":       {9, protocol.WindowGeneric3x3, "Liberador"},
+	"crafter":       {9, protocol.WindowGeneric3x3, "Fabricador"},
 	"furnace":       {3, protocol.WindowFurnace, "Fornalha"},
 	"blast_furnace": {3, protocol.WindowBlastFurnace, "Alto-forno"},
 	"smoker":        {3, protocol.WindowSmoker, "Defumador"},
@@ -82,6 +84,8 @@ type block struct {
 	// fresh is a block placed and not yet seen in the world: another hook may
 	// still refuse the placement.
 	fresh bool
+	// contents is what comparators last saw of the slots.
+	contents uint64
 }
 
 // room is the containers of one world; it belongs to the world goroutine.
@@ -96,10 +100,12 @@ type window struct {
 	pos  protocol.BlockPos // clicked block
 	name string
 	st   *station // nil for containers
+	shop *shop    // merchant windows have no block
 }
 
 // Manager runs the containers of a server.
 type Manager struct {
+	hooks *server.Hooks
 	// Drop, when set, puts a stack in the world (see package drops): the
 	// contents of broken containers and what no longer fits a player.
 	Drop  func(w *server.World, at protocol.Vec3, it protocol.ItemStack)
@@ -113,18 +119,21 @@ type (
 
 // Attach adds containers to srv. Call it before the server starts.
 func Attach(srv *server.Server) *Manager {
-	m := &Manager{}
 	h := &srv.Hooks
-	h.Use = append(h.Use, m.use)
-	h.Place = append(h.Place, m.place)
-	h.Dig = append(h.Dig, m.dig)
-	h.Broken = append(h.Broken, m.broken)
-	h.Click = append(h.Click, m.click)
-	h.Closed = append(h.Closed, func(p *server.Player, _ byte) { m.close(p, p.World()) })
+	m := &Manager{hooks: h}
+	h.Packet.Default(m.packet)
+	h.Use.Default(server.Pass(m.use))
+	h.Place.Default(server.Pass(m.place))
+	h.Dig.Default(server.Pass(m.dig))
+	h.Broken.Default(server.Pass3(m.broken))
+	h.Click.Default(func(p *server.Player, c *protocol.ClickWindow) bool { return !m.click(p, c) })
+	h.Closed.Always(server.Pass2(func(p *server.Player, _ byte) { m.close(p, p.World()) }))
 	// First, so that what a window held is back before the game saves.
-	h.LeaveWorld = append([]func(*server.Player, *server.World){m.close}, h.LeaveWorld...)
-	h.Tick = append(h.Tick, m.tick)
-	h.WorldRemoved = append(h.WorldRemoved, func(w *server.World) { m.rooms.Delete(w) })
+	h.LeaveWorld.AlwaysFirst(server.Pass2(m.close))
+	h.Tick.Always(server.Pass(m.tick))
+	h.ComparatorSignal.Default(server.Pass(m.comparator))
+	h.Dispense.Default(server.Pass(m.dispense))
+	h.WorldRemoved.Always(server.Pass(func(w *server.World) { m.rooms.Delete(w) }))
 	return m
 }
 
@@ -155,6 +164,30 @@ func (m *Manager) Slots(w *server.World, pos protocol.BlockPos) []protocol.ItemS
 		return b.items
 	}
 	return nil
+}
+
+// comparator fills in how full the container is, as redstone reads it.
+func (m *Manager) comparator(e *server.ComparatorEvent) {
+	if e.Found {
+		return
+	}
+	r := m.room(e.World)
+	slots := r.view(e.World, e.Pos)
+	if slots == nil {
+		return
+	}
+	var full float64
+	used := false
+	for _, s := range slots {
+		if !s.Empty() {
+			full += float64(s.Count) / float64(mcdata.MaxStack(s.ID))
+			used = true
+		}
+	}
+	e.Found, e.Signal = true, int(full/float64(len(slots))*14)
+	if used {
+		e.Signal++
+	}
 }
 
 var clockwise = map[string]protocol.BlockPos{"north": {X: 1}, "east": {Z: 1}, "south": {X: -1}, "west": {Z: -1}}
@@ -257,6 +290,7 @@ func (m *Manager) open(r *room, w *server.World, win *window, typ int32, title s
 	win.id = last%100 + 1
 	p.SetValue(lastIDKey{}, win.id)
 	r.open[p.ID()] = win
+	r.viewers(w, win.pos)
 	p.SetValue(windowKey{}, win)
 	p.Send(&protocol.OpenWindow{WindowID: win.id, Type: typ, Title: protocol.T(title)})
 	r.show(win, slots)
@@ -272,9 +306,12 @@ func solidAbove(w *server.World, pos protocol.BlockPos) bool {
 func (r *room) show(win *window, slots []*protocol.ItemStack) {
 	inv := win.p.Inventory()
 	items := make([]protocol.ItemStack, 0, len(slots)+36)
-	if win.st != nil {
+	switch {
+	case win.shop != nil:
+		items = append(items, win.shop.render()...)
+	case win.st != nil:
 		items = append(items, win.st.render()...)
-	} else {
+	default:
 		for _, s := range slots {
 			items = append(items, *s)
 		}
@@ -304,7 +341,11 @@ func progress(win *window, b *block) {
 // of a station held.
 func (m *Manager) close(p *server.Player, w *server.World) {
 	inv := p.Inventory()
-	if win, _ := p.Value(windowKey{}).(*window); win != nil && win.st != nil {
+	win, _ := p.Value(windowKey{}).(*window)
+	if win != nil && win.shop != nil {
+		m.leave(p, win.shop)
+	}
+	if win != nil && win.st != nil {
 		for i, it := range win.st.items {
 			if !it.Empty() {
 				win.st.items[i] = protocol.ItemStack{}
@@ -320,8 +361,12 @@ func (m *Manager) close(p *server.Player, w *server.World) {
 		return
 	}
 	// Not m.room: a world being removed must not get a new one.
-	if r, ok := m.rooms.Load(w); ok {
-		delete(r.(*room).open, p.ID())
+	if v, ok := m.rooms.Load(w); ok {
+		r := v.(*room)
+		delete(r.open, p.ID())
+		if win != nil {
+			r.viewers(w, win.pos)
+		}
 	}
 	p.SetValue(windowKey{}, nil)
 }
@@ -448,11 +493,31 @@ func (m *Manager) tick(w *server.World) {
 			if cookTick(w, pos, b) {
 				changed[pos] = true
 			}
-		case b.name == "hopper":
+		case b.name == "hopper" && mcdata.Property(state, "enabled") != "false":
 			r.hopper(w, pos, b, changed)
 		}
 	}
+	// Tell the comparators of what changed, however it did.
+	for pos, b := range r.blocks {
+		var sum uint64
+		for i, it := range b.items {
+			if !it.Empty() {
+				sum += (uint64(i)+1)*1e12 + uint64(it.ID)*1000 + uint64(it.Count)
+			}
+		}
+		if sum != b.contents {
+			b.contents = sum
+			w.UpdateRedstone(pos)
+			if other, ok := partner(w, pos); ok {
+				w.UpdateRedstone(other)
+			}
+		}
+	}
 	for _, win := range r.open {
+		if win.shop != nil {
+			m.shopTick(r, w, win)
+			continue
+		}
 		var slots []*protocol.ItemStack
 		if win.st == nil {
 			slots = r.view(w, win.pos)
@@ -632,5 +697,22 @@ func (r *room) hopper(w *server.World, pos protocol.BlockPos, b *block, changed 
 	if moved {
 		changed[pos] = true
 		b.cooldown = hopperTicks - 1
+	}
+}
+
+// viewers tells a trapped chest, or the pair of them, how many have it open.
+func (r *room) viewers(w *server.World, pos protocol.BlockPos) {
+	chest := []protocol.BlockPos{pos}
+	if other, ok := partner(w, pos); ok {
+		chest = append(chest, other)
+	}
+	n := 0
+	for _, win := range r.open {
+		if slices.Contains(chest, win.pos) {
+			n++
+		}
+	}
+	for _, q := range chest {
+		w.SetChestViewers(q, n)
 	}
 }

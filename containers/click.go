@@ -29,6 +29,7 @@ type screen struct {
 	name   string
 	cursor protocol.ItemStack
 	st     *station // the window is a station
+	shop   *shop    // the window is a merchant
 	// fixedArmor keeps the armor slots out of reach.
 	fixedArmor bool
 }
@@ -99,6 +100,22 @@ func (m *Manager) click(p *server.Player, c *protocol.ClickWindow) bool {
 		mine[i] = inv.Get(i)
 	}
 	first := 0
+	before, held := mine, s.cursor
+	// flush writes what the click changed, leaving alone what hooks did
+	// meanwhile, and reads the inventory again.
+	flush := func() {
+		for j := range mine {
+			if !same(mine[j], before[j]) || mine[j].Count != before[j].Count {
+				inv.Set(j, mine[j])
+			}
+			mine[j] = inv.Get(j)
+		}
+		if !same(s.cursor, held) || s.cursor.Count != held.Count {
+			inv.SetCursor(s.cursor)
+		}
+		before, s.cursor = mine, inv.Cursor()
+		held = s.cursor
+	}
 	switch {
 	case c.WindowID == 0:
 		win = nil
@@ -108,13 +125,17 @@ func (m *Manager) click(p *server.Player, c *protocol.ClickWindow) bool {
 	case win != nil && c.WindowID == win.id:
 		var slots []*protocol.ItemStack
 		switch {
+		case win.shop != nil:
+			if win.shop.near(p, w) { // else closed next tick
+				slots, s.shop = win.shop.view(), win.shop
+			}
 		case mcdata.BlockName(w.Block(win.pos)) != win.name: // closed next tick
 		case win.st == nil:
 			slots = r.view(w, win.pos)
 		default:
 			slots, s.st = win.st.view(), win.st
 		}
-		if slots == nil || p.Eye().Distance(win.pos.Center()) > maxDistance {
+		if slots == nil || win.shop == nil && p.Eye().Distance(win.pos.Center()) > maxDistance {
 			return false
 		}
 		s.slots, s.n, s.name, first = slots, len(slots), win.name, server.SlotMain
@@ -149,6 +170,10 @@ func (m *Manager) click(p *server.Player, c *protocol.ClickWindow) bool {
 			drop = func(it *protocol.ItemStack) { throw(it, int(it.Count)) }
 		}
 		s.st.press(s, c, mine[:], drop, p.AddExperience)
+		mode = -1
+	}
+	if s.shop != nil && valid && i == slotSold && mode != modeDrag && mode != modeDouble {
+		m.sell(s, p, c, mine[:], throw, flush)
 		mode = -1
 	}
 	switch mode {
@@ -201,18 +226,20 @@ func (m *Manager) click(p *server.Player, c *protocol.ClickWindow) bool {
 	case modeDouble:
 		s.gather()
 	}
-	for j := range mine {
-		if !same(mine[j], inv.Get(j)) || mine[j].Count != inv.Get(j).Count {
-			inv.Set(j, mine[j])
-		}
-	}
-	inv.SetCursor(s.cursor)
+	flush()
 	if win == nil {
 		p.SyncInventory()
 		return true
 	}
+	if win.shop != nil {
+		m.refresh(r, win)
+		return true
+	}
 	// Everyone looking at this container sees the change.
 	for _, o := range r.open {
+		if o.shop != nil {
+			continue
+		}
 		if o.st != nil {
 			r.show(o, nil)
 		} else if slots := r.view(w, o.pos); slots != nil {
@@ -229,6 +256,8 @@ func (s *screen) accepts(i int, it protocol.ItemStack) bool {
 	}
 	if i < s.n {
 		switch {
+		case s.shop != nil:
+			return i != slotSold
 		case s.st != nil:
 			return s.st.takes(i, it)
 		case isShulker(s.name):
@@ -248,7 +277,9 @@ func (s *screen) accepts(i int, it protocol.ItemStack) bool {
 	return true
 }
 
-func (s *screen) output(i int) bool { return isFurnace(s.name) && i == slotOutput }
+func (s *screen) output(i int) bool {
+	return isFurnace(s.name) && i == slotOutput || s.shop != nil && i == slotSold
+}
 
 // press is a left or right click on a slot.
 func (s *screen) press(i int, right bool) {
@@ -300,6 +331,7 @@ func (s *screen) shift(i int, hand func(int) int) {
 			return
 		}
 		// Nothing fit the station: between main and hotbar.
+	case s.shop != nil: // between main and hotbar
 	case isFurnace(s.name):
 		if _, _, ok := smelt(s.name, *src); ok {
 			insert(src, s.slots[slotInput:slotInput+1], n)

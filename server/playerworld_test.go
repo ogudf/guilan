@@ -10,7 +10,7 @@ func TestTeleport(t *testing.T) {
 	s, w := stopped(t, Options{})
 	p, l := add(w, "Ana")
 	var told protocol.Location
-	s.Hooks.Teleport = append(s.Hooks.Teleport, func(_ *Player, at protocol.Location) { told = at })
+	s.Hooks.Teleport.Add(Pass2(func(_ *Player, at protocol.Location) { told = at }))
 	to := protocol.At(200, 65, 0)
 	p.Teleport(nil, to)
 	if p.loc != to || told != to || len(sent[*protocol.PlayerPosition](l)) != 1 || len(sent[*protocol.UnloadChunk](l)) == 0 {

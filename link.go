@@ -23,13 +23,13 @@ type noticedKey struct{ command string }
 func (h *Host) linkCommands() {
 	for _, l := range h.cfg.Links {
 		if l.Notice != "" {
-			h.Server.Hooks.EnterWorld = append(h.Server.Hooks.EnterWorld, func(p *server.Player, w *server.World) {
+			h.Server.Hooks.EnterWorld.Always(server.Pass2(func(p *server.Player, w *server.World) {
 				key := noticedKey{l.Command}
 				if w == h.Server.DefaultWorld() && !p.Virtual() && !p.Restricted() && p.Value(key) == nil {
 					p.SetValue(key, true)
 					p.Message(protocol.C("aqua", l.Notice))
 				}
-			})
+			}))
 		}
 		h.Server.Commands.Register(server.Command{Name: l.Command, Help: l.Help, Run: func(c *server.CommandContext) {
 			var to *Host

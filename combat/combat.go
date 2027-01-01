@@ -34,6 +34,11 @@ type Options struct {
 	Taken func(victim *server.Entity) float64
 	// FallDamage hurts players who land from high up.
 	FallDamage bool
+	// BlockDamage applies what blocks do to players and mobs, as vanilla:
+	// fire, campfires, lava, magma, cactus, berry bushes, wither roses, powder
+	// snow, drowning and suffocation. Water puts fire out, and hay, honey,
+	// beds and slime soften falls. Each one goes through Hooks.BlockContact.
+	BlockDamage bool
 	// Wear wears out weapons and armor.
 	Wear bool
 	// Combat is for how many ticks a player counts as fighting after giving or
@@ -63,6 +68,10 @@ type state struct {
 	last                   *server.Player
 	damage                 map[protocol.UUID]float64
 	peak                   float64
+	glide                  float64 // where slow falling last was
+	slowed                 bool
+	spent, frozen          int           // ticks without air, ticks in powder snow
+	at                     protocol.Vec3 // where it was on the last tick
 }
 
 // Manager keeps the fights of a server.
@@ -83,16 +92,19 @@ func Attach(s *server.Server, opt Options) *Manager {
 	}
 	c := &Manager{s: s, opt: opt, m: map[*server.World]map[*server.Entity]*state{}}
 	h := &s.Hooks
-	h.Attack = append(h.Attack, c.melee)
-	h.Tick = append(h.Tick, c.tick)
-	h.Move = append(h.Move, c.move)
-	h.Teleport = append(h.Teleport, func(p *server.Player, l protocol.Location) { c.state(p.World(), p.Entity).peak = l.Y })
-	h.LeaveWorld = append(h.LeaveWorld, func(p *server.Player, w *server.World) { c.forget(w, p.Entity) })
-	h.WorldRemoved = append(h.WorldRemoved, func(w *server.World) {
+	h.Attack.Default(server.Pass(c.melee))
+	h.Tick.Always(server.Pass(c.tick))
+	h.Move.Default(server.Pass(c.move))
+	h.Teleport.Always(server.Pass2(func(p *server.Player, l protocol.Location) {
+		s := c.state(p.World(), p.Entity)
+		s.peak, s.slowed = l.Y, false
+	}))
+	h.LeaveWorld.Always(server.Pass2(func(p *server.Player, w *server.World) { c.forget(w, p.Entity) }))
+	h.WorldRemoved.Always(server.Pass(func(w *server.World) {
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		delete(c.m, w)
-	})
+	}))
 	return c
 }
 
@@ -176,14 +188,17 @@ func (c *Manager) Hurt(v *server.Entity, h Hit) bool {
 		return false
 	}
 	amount := h.Amount
+	if p != nil && (h.Kind == items.DamageFire || h.Kind == items.DamageBurn) {
+		if _, ok := p.TriggerEffect("fire_resistance", float32(amount)); ok {
+			return false
+		}
+	}
 	if h.Source != nil && c.opt.Dealt != nil {
 		amount *= orOne(c.opt.Dealt(h.Source, v))
 	}
 	resistance := 0
 	if p != nil {
-		if a, ok := p.Effect("resistance"); ok {
-			resistance = int(a) + 1
-		}
+		resistance = effectLevel(p, "resistance")
 	}
 	worn := armor(v)
 	amount = items.Defend(worn, amount, h.Kind, resistance, 0)
@@ -193,12 +208,15 @@ func (c *Manager) Hurt(v *server.Entity, h Hit) bool {
 	before := float64(v.Health())
 	// Recorded first: a death runs the game's callbacks inside Damage.
 	c.fight(w, v, h.Source, now)
+	var by protocol.UUID
+	share := 0.0
 	if h.Source != nil && h.Source.Player() != nil && h.Source != v {
 		if s.damage == nil {
 			s.damage = map[protocol.UUID]float64{}
 		}
 		s.last = h.Source.Player()
-		s.damage[s.last.ID()] += min(amount, before)
+		by, share = s.last.ID(), max(0, min(amount, before))
+		s.damage[by] += share
 	}
 	if h.Knockback > 0 {
 		v.Knockback(h.From, h.Knockback*items.KnockbackScale(worn))
@@ -215,6 +233,10 @@ func (c *Manager) Hurt(v *server.Entity, h Hit) bool {
 	hurt := v.Damage(float32(amount), h.Source)
 	v.OnDeath = own
 	if !hurt {
+		// Refused hits earn no share; the knockback still counts for the kill.
+		if share > 0 {
+			s.damage[by] -= share
+		}
 		return false
 	}
 	if h.Kind != items.DamageBurn {
@@ -264,7 +286,9 @@ func (c *Manager) died(w *server.World, v *server.Entity, s *state, now int64) {
 	}
 	shares := map[protocol.UUID]float64{}
 	for id, d := range s.damage {
-		shares[id] = d / total
+		if d > 0 && total > 0 {
+			shares[id] = d / total
+		}
 	}
 	c.forget(w, v)
 	v.SetOnFire(false)
@@ -313,6 +337,9 @@ func (c *Manager) tick(w *server.World) {
 		return
 	}
 	now := w.Age()
+	if c.opt.BlockDamage && !w.Manual {
+		c.touch(w, now)
+	}
 	c.mu.Lock()
 	var burning []*server.Entity
 	for e, s := range c.m[w] {
@@ -327,6 +354,11 @@ func (c *Manager) tick(w *server.World) {
 	for _, e := range burning {
 		s := c.peek(w, e)
 		if s == nil {
+			continue
+		}
+		if c.opt.BlockDamage && wet(w, e) {
+			s.burn = 0
+			e.SetOnFire(false)
 			continue
 		}
 		left := s.burn - now
@@ -353,20 +385,46 @@ func (c *Manager) move(e *server.MoveEvent) {
 	_, slow := p.Effect("slow_falling")
 	in := p.World().Block(e.To.Block())
 	switch {
-	case p.Flying() || slow || soft(in):
-		s.peak = e.To.Y
+	case p.Flying() || soft(in) || c.opt.BlockDamage && mcdata.BlockName(in) == "powder_snow":
+		s.peak, s.slowed = e.To.Y, false
 	case e.OnGround:
-		boost := 0.0
-		if a, ok := p.Effect("jump_boost"); ok {
-			boost = float64(a) + 1
+		// A fall that outlived slow falling counts from where it ended.
+		if !slow && s.slowed {
+			s.peak = min(s.peak, s.glide)
 		}
-		if d := s.peak - e.To.Y - 3 - boost; d > 0 {
-			c.Hurt(p.Entity, Hit{Amount: float64(int(d + 0.999)), Kind: items.DamageFall, From: e.To.Vec3})
+		if d := s.peak - e.To.Y - 3; d > 0 {
+			d -= float64(effectLevel(p, "jump_boost"))
+			if d > 0 {
+				amount := float64(int(d + 0.999))
+				if c.opt.BlockDamage {
+					amount = cushion(p, e.To.Vec3, amount)
+				}
+				if _, ok := p.TriggerEffect("slow_falling", float32(amount)); amount > 0 && !ok {
+					c.Hurt(p.Entity, Hit{Amount: amount, Kind: items.DamageFall, From: e.To.Vec3})
+				}
+			}
 		}
-		s.peak = e.To.Y
+		s.peak, s.slowed = e.To.Y, false
 	default:
 		s.peak = max(s.peak, e.To.Y)
+		if slow {
+			s.glide, s.slowed = e.To.Y, true
+		}
 	}
+}
+
+// effectLevel is the level of an effect that counts now, 0 without it or if a
+// hook refused.
+func effectLevel(p *server.Player, name string) int {
+	a, ok := p.Effect(name)
+	if !ok {
+		return 0
+	}
+	n, ok := p.TriggerEffect(name, float32(int(a)+1))
+	if !ok {
+		return 0
+	}
+	return int(n)
 }
 
 func (c *Manager) melee(e *server.InteractEvent) {
@@ -383,12 +441,7 @@ func (c *Manager) melee(e *server.InteractEvent) {
 		s.swing = now
 	}
 	in := items.MeleeInput{Weapon: weapon, Charge: s.charge, OnGround: p.OnGround(), Sprinting: p.Sprinting(), Target: v.TypeName()}
-	if a, ok := p.Effect("strength"); ok {
-		in.Strength = int(a) + 1
-	}
-	if a, ok := p.Effect("weakness"); ok {
-		in.Weakness = int(a) + 1
-	}
+	in.Strength, in.Weakness = effectLevel(p, "strength"), effectLevel(p, "weakness")
 	if peak := s.peak - p.Location().Y; !in.OnGround && peak > 0 {
 		in.FallDistance = peak
 	}

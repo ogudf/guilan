@@ -43,9 +43,9 @@ func TestStartWithoutWorld(t *testing.T) {
 func TestDoBeforeFirstWorld(t *testing.T) {
 	ran := make(chan *server.World, 1)
 	h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Setup: func(s *server.Server) error {
-		s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+		s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 			p.Do(func() { ran <- p.World() })
-		})
+		}))
 		_, err := s.NewWorld("spawn", world.NewFlat(8, 64))
 		return err
 	}})

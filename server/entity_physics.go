@@ -349,6 +349,9 @@ func (e *Entity) impact(w *World, at protocol.Vec3, target *Entity, block world.
 	e.loc.Vec3 = at
 	incoming := e.vel
 	e.vel = protocol.Vec3{}
+	if target == nil {
+		w.hitBlock(block, e)
+	}
 	switch {
 	case target != nil && e.OnHitEntity != nil:
 		e.vel = incoming // readable by the callback

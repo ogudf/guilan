@@ -49,7 +49,7 @@ func setup(s *server.Server) error {
 		return err
 	}
 	tablist.Attach(s, tablist.Options{})
-	s.Hooks.Join = append(s.Hooks.Join, kit)
+	s.Hooks.Join.Add(server.Pass(kit))
 	s.Commands.Register(server.Command{Name: "ola", Help: "Cumprimenta", Run: func(c *server.CommandContext) {
 		if c.Player != nil {
 			c.Player.Message(protocol.T("Olá, " + c.Player.Name() + "!"))

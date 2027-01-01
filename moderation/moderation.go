@@ -62,6 +62,11 @@ type Config struct {
 	// of muted players. Unmute reports whether the player was muted.
 	Mute   func(nick string, d time.Duration, reason string, restored bool)
 	Unmute func(nick string) bool
+	// Save hears every punishment given, lifted or shown, to keep it in the
+	// game's own database: Nick, Kind and CreatedAt identify it, so save over
+	// what has the same. Give them back with Roles.Load. It must not block; any
+	// goroutine.
+	Save func(PunishRow)
 }
 
 // RoleRow is the saved role of a nick.
@@ -108,14 +113,16 @@ type Roles struct {
 	operator func(string) bool // server.Options.IsOp of the game
 	names    []string          // reserved names, never punished
 
-	mu      sync.RWMutex
-	memory  bool // no database at all
-	loaded  bool
-	roles   map[string]string    // nick -> role
-	bans    map[string]PunishRow // nick -> active ban
-	mutes   map[string]PunishRow
-	touched map[string]bool // kind+nick changed before loading
-	db      func() *gorm.DB
+	mu       sync.RWMutex
+	memory   bool // no database at all
+	loaded   bool
+	roles    map[string]string    // nick -> role
+	bans     map[string]PunishRow // nick -> active ban
+	mutes    map[string]PunishRow
+	touched  map[string]bool // kind+nick changed before loading
+	past     []PunishRow     // history, only without a database
+	disabled bool
+	db       func() *gorm.DB
 
 	qmu     sync.Mutex
 	queue   []func(*gorm.DB) error
@@ -143,6 +150,9 @@ func (m *Roles) Options(opt server.Options) server.Options {
 	}
 	refuse := opt.Refuse
 	opt.IsOp = func(name string) bool { return m.Rank(name) >= Admin }
+	if m.disabled {
+		return opt
+	}
 	opt.Refuse = func(name string) string {
 		if r, ok := m.get(KindBan, name); ok {
 			return banMessage(r)
@@ -158,21 +168,24 @@ func (m *Roles) Options(opt server.Options) server.Options {
 // Attach registers the commands and hooks; call it before the game's.
 func (m *Roles) Attach(srv *server.Server) {
 	m.srv = srv
+	if m.disabled {
+		return
+	}
 	m.commands()
 	h := &srv.Hooks
 	if m.cfg.Mute == nil {
-		h.Chat = append(h.Chat, func(e *server.ChatEvent) {
+		h.Chat.Always(server.Pass(func(e *server.ChatEvent) {
 			if _, muted := m.get(KindMute, e.Player.Name()); muted {
 				e.Cancelled = true
 				e.Player.Message(red("Você está mutado."))
 			}
-		})
+		}))
 	}
-	h.EnterWorld = append(h.EnterWorld, func(p *server.Player, w *server.World) {
+	h.EnterWorld.Always(server.Pass2(func(p *server.Player, w *server.World) {
 		if w == srv.DefaultWorld() {
 			m.greet(p)
 		}
-	})
+	}))
 }
 
 // Start loads the saved state once ready closes; db is the connection then.
@@ -197,6 +210,9 @@ func (m *Roles) database() *gorm.DB {
 
 // restore applies the loaded mutes and bans.
 func (m *Roles) restore() {
+	if m.disabled {
+		return
+	}
 	m.mu.RLock()
 	mutes := make([]PunishRow, 0, len(m.mutes))
 	for _, r := range m.mutes {
@@ -204,15 +220,7 @@ func (m *Roles) restore() {
 	}
 	m.mu.RUnlock()
 	for _, r := range mutes {
-		var d time.Duration
-		if r.ExpiresAt != nil {
-			if d = time.Until(*r.ExpiresAt); d <= 0 {
-				continue
-			}
-		}
-		if m.cfg.Mute != nil {
-			m.cfg.Mute(r.Nick, d, r.Reason, true)
-		}
+		m.mute(r, true)
 	}
 	for _, p := range m.srv.Players() {
 		if r, ok := m.get(KindBan, p.Name()); ok && !p.Virtual() {
@@ -246,7 +254,20 @@ func (m *Roles) reserved(name string) bool {
 
 // greet shows, once per session, the warnings received while away.
 func (m *Roles) greet(p *server.Player) {
-	if p.Virtual() || p.Restricted() || p.Value(greetedKey{}) != nil || m.database() == nil {
+	m.mu.RLock()
+	memory := m.memory
+	m.mu.RUnlock()
+	if p.Virtual() || p.Restricted() {
+		return
+	}
+	if memory {
+		for _, r := range m.unseen(strings.ToLower(p.Name())) {
+			warnPlayer(p, r.Reason)
+			m.save(r)
+		}
+		return
+	}
+	if p.Value(greetedKey{}) != nil || m.database() == nil {
 		return
 	}
 	p.SetValue(greetedKey{}, true)
@@ -262,6 +283,8 @@ func (m *Roles) greet(p *server.Player) {
 			for _, r := range rows {
 				warnPlayer(p, r.Reason)
 				db.Model(&r).Update("seen", true)
+				r.Seen = true
+				m.save(r)
 			}
 		}
 	})
@@ -445,16 +468,25 @@ func (m *Roles) get(kind, name string) (PunishRow, bool) {
 	return r, ok && r.active(time.Now())
 }
 
-// punish applies and saves a punishment; a new ban or mute replaces the old.
-func (m *Roles) punish(row PunishRow) {
+// punish records a punishment; a new ban or mute replaces the old.
+func (m *Roles) punish(row PunishRow) PunishRow {
 	row.Nick, row.CreatedAt = strings.ToLower(row.Nick), time.Now()
 	lasting := row.Kind == KindBan || row.Kind == KindMute
+	var old []PunishRow
+	m.mu.Lock()
 	if lasting {
-		m.mu.Lock()
+		old = m.markRevoked(row.Kind, row.Nick, row.By, row.CreatedAt)
 		m.active(row.Kind)[row.Nick] = row
 		m.touched[row.Kind+row.Nick] = true
-		m.mu.Unlock()
 	}
+	if m.memory {
+		m.past = append(m.past, row)
+	}
+	m.mu.Unlock()
+	for _, r := range old {
+		m.save(r)
+	}
+	m.save(row)
 	m.write(func(db *gorm.DB) error {
 		return db.Transaction(func(tx *gorm.DB) error {
 			if lasting {
@@ -466,6 +498,24 @@ func (m *Roles) punish(row PunishRow) {
 			return tx.Create(&r).Error
 		})
 	})
+	return row
+}
+
+// markRevoked removes the ban or mute in memory and returns it as revoked. The
+// caller holds mu.
+func (m *Roles) markRevoked(kind, nick, by string, at time.Time) []PunishRow {
+	r, ok := m.active(kind)[nick]
+	if !ok {
+		return nil
+	}
+	delete(m.active(kind), nick)
+	for i, h := range m.past {
+		if h.Nick == nick && h.Kind == kind && h.CreatedAt.Equal(r.CreatedAt) {
+			m.past[i].RevokedAt, m.past[i].RevokedBy = &at, by
+		}
+	}
+	r.RevokedAt, r.RevokedBy = &at, by
+	return []PunishRow{r}
 }
 
 func revoke(db *gorm.DB, kind, nick, by string, at time.Time) error {
@@ -477,9 +527,12 @@ func revoke(db *gorm.DB, kind, nick, by string, at time.Time) error {
 func (m *Roles) lift(kind, name, by string) {
 	nick, now := strings.ToLower(name), time.Now()
 	m.mu.Lock()
-	delete(m.active(kind), nick)
+	old := m.markRevoked(kind, nick, by, now)
 	m.touched[kind+nick] = true
 	m.mu.Unlock()
+	for _, r := range old {
+		m.save(r)
+	}
 	m.write(func(db *gorm.DB) error { return revoke(db, kind, nick, by, now) })
 }
 
@@ -605,15 +658,7 @@ func (m *Roles) commands() {
 		if !ok || !m.mayLift(c, KindMute, nick) {
 			return
 		}
-		r := m.row(c, KindMute, nick, true)
-		var d time.Duration
-		if r.ExpiresAt != nil {
-			d = time.Until(*r.ExpiresAt)
-		}
-		m.punish(r)
-		if m.cfg.Mute != nil {
-			m.cfg.Mute(strings.ToLower(nick), d, r.Reason, false)
-		}
+		m.apply(m.row(c, KindMute, nick, true))
 		c.Reply(green(nick + " mutado."))
 	})
 	staff("desmutar", "/desmutar <nick>", func(c *server.CommandContext) {
@@ -639,12 +684,7 @@ func (m *Roles) commands() {
 			c.Reply(red("Jogador não encontrado."))
 			return
 		}
-		r := m.row(c, KindKick, t.Name(), false)
-		if r.Reason == "" {
-			r.Reason = "Expulso por um moderador."
-		}
-		t.Kick(protocol.T(r.Reason))
-		m.punish(r)
+		m.apply(m.row(c, KindKick, t.Name(), false))
 		c.Reply(green("Expulso."))
 	}, "expulsar")
 	staff("banir", "/banir <nick> [tempo] [motivo]", func(c *server.CommandContext) {
@@ -652,14 +692,7 @@ func (m *Roles) commands() {
 		if !ok || !m.mayLift(c, KindBan, nick) {
 			return
 		}
-		r := m.row(c, KindBan, nick, true)
-		if r.Reason == "" {
-			r.Reason = "sem motivo informado"
-		}
-		m.punish(r)
-		if t := m.srv.Player(nick); t != nil && !t.Virtual() {
-			t.Kick(protocol.T(banMessage(r)))
-		}
+		m.apply(m.row(c, KindBan, nick, true))
 		c.Reply(green(nick + " banido."))
 	}, "ban")
 	staff("desbanir", "/desbanir <nick>", func(c *server.CommandContext) {
@@ -681,11 +714,7 @@ func (m *Roles) commands() {
 			c.Reply(red("Uso: /warn <nick> <motivo>"))
 			return
 		}
-		if t := m.srv.Player(nick); t != nil && !t.Restricted() {
-			warnPlayer(t, r.Reason)
-			r.Seen = true
-		}
-		m.punish(r)
+		m.apply(r)
 		c.Reply(green(nick + " avisado."))
 	}, "aviso", "avisar")
 	staff("historico", "/historico <nick>", m.history)
@@ -751,20 +780,13 @@ func (m *Roles) history(c *server.CommandContext) {
 	}
 	nick, reply := strings.ToLower(c.Args[0]), m.replier(c)
 	m.srv.Async(func(ctx context.Context) {
-		db := m.database()
-		var rows []PunishRow
-		var total int64
-		if db != nil {
-			db = db.WithContext(ctx)
-			if db.Model(&PunishRow{}).Where("nick = ?", nick).Count(&total).Error != nil ||
-				db.Where("nick = ?", nick).Order("created_at desc").Limit(15).Find(&rows).Error != nil {
-				db = nil
-			}
-		}
-		if db == nil {
-			reply(red(ErrNoDB.Error()))
+		rows, err := m.History(ctx, nick)
+		if err != nil {
+			reply(red(err.Error()))
 			return
 		}
+		total := len(rows)
+		rows = rows[:min(total, 15)]
 		reply(yellow(fmt.Sprintf("Histórico de %s: %d punição(ões).", nick, total)))
 		now := time.Now()
 		for _, r := range rows {

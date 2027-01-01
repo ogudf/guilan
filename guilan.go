@@ -92,13 +92,18 @@ type Config struct {
 	Resync func(*server.Player) bool
 	Log    *slog.Logger // nil = slog.Default
 	// Roles configures moderation (console, admin, mod and punishments), which
-	// is always on; nil uses the defaults. See Host.Roles.
+	// is on by default; nil uses the defaults. See Host.Roles.
 	Roles *moderation.Roles
+	// NoModeration turns the moderation commands and punishments off; ranks
+	// keep working.
+	NoModeration bool
+	// NoBuild leaves the building tools (/build) out.
+	NoBuild bool
 	// Setup builds the game before anyone can connect. It must create at least
 	// one world (the first is where players join) and is the place to append
 	// Hooks.
 	Setup func(*server.Server) error
-	// Build adjusts the building tools (/build), which every server has; nil
+	// Build adjusts the building tools (/build), on unless NoBuild; nil
 	// uses the defaults. Server, and Log when unset, are filled in, and a nil
 	// IsAdmin means the admins of Roles.
 	Build *edit.Options
@@ -117,7 +122,7 @@ type Host struct {
 	Server *server.Server
 	// Drops is nil when off.
 	Drops *drops.Manager
-	// Build is the building tools.
+	// Build is the building tools, nil when off.
 	Build *edit.Manager
 	// Containers is nil when off.
 	Containers *containers.Manager
@@ -171,6 +176,9 @@ func Start(cfg Config) (*Host, error) {
 			opt.Route = h.route
 		}
 	}
+	if cfg.NoModeration {
+		h.Roles.Disable()
+	}
 	h.Server = server.New(h.Roles.Options(opt))
 	fail := func(err error) (*Host, error) {
 		h.Stop(protocol.Text{}, time.Second)
@@ -205,7 +213,9 @@ func Start(cfg Config) (*Host, error) {
 	h.plugins = plugin.New(plugin.Env{Server: h.Server, DataDir: cfg.PluginDir})
 	h.API = h.plugins.Game()
 	h.linkCommands()
-	h.attachBuild()     // after Setup, so the game's hooks decide first
+	if !cfg.NoBuild {
+		h.attachBuild() // after Setup, so the game's hooks decide first
+	}
 	if cfg.Containers { // after Setup, so the game's hooks decide first
 		h.Containers = containers.Attach(h.Server)
 	}

@@ -66,7 +66,7 @@ type chaveVIP struct{}
 
 ## Hooks
 
-Cada hook é uma lista: faça `append`. Os do motor (anticheat, moderação) rodam antes dos seus. Eventos com `Cancel` podem ser recusados com `e.Cancelled = true`.
+Registre com `Add`. A função devolve `true` para seguir ou `false` para parar a fila e recusar o evento; `server.Pass` adapta uma que não devolve nada (nela, recuse com `e.Cancelled = true`). A prioridade vai de `server.Lowest` (o padrão) a `server.Max`: a mais alta roda primeiro e, no mesmo nível, a última registrada. Os do motor (anticheat, moderação) rodam antes dos seus. Ver [Hook](../../server/README.md#hook).
 
 | Hook | Quando |
 |---|---|
@@ -78,6 +78,14 @@ Cada hook é uma lista: faça `append`. Os do motor (anticheat, moderação) rod
 | `Use`, `ReleaseUse`, `Item`, `HeldSlot` | itens (botão direito, largar, trocar de mão) |
 | `Attack`, `Interact`, `Swing`, `Stab` | entidades |
 | `Click`, `Closed` | janelas |
+| `MerchantOpen`, `MerchantClose`, `TradeSelect`, `Trade`, `Traded` | [troca com lojas](../../containers/README.md#troca-com-villagers) |
+| `Eat`, `FoodChange`, `Exhaust`, `Regen`, `Starve` | [fome](../../server/README.md#fome) |
+| `Effect`, `EffectAction` | [efeitos](../../server/README.md#efeitos) |
+| `BlockContact` | [blocos que machucam](../../combat/README.md#blocos) |
+| `Redstone`, `Piston`, `NoteBlock`, `RedstoneUse`, `ComparatorSignal`, `Dispense`, `TNT`, `BlockDrop` | [redstone](../../server/README.md#redstone) |
+| `Criterion`, `Advancement` | [conquistas](../../server/README.md#conquistas) |
+| `Command` | comando digitado |
+| `WorldPanic` | falha num tick |
 | `Chat`, `Action`, `ClientCommand`, `Activity`, `SkinChanged` | diversos |
 | `Packet`, `Inbound` | pacotes ([Pacotes e versões](../Testes%20e%20Protocolo/2-pacotes-e-versoes.md)) |
 | `CanSee`, `Listed` | visibilidade e sugestões |
@@ -86,22 +94,22 @@ Cada hook é uma lista: faça `append`. Os do motor (anticheat, moderação) rod
 
 ```go
 func proteger(s *server.Server, spawn *server.World) {
-	s.Hooks.Dig = append(s.Hooks.Dig, func(e *server.DigEvent) {
+	s.Hooks.Dig.Add(server.Pass(func(e *server.DigEvent) {
 		if e.Player.World() == spawn && !e.Player.Op() {
 			e.Cancelled = true
 		}
-	})
-	s.Hooks.Place = append(s.Hooks.Place, func(e *server.PlaceEvent) {
+	}))
+	s.Hooks.Place.Add(server.Pass(func(e *server.PlaceEvent) {
 		if e.Player.World() == spawn && !e.Player.Op() {
 			e.Cancelled = true
 		}
-	})
+	}))
 	// Quem cai volta ao spawn.
-	s.Hooks.Move = append(s.Hooks.Move, func(e *server.MoveEvent) {
+	s.Hooks.Move.Add(server.Pass(func(e *server.MoveEvent) {
 		if e.To.Y < 40 {
 			e.Player.Teleport(nil, e.Player.World().Blocks.Spawn)
 		}
-	})
+	}))
 }
 ```
 
@@ -112,7 +120,7 @@ Modo `Adventure` já impede cavar e colocar. Largar itens vem **cancelado** por 
 ```go
 func bussola(s *server.Server) {
 	id := mcdata.ItemID(data.ItemCompass)
-	s.Hooks.Use = append(s.Hooks.Use, func(e *server.UseEvent) {
+	s.Hooks.Use.Add(server.Pass(func(e *server.UseEvent) {
 		if e.Item.ID != id || e.Hand != protocol.MainHand {
 			return
 		}
@@ -122,7 +130,7 @@ func bussola(s *server.Server) {
 			return
 		}
 		e.Player.Message(protocol.T("Clicou no ar."))
-	})
+	}))
 }
 ```
 
@@ -130,12 +138,12 @@ func bussola(s *server.Server) {
 
 ```go
 func chat(s *server.Server) {
-	s.Hooks.Chat = append(s.Hooks.Chat, func(e *server.ChatEvent) {
+	s.Hooks.Chat.Add(server.Pass(func(e *server.ChatEvent) {
 		e.Cancelled = true // entrego eu mesmo, só no mundo do autor
 		e.Player.World().Message(protocol.Join(
 			protocol.C("gray", "["), protocol.C("green", e.Player.Name()), protocol.C("gray", "] "),
 			protocol.T(e.Message)))
-	})
+	}))
 }
 ```
 

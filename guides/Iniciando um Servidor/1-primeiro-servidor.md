@@ -46,7 +46,9 @@ func setup(s *server.Server) error {
 - Todas as versões de cliente suportadas (importar `guilan` registra os codecs).
 - Moderação: `/setadmin`, `/setmod`, `/banir` etc. ([Salas, times e moderação](../Partidas%20e%20Rede/1-salas-times-moderacao.md)).
 - `/build` para admins ([Construção](../Mundos%20e%20Constru%C3%A7%C3%A3o/2-construcao.md)).
-- `/ajuda`, além de `/plugins` e `/version` (que listam plugins fictícios, só de enfeite).
+- `/ajuda`, além de `/plugins` (os plugins carregados) e `/version` (a versão do Guilan, com aviso de release nova, ou a de um plugin).
+
+Moderação e `/build` são desligados com `Config.NoModeration` e `Config.NoBuild`.
 
 ## O que se liga em `Config`
 

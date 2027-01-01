@@ -60,3 +60,35 @@ func TestRetriesAndSkipsUnchanged(t *testing.T) {
 		t.Fatal("puts:", f.puts)
 	}
 }
+
+type slow struct {
+	flaky
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (s *slow) Put(k string, v int) error {
+	s.entered <- struct{}{}
+	<-s.release
+	return s.flaky.Put(k, v)
+}
+
+// A load waits for the write under way, not for the rest of the batch.
+func TestLoadBetweenWrites(t *testing.T) {
+	db := &slow{flaky: flaky{saved: map[string]int{}}, entered: make(chan struct{}, 8), release: make(chan struct{})}
+	s := open[int](db, nil, time.Hour)
+	defer func() { close(db.release); s.Close() }()
+	for _, k := range []string{"a", "b", "c"} {
+		s.Save(k, 1)
+	}
+	<-db.entered
+	loaded := make(chan struct{})
+	go func() { s.Load("x"); close(loaded) }()
+	time.Sleep(50 * time.Millisecond) // let it queue for the lock
+	db.release <- struct{}{}
+	select {
+	case <-loaded:
+	case <-time.After(3 * time.Second):
+		t.Fatal("load waited for the whole batch")
+	}
+}

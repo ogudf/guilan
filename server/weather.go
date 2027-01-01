@@ -54,7 +54,7 @@ func (w *World) Weather() Weather {
 }
 
 // SetWeather changes the weather. With ticks, it lasts that long and then
-// clears, even under Rules.NoWeatherCycle; without, it stays until the cycle
+// clears, even without Rules.WeatherCycle; without, it stays until the cycle
 // turns it.
 func (w *World) SetWeather(to Weather, ticks ...int) {
 	s := &w.weather
@@ -83,6 +83,9 @@ func (w *World) Strike(at protocol.Vec3) {
 			p.Send(bolt)
 			seen = append(seen, p)
 		}
+	}
+	if w.redstoneOn() {
+		w.strikeRod(at.Add(protocol.Vec3{Y: -.5}).Block())
 	}
 	w.After(boltTicks, func() {
 		for _, p := range seen {
@@ -158,7 +161,7 @@ func (w *World) tickWeather() {
 		if s.until--; s.until == 0 {
 			w.SetWeather(Clear)
 		}
-	case !w.Rules.NoWeatherCycle:
+	case w.Rules.WeatherCycle:
 		if s.left == 0 {
 			s.left = duration(s.raining)
 		}

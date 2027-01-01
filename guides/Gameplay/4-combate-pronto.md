@@ -54,7 +54,7 @@ func setupCombatePronto(s *server.Server) error {
 	}
 	c := ligarCombate(s)
 	tablist.Attach(s, tablist.Options{}) // para se enxergarem
-	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) { e.GameMode = protocol.Survival })
+	s.Hooks.PreJoin.Add(server.Pass(func(e *server.JoinEvent) { e.GameMode = protocol.Survival }))
 	s.Commands.Register(server.Command{Name: "spawn", Run: func(cc *server.CommandContext) {
 		if p := cc.Player; p != nil {
 			if c.InCombat(p) {

@@ -36,15 +36,24 @@ type Manager struct {
 // that may refuse a dig or a drop.
 func Attach(srv *server.Server) *Manager {
 	m := &Manager{}
-	srv.Hooks.Broken = append(srv.Hooks.Broken, func(p *server.Player, pos protocol.BlockPos, state uint16) {
+	srv.Hooks.Broken.Default(server.Pass3(func(p *server.Player, pos protocol.BlockPos, state uint16) {
 		if p.GameMode() != protocol.Survival || m.Skip != nil && m.Skip(state) {
 			return
 		}
 		for _, it := range Loot(state, p.Inventory().HeldItem()) {
 			m.Drop(p.World(), pos.Center(), it)
 		}
-	})
-	srv.Hooks.Item = append(srv.Hooks.Item, m.throwKey)
+	}))
+	// What a circuit breaks: pistons, lost support, explosions.
+	srv.Hooks.BlockDrop.Default(server.Pass3(func(w *server.World, pos protocol.BlockPos, state uint16) {
+		if m.Skip != nil && m.Skip(state) {
+			return
+		}
+		for _, it := range Loot(state, protocol.ItemStack{}) {
+			m.Drop(w, pos.Center(), it)
+		}
+	}))
+	srv.Hooks.Item.Default(server.Pass(m.throwKey))
 	return m
 }
 
@@ -68,7 +77,8 @@ func (m *Manager) throwKey(e *server.ItemEvent) {
 		return
 	}
 	held := p.Inventory().HeldItem()
-	if held.Empty() {
+	// Manual worlds take no item entities: accepting would destroy the item.
+	if w := p.World(); w == nil || w.Manual || held.Empty() {
 		return
 	}
 	e.Cancelled = false

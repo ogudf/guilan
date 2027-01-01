@@ -4,7 +4,7 @@ O coração do motor: mundos, jogadores, entidades, inventário, comandos, event
 
 Cada `World` roda na própria goroutine a 20 ticks por segundo e é dono do que está nele. Um coordenador cuida de entradas e saídas, e tudo conversa por mensagens que não bloqueiam. Para tocar num jogador de fora, use `Player.Do`; para trabalho lento, `Async`.
 
-O jogo estende o comportamento preenchendo `Server.Hooks` no `Setup` (não altere depois). Jogadores virtuais, sem conexão, servem para bots.
+O jogo estende o comportamento registrando funções em `Server.Hooks` (ver [Hook](#hook)). Jogadores virtuais, sem conexão, servem para bots.
 
 O pacote não envia lista de jogadores, times nem scoreboard: isso é da interface do seu jogo, e um jogador precisa estar na lista antes de a entidade dele aparecer.
 
@@ -28,9 +28,9 @@ func roda() error {
 		return err
 	}
 
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		s.Broadcast(protocol.T(p.Name() + " entrou"))
-	})
+	}))
 	s.Commands.Register(server.Command{
 		Name:       "voar",
 		PlayerOnly: true,
@@ -80,11 +80,130 @@ func extras(p *server.Player, bar *server.BossBar) {
 }
 ```
 
+## Fome
+
+Ligada por padrão, com as regras do jogo: correr, nadar, pular, quebrar blocos, atacar, levar dano e regenerar dão exaustão; a cada 4 pontos cai a saturação e, sem ela, a comida. Barra cheia regenera a vida (mais rápido com saturação) e barra vazia tira vida. Nada gasta em criativo, espectador ou sala restrita.
+
+O servidor também termina a refeição: comidas (com seus efeitos), leite, mel, fruta do coro e fatias de bolo. Bolo não é comido em mundo `Protected`. Os efeitos das comidas seguem [Efeitos](#efeitos).
+
+Desligada por padrão: ligue no servidor inteiro com `Options.Hunger` ou num mundo com `World.Hunger`. Sem ela, a barra aparece cheia, nada é gasto e comer fica por conta do jogo; ao voltar a um mundo com fome o jogador recebe a barra que tinha. Mundos `Manual` não têm fome.
+
+```go
+func mundos(lobby, survival *server.World) {
+	survival.Hunger = true
+	survival.Rules.Starvation = server.StarveHard // morre de fome
+}
+```
+
+| Ajuste | Efeito |
+|---|---|
+| `Rules.Starvation` | `StarveNormal` (padrão, para em meio coração), `StarveEasy` (5 corações), `StarveHard` (mata), `StarveNever` |
+| `Rules.NoNaturalRegen` | barra cheia não cura |
+
+Eventos (em `server.Hooks` e, nos plugins, `OnEat` etc.). Todos aceitam `SetCancelled`:
+
+| Hook | Quando | O que dá para mudar |
+|---|---|---|
+| `Eat` | antes de a refeição terminar (`Cake` preenchido no bolo) | `Food`: nutrição, saturação, efeitos e sobra |
+| `FoodChange` | antes de as regras mudarem comida ou saturação | `Food`, `Saturation` |
+| `Exhaust` | antes de somar exaustão, com o motivo em `Reason` | `Amount` |
+| `Regen` | antes da regeneração natural | `Amount` |
+| `Starve` | antes do dano de fome | `Damage` |
+
+Para impedir que alguém comece a comer, cancele o `Use`. `SetFood`, `SetSaturation` e `SetHealth` não disparam eventos. `Food`, `Saturation` e `Exhaustion` leem os valores, para salvar no seu banco, e `AddExhaustion` cansa o jogador. Voltar à vida com `SetHealth` enche a barra.
+
+## Redstone
+
+Desligado por padrão. Ligue no servidor inteiro com `Options.Redstone` ou num mundo com `World.Redstone`. Mundos `Manual` não têm redstone.
+
+```go
+cfg := guilan.Config{Server: server.Options{Redstone: true}} // todos os mundos
+
+func mundos(redstone *server.World) {
+	redstone.Redstone = true // só este
+}
+```
+
+O motor segue o modelo do jogo (26.4): a ordem das atualizações de vizinho e de forma, os ticks agendados com prioridade, os eventos de bloco e o pistão em movimento. Circuitos que dependem disso (quase-conectividade, pulsos curtos, travas, ordem do fio) se comportam como no vanilla.
+
+- **Fontes**: alavanca, botões, placas de pressão, bloco de redstone, tocha (com queima), sensor de luz solar, observador, armadilha de fio e gancho, baú com armadilha, alvo, para-raios, trilho detector e sensores sculk.
+- **Circuito**: fio (em cruz ou ponto), repetidor e comparador.
+- **Acionados**: lâmpada, lâmpada de cobre, portas, alçapões, portões, pistões (quase-conectividade, slime e mel), bloco musical, sino, TNT, trilhos, estante (`_shelf`), dripleaf grande e, com o pacote [containers](../containers/), ejetor, liberador, fabricador e funil (travado por sinal).
+- **Com a mão**: alavancas, botões, repetidores, comparadores, sensor de luz, bloco musical, sino, fio, e portas, alçapões e portões de madeira. Não em mundo `Protected` nem como espectador.
+
+O que o circuito quebra vira item com o pacote [drops](../drops/).
+
+`World.SetBlock` age como o jogo: o bloco avisa os vizinhos na hora. Mudanças por `World.Blocks.SetBlock` (as ferramentas de construção) só são processadas no tick seguinte. Um mapa carregado fica como foi salvo até algo mudar perto; a força de saída dos comparadores não é salva.
+
+### O que ainda difere do jogo
+
+- Não há física de carrinho: o trilho detector percebe o carrinho, mas os trilhos motorizados e ativadores não agem sobre ele.
+- O ejetor só tem comportamento próprio para TNT, isqueiro, baldes, caixa de shulker, flechas, bolas de neve e ovos; o resto é cuspido como item.
+- Não há toca-discos, tela do atril (use `PulseLectern`), comandos em blocos de comando nem espaços desativados no fabricador.
+- O comparador não lê molduras, estantes, vasos, blocos de comando e estátuas: responda pelo `ComparatorSignal`.
+- O sculk só ouve colocar, quebrar, usar, pisar e projéteis; lã não abafa, ametista não ressoa e não há shrieker.
+- O minério de redstone apaga por um tempo sorteado, não por tick aleatório.
+
+Para o que o jogo não faz sozinho há `World.UpdateRedstone(pos)` (releia o que mudou sem ser um bloco), `World.PrimeTNT(pos)`, `World.Vibrate(pos, frequência)`, `World.PulseLectern(pos)` e `World.SetChestViewers(pos, n)`.
+
+| Hook | Quando | O que dá para mudar |
+|---|---|---|
+| `Redstone` | antes de um sinal mudar um bloco | `New`; cancelar mantém `Old` |
+| `Piston` | antes de o pistão estender ou recolher | cancelar segura o pistão |
+| `NoteBlock` | antes de o bloco musical tocar | `Instrument`, `Note` |
+| `RedstoneUse` | antes de o jogador usar alavanca, botão etc. | `New`; cancelar recusa |
+| `ComparatorSignal` | quando um comparador lê um bloco | `Found`, `Signal` |
+| `Dispense` | antes de ejetor, liberador ou fabricador agir | cancelar impede (ou faça você) |
+| `TNT` | antes de a TNT acender | `Fuse`; cancelar mantém o bloco |
+| `BlockDrop` | antes de o bloco quebrado pelo circuito virar item | devolver `false` impede o item |
+
+Nos plugins são `OnRedstone`, `OnPiston`, `OnNoteBlock`, `OnRedstoneUse`, `OnComparatorSignal`, `OnDispense`, `OnTNT` e `OnBlockDrop`.
+
+```go
+func eventos(s *server.Server) {
+	s.Hooks.Piston.Add(func(e *server.PistonEvent) bool {
+		e.Cancelled = e.World.Name() == "guilan:spawn"
+		return true
+	})
+	s.Hooks.ComparatorSignal.Add(func(e *server.ComparatorEvent) bool {
+		if mcdata.BlockName(e.World.Block(e.Pos)) == "gold_block" {
+			e.Found, e.Signal = true, 15
+		}
+		return true
+	})
+}
+```
+
+## Efeitos
+
+`Player.AddEffect` mostra o efeito no cliente e o servidor faz o que o cliente não faz sozinho. `ticks` 0 ou menos dura até ser removido, e morrer encerra todos.
+
+| Efeitos | O que acontece |
+|---|---|
+| `speed`, `slowness`, `haste`, `mining_fatigue`, `jump_boost`, `levitation`, `slow_falling`, `dolphins_grace`, `nausea`, `blindness`, `night_vision`, `darkness` | o próprio cliente aplica |
+| `poison`, `wither`, `freezing` | dano periódico (veneno não mata) |
+| `regeneration`, `instant_health`, `instant_damage` | cura ou dano; os instantâneos não ficam ativos |
+| `hunger`, `saturation` | mexem na barra de fome |
+| `absorption`, `health_boost` | vida extra |
+| `invisibility`, `glowing` | marcam a entidade para os outros jogadores |
+| `fire_resistance`, `resistance`, `strength`, `weakness`, `jump_boost`, `slow_falling` | regras de [combat](../combat/): fogo, dano, golpe e queda |
+| `infested`, `oozing`, `weaving`, `wind_charged` | peixes-prateados ao levar dano; slimes, teias (fora de área protegida) ou rajada de vento ao morrer |
+| `water_breathing`, `conduit_power`, `luck`, `bad_luck`, `bad_omen`, `hero_of_the_village` | o motor só mostra: não tem loot nem invasões, e o afogamento que as duas primeiras evitam é de [combat](../combat/README.md#blocos) |
+
+Em mundo `Manual` o servidor só mostra o efeito. Dois hooks (`OnEffect` e `OnEffectAction` nos plugins) permitem recusar:
+
+| Hook | Quando | O que dá para mudar |
+|---|---|---|
+| `Effect` | antes de o jogador receber um efeito (`AddEffect` devolve false se recusado) | nome, amplificador, duração e partículas |
+| `EffectAction` | antes de cada ação de um efeito ativo, como um dano de veneno | `Amount`; cancelar pula só aquela vez |
+
+Efeitos que só o cliente aplica não passam por `EffectAction`. A vida extra de `health_boost` só aparece em clientes anteriores à 1.20.5 e nas 1.20.5/1.20.6: nas mais novas o atributo ainda não é enviado.
+
 ## Conquistas
 
-Ligadas por padrão para clientes 1.12 ou mais novos (antes disso o jogo não as tem). Desligue no servidor inteiro com `Options.NoAdvancements` ou num mundo com `World.NoAdvancements`: a tela esvazia e nada é ganho ali. Quem completa uma é anunciado no chat com a tradução do próprio jogo (`chat.type.advancement.*`) e recebe a experiência dela.
+Desligadas por padrão. Ligue no servidor inteiro com `Options.Advancements` ou num mundo com `World.Advancements`; só clientes 1.12 ou mais novos as têm. Num mundo sem elas a tela fica vazia e nada é ganho. Quem completa uma é anunciado no chat com a tradução do próprio jogo (`chat.type.advancement.*`) e recebe a experiência dela.
 
-O servidor verifica sozinho o que consegue ver: itens no inventário, blocos colocados e mortes (de outros ou do jogador). Comer e beber quem termina é o jogo, que avisa com `Player.Consumed`. O resto (biomas, dimensões, domesticar, fabricar...) só é ganho com `Player.Grant` ou `Player.GrantAdvancement`.
+O servidor verifica sozinho o que consegue ver: itens no inventário, blocos colocados e mortes (de outros ou do jogador). Comida e leite o servidor termina e conta; poções, e toda refeição com a fome desligada, quem termina é o jogo, que avisa com `Player.Consumed`. O resto (biomas, dimensões, domesticar, fabricar...) só é ganho com `Player.Grant` ou `Player.GrantAdvancement`.
 
 O progresso é `AdvancementProgress`, uma linha por critério, que serve de modelo GORM para o seu PostgreSQL:
 
@@ -101,21 +220,21 @@ func guardaConquistas(s *server.Server, db *gorm.DB) error {
 	if err := db.AutoMigrate(&server.AdvancementProgress{}); err != nil {
 		return err
 	}
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		var rows []server.AdvancementProgress
 		if err := db.Where("player = ?", p.UUID().String()).Find(&rows).Error; err != nil {
 			s.Log().Error("conquistas", "erro", err)
 		}
 		p.LoadAdvancements(rows)
-	})
-	s.Hooks.Criterion = append(s.Hooks.Criterion, func(p *server.Player, row server.AdvancementProgress) {
+	}))
+	s.Hooks.Criterion.Add(server.Pass2(func(p *server.Player, row server.AdvancementProgress) {
 		p.Async(func(ctx context.Context) func() {
 			if err := db.WithContext(ctx).Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
 				s.Log().Error("conquistas", "erro", err)
 			}
 			return nil
 		})
-	})
+	}))
 	return nil
 }
 ```
@@ -124,15 +243,15 @@ func guardaConquistas(s *server.Server, db *gorm.DB) error {
 
 ## Luz, dia e chuva
 
-Cada mundo calcula a própria luz (céu e blocos), tem um dia de 20 minutos que começa ao meio-dia e um ciclo de chuva e tempestade, com raios. Tudo vem ligado, e cada mundo desliga o que quiser em `Rules`:
+Cada mundo calcula a própria luz (céu e blocos), tem um dia de 20 minutos que começa ao meio-dia e um ciclo de chuva e tempestade, com raios. A luz vem calculada; o sol e o clima ficam parados até o mundo ligar os ciclos em `Rules`:
 
 ```go
 import "github.com/ogudf/guilan/server"
 
 // no Setup, ou na goroutine do mundo
 func lobbyParado(w *server.World) {
-	w.Rules.NoDayCycle = true     // o sol para
-	w.Rules.NoWeatherCycle = true // o tempo não muda sozinho
+	w.Rules.DayCycle = true     // o sol anda
+	w.Rules.WeatherCycle = true // o tempo muda sozinho
 	w.Rules.FullBright = true     // sem cálculo de luz: tudo claro
 
 	w.SetTime(server.Midnight) // o jogo continua podendo mudar a hora
@@ -209,6 +328,25 @@ const (
 ```
 
 Lisa ou com 6, 10, 12 ou 20 divisões.
+
+#### BlockContactEvent
+
+```go
+type BlockContactEvent struct {
+	Cancel
+	Entity    *Entity
+	Pos       protocol.BlockPos
+	State     uint16
+	Damage    float32
+	Kind      items.DamageSource
+	Fire      int
+	Effect    string
+	Amplifier int8
+	Ticks     int32
+}
+```
+
+Bloco prestes a agir em quem encosta nele; cancele para poupar a entidade desta vez, ou mude o que acontece. `Damage` é antes da armadura (0 = nenhum), `Fire` são os ticks em chamas e `Effect`, com `Amplifier` e `Ticks`, é o efeito de poção dado a um jogador ("" = nenhum).
 
 #### BossBar
 
@@ -351,6 +489,146 @@ type DamageEvent struct {
 ```
 
 Dano prestes a ser aplicado; cancele ou mude `Amount`. `Source` pode ser nil.
+
+#### EatEvent
+
+```go
+type EatEvent struct {
+	Cancel
+	Player *Player
+	Item   protocol.ItemStack
+	Hand   protocol.Hand
+	Food   items.FoodStats
+	Cake   *protocol.BlockPos
+}
+```
+
+Refeição prestes a terminar; cancele para manter o item ou mude `Food`. No bolo, `Item` vem vazio e `Cake` diz onde ele está.
+
+#### EffectActionEvent
+
+```go
+type EffectActionEvent struct {
+	Cancel
+	Player *Player
+	Name   string
+	Level  int // 1 = I
+	Amount float32
+}
+```
+
+Um efeito ativo prestes a agir; cancele para pular essa vez. O sentido de `Amount` depende do efeito (dano, cura, comida, vida extra, nível, quantidade de criaturas).
+
+#### EffectEvent
+
+```go
+type EffectEvent struct {
+	Cancel
+	Player    *Player
+	Name      string
+	Amplifier int8
+	Ticks     int32
+	Particles bool
+}
+```
+
+Efeito prestes a ser dado; cancele para recusar.
+
+#### ComparatorEvent
+
+```go
+type ComparatorEvent struct {
+	Cancel
+	World  *World
+	Pos    protocol.BlockPos
+	Signal int
+	Found  bool
+}
+```
+
+Um comparador lendo o bloco em `Pos`; responda com `Found` e `Signal` (0 a 15).
+
+#### NoteEvent
+
+```go
+type NoteEvent struct {
+	Cancel
+	World      *World
+	Pos        protocol.BlockPos
+	Instrument string
+	Note       int
+}
+```
+
+Um bloco musical prestes a tocar; `Note` vai de 0 a 24.
+
+#### DispenseEvent
+
+```go
+type DispenseEvent struct {
+	Cancel
+	World  *World
+	Pos    protocol.BlockPos
+	Block  string
+	Facing protocol.Face
+}
+```
+
+Um ejetor, liberador ou fabricador (`Block`) prestes a agir para o lado `Facing`.
+
+#### TNTEvent
+
+```go
+type TNTEvent struct {
+	Cancel
+	World *World
+	Pos   protocol.BlockPos
+	Fuse  int
+}
+```
+
+TNT prestes a acender; `Fuse` em ticks.
+
+#### PistonEvent
+
+```go
+type PistonEvent struct {
+	Cancel
+	World          *World
+	Pos            protocol.BlockPos
+	Facing         protocol.Face
+	Extend, Sticky bool
+	Blocks, Broken []protocol.BlockPos
+}
+```
+
+Um pistão prestes a se mover; `Blocks` são os que vão junto, do mais perto ao mais longe.
+
+#### RedstoneEvent
+
+```go
+type RedstoneEvent struct {
+	Cancel
+	World    *World
+	Pos      protocol.BlockPos
+	Old, New uint16
+}
+```
+
+Um sinal prestes a mudar um bloco (lâmpada, porta, fio, placa); cancele para manter `Old`.
+
+#### RedstoneUseEvent
+
+```go
+type RedstoneUseEvent struct {
+	Cancel
+	Player     *Player
+	Pos        protocol.BlockPos
+	State, New uint16
+}
+```
+
+Um jogador prestes a mudar com a mão uma alavanca, botão, repetidor, porta etc.; cancele para recusar.
 
 #### DigEvent
 
@@ -517,48 +795,152 @@ type Event struct {
 
 Algo que observadores (log, ponte Discord, console) acompanham. `Channel`: "global", "room", "team", "spectator" ou ""; `Player` "" para eventos de sistema.
 
+#### ExhaustEvent
+
+```go
+type ExhaustEvent struct {
+	Cancel
+	Player *Player
+	Amount float32
+	Reason ExhaustReason
+}
+```
+
+Exaustão prestes a ser somada; cancele ou mude `Amount`.
+
+#### ExhaustReason
+
+```go
+type ExhaustReason uint8
+```
+
+O que cansou o jogador.
+
+```go
+const (
+	ExhaustSprint ExhaustReason = iota
+	ExhaustSwim
+	ExhaustJump
+	ExhaustMine
+	ExhaustAttack
+	ExhaustHurt
+	ExhaustRegen
+	ExhaustEffect
+	ExhaustOther
+)
+```
+
+Motivos: correr, nadar, pular, quebrar bloco, atacar, levar dano, regenerar, o efeito `hunger` e `AddExhaustion`.
+
+#### FoodCause
+
+```go
+type FoodCause uint8
+```
+
+Por que a barra está mudando.
+
+```go
+const (
+	FoodExhausted FoodCause = iota
+	FoodEaten
+	FoodSaturationEffect
+)
+```
+
+Exaustão, refeição ou o efeito `saturation`.
+
+#### FoodChangeEvent
+
+```go
+type FoodChangeEvent struct {
+	Cancel
+	Player     *Player
+	Food       int32
+	Saturation float32
+	Cause      FoodCause
+}
+```
+
+Mudança de comida ou saturação pelas regras (não por `SetFood` nem `SetSaturation`). `Food` e `Saturation` são os novos valores; mude-os ou cancele para manter os atuais.
+
+#### Hook
+
+```go
+type Hook[F any] struct{ /* ... */ }
+
+func (h *Hook[F]) Add(fn F, at ...Priority) (remove func())
+func (h *Hook[F]) Always(fn F)
+func (h *Hook[F]) AlwaysFirst(fn F)
+func (h *Hook[F]) Default(fn F)
+func (h *Hook[F]) All() []F
+func (h *Hook[F]) Run(call func(F) bool) bool
+```
+
+As funções de um ponto de extensão. Cada uma devolve `true` para seguir e `false` para parar: as seguintes não rodam e o que o gancho trata é recusado (evento cancelado, clique tratado). A ordem é:
+
+1. as de `Always`, que o jogo não pula (salvar dados, anticheat, login);
+2. as de `Add`, plugins incluídos, de `Max` a `Lowest` (o padrão) e, no mesmo nível, a última registrada primeiro;
+3. as de `Default`, o comportamento do motor (dano do combate, baús, drops).
+
+`Add` vale a qualquer momento e devolve a função que o desfaz.
+
 #### Hooks
 
 ```go
 type Hooks struct {
-	PreJoin []func(*JoinEvent)
-	Join    []func(*Player)
-	Quit    []func(*Player)
-	Inbound []func(*Player, protocol.Packet) bool
-	EnterWorld []func(*Player, *World)
-	LeaveWorld []func(*Player, *World)
-	Packet     []func(*Player, protocol.Packet) bool
-	Activity []func(*Player)
-	Listed     []func(viewer, other *Player) bool
-	Move       []func(*MoveEvent)
-	Teleport   []func(*Player, protocol.Location)
-	Velocity   []func(*Player, protocol.Vec3)
-	Attack     []func(*InteractEvent)
-	Interact   []func(*InteractEvent)
-	Swing      []func(*Player, protocol.Hand)
-	Stab       []func(*Player)
-	Dig        []func(*DigEvent)
-	Broken     []func(p *Player, pos protocol.BlockPos, state uint16)
-	Place      []func(*PlaceEvent)
-	Use        []func(*UseEvent)
-	ReleaseUse []func(*Player)
-	HeldSlot   []func(*Player, int)
-	Action     []func(*Player, protocol.ActionKind)
-	Item       []func(*ItemEvent)
-	Chat       []func(*ChatEvent)
-	Command    []func(*CommandEvent)
-	Click []func(*Player, *protocol.ClickWindow) bool
-	Closed        []func(*Player, byte)
-	ClientCommand []func(*Player, int32)
-	SkinChanged   []func(*Player)
-	Tick          []func(*World)
-	WorldRemoved []func(*World)
-	CanSee []func(viewer *Player, target *Entity) bool
-	WorldPanic []func(*World, any)
+	PreJoin Hook[func(*JoinEvent) bool]
+	Join    Hook[func(*Player) bool]
+	Quit    Hook[func(*Player) bool]
+	Inbound Hook[func(*Player, protocol.Packet) bool]
+	EnterWorld Hook[func(*Player, *World) bool]
+	LeaveWorld Hook[func(*Player, *World) bool]
+	Packet     Hook[func(*Player, protocol.Packet) bool]
+	Activity Hook[func(*Player) bool]
+	Listed     Hook[func(viewer, other *Player) bool]
+	Move       Hook[func(*MoveEvent) bool]
+	Redstone         Hook[func(*RedstoneEvent) bool]
+	Piston           Hook[func(*PistonEvent) bool]
+	NoteBlock        Hook[func(*NoteEvent) bool]
+	RedstoneUse      Hook[func(*RedstoneUseEvent) bool]
+	ComparatorSignal Hook[func(*ComparatorEvent) bool]
+	Dispense         Hook[func(*DispenseEvent) bool]
+	TNT              Hook[func(*TNTEvent) bool]
+	BlockDrop        Hook[func(*World, protocol.BlockPos, uint16) bool]
+	Teleport   Hook[func(*Player, protocol.Location) bool]
+	Velocity   Hook[func(*Player, protocol.Vec3) bool]
+	Attack     Hook[func(*InteractEvent) bool]
+	Interact   Hook[func(*InteractEvent) bool]
+	Swing      Hook[func(*Player, protocol.Hand) bool]
+	Stab       Hook[func(*Player) bool]
+	Dig        Hook[func(*DigEvent) bool]
+	Broken     Hook[func(p *Player, pos protocol.BlockPos, state uint16) bool]
+	Place      Hook[func(*PlaceEvent) bool]
+	Use        Hook[func(*UseEvent) bool]
+	ReleaseUse Hook[func(*Player) bool]
+	HeldSlot   Hook[func(*Player, int) bool]
+	Action     Hook[func(*Player, protocol.ActionKind) bool]
+	Item       Hook[func(*ItemEvent) bool]
+	Chat       Hook[func(*ChatEvent) bool]
+	Command    Hook[func(*CommandEvent) bool]
+	Click Hook[func(*Player, *protocol.ClickWindow) bool]
+	Closed        Hook[func(*Player, byte) bool]
+	ClientCommand Hook[func(*Player, int32) bool]
+	SkinChanged   Hook[func(*Player) bool]
+	Tick          Hook[func(*World) bool]
+	WorldRemoved Hook[func(*World) bool]
+	CanSee Hook[func(viewer *Player, target *Entity) bool]
+	WorldPanic Hook[func(*World, any) bool]
+	Eat        Hook[func(*EatEvent) bool]
+	FoodChange Hook[func(*FoodChangeEvent) bool]
+	Exhaust    Hook[func(*ExhaustEvent) bool]
+	Regen      Hook[func(*RegenEvent) bool]
+	Starve     Hook[func(*StarveEvent) bool]
+	BlockContact Hook[func(*BlockContactEvent) bool]
 }
 ```
 
-Pontos de extensão. Preencha antes de `Start`; depois são lidos em concorrência. `Join`/`PreJoin` rodam no coordenador (`Join` antes do primeiro mundo); `Inbound` na thread do grupo do jogador, antes da fila do mundo (false descarta; use só métodos seguros); os demais na goroutine do mundo. `Packet` false descarta; `Activity` indica que o jogador fez algo; `Listed` esconde das sugestões; `Click` true = tratado, senão o inventário é restaurado; `CanSee` precisa que todos devolvam true; `WorldPanic` roda após panic.
+Pontos de extensão. Cada um é um [Hook](#hook): registre com `Add`, e a função devolve `true` para seguir ou `false` para parar. `Join`/`PreJoin` rodam no coordenador (`Join` antes do primeiro mundo); `Inbound` na thread do grupo do jogador, antes da fila do mundo (false descarta; use só métodos seguros); os demais na goroutine do mundo. `Packet` false descarta; `Activity` indica que o jogador fez algo; `Listed` esconde das sugestões; `Click` false = tratado, senão o inventário é restaurado; `CanSee` false esconde a entidade; `WorldPanic` roda após panic. `Eat`, `FoodChange`, `Exhaust`, `Regen` e `Starve` são da [fome](#fome): devolver false cancela. `BlockContact` roda antes de um bloco machucar, queimar ou dar efeito (publicado por [combat](../combat/README.md#blocos)).
 
 #### InteractEvent
 
@@ -653,6 +1035,7 @@ Movimento do cliente; cancelar puxa o jogador de volta.
 ```go
 type Options struct {
 	HideSample   bool
+	Redstone     bool // liga o redstone em todos os mundos
 	MaxPlayers   func() int
 	ViewDistance int
 	IsOp         func(name string) bool
@@ -665,10 +1048,11 @@ type Options struct {
 	Claim func(name string) (release func(), ok bool)
 	EntityIDs *atomic.Int32
 	Route func(*Player) (*Server, Passport)
+	Hunger bool
 }
 ```
 
-Configuração do `Server`. `HideSample` (sem nicks no ping), `MaxPlayers` (0/nil = ilimitado), `ViewDistance` (padrão 8), `IsOp`, `Refuse` (motivo para recusar, "" = pode; não bloqueie), `Threads`, `Log`, `ReservedNames`, `IdleKick` (0 = nunca), `PackTimeout` (0 = 2 min), `Claim` (reserva o nick fora deste servidor), `EntityIDs` (compartilhado entre servidores), `Route` (outro servidor assume o jogador com um `Passport`).
+Configuração do `Server`. `HideSample` (sem nicks no ping), `MaxPlayers` (0/nil = ilimitado), `ViewDistance` (padrão 8), `IsOp`, `Refuse` (motivo para recusar, "" = pode; não bloqueie), `Threads`, `Log`, `ReservedNames`, `IdleKick` (0 = nunca), `PackTimeout` (0 = 2 min), `Claim` (reserva o nick fora deste servidor), `EntityIDs` (compartilhado entre servidores), `Route` (outro servidor assume o jogador com um `Passport`), `Hunger` (liga a [fome](#fome)), `Advancements` (liga as [conquistas](#conquistas)).
 
 #### Passport
 
@@ -741,10 +1125,14 @@ type Player struct {
 
 Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (e os da `Entity` embutida) são da goroutine do mundo atual. De fora, use `Do`.
 
+- `func (p *Player) Absorption() float32`  
+  Vida extra das maçãs douradas, em meios corações.
 - `func (p *Player) ActionBar(t protocol.Text)`  
   Texto acima da hotbar (qualquer goroutine).
-- `func (p *Player) AddEffect(name string, amplifier int8, ticks int32, particles bool)`  
-  Efeito de poção por nome, por `ticks`.
+- `func (p *Player) AddEffect(name string, amplifier int8, ticks int32, particles bool) bool`  
+  Efeito de poção por nome, por `ticks`; false se um hook recusou. Ver [Efeitos](#efeitos).
+- `func (p *Player) AddExhaustion(amount float32)`  
+  Cansa o jogador, se a [fome](#fome) vale para ele agora.
 - `func (p *Player) AddExperience(n int)`  
   Dá (ou tira, com `n` < 0) pontos e mostra a barra. Não use se o jogo envia o próprio `SetExperience`.
 - `func (p *Player) Address() (host string, port uint16)`  
@@ -771,6 +1159,8 @@ Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (
   Roda `fn` na goroutine do mundo dono do jogador, seguindo trocas de mundo. Antes do primeiro mundo fica retido; se saiu, é descartado. Qualquer goroutine.
 - `func (p *Player) Effect(name string) (int8, bool)`  
   Amplificador de um efeito ativo.
+- `func (p *Player) Exhaustion() float32`  
+  Exaustão acumulada; a cada 4 custa um ponto.
 - `func (p *Player) Experience() (total, level int)`  
   Total de pontos e nível.
 - `func (p *Player) Eye() protocol.Vec3`  
@@ -779,12 +1169,16 @@ Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (
   Implementa `mcnet.Receiver`.
 - `func (p *Player) Flying() bool`  
   Está voando.
+- `func (p *Player) Food() int32`  
+  Barra de fome, de 0 a 20.
 - `func (p *Player) GameMode() protocol.GameMode`  
   Modo de jogo (qualquer goroutine).
 - `func (p *Player) HasMoved() bool`  
   O cliente já mandou movimento após o primeiro teleporte.
 - `func (p *Player) Health() float32`  
   Vida (0-20).
+- `func (p *Player) HungerEnabled() bool`  
+  Se a [fome](#fome) vale no mundo do jogador.
 - `func (p *Player) ID() protocol.UUID`  
   UUID da conta (qualquer goroutine). O de entidade é `EntityID`.
 - `func (p *Player) IP() string`  
@@ -845,6 +1239,8 @@ Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (
   Está no estado de sala de login.
 - `func (p *Player) Resumed() bool`  
   Entregue por outro servidor já logado (qualquer goroutine).
+- `func (p *Player) Saturation() float32`  
+  Reserva escondida, gasta antes da comida; no máximo `Food`.
 - `func (p *Player) Sees(e *Entity) bool`  
   Informa se a entidade está criada neste cliente.
 - `func (p *Player) Send(pk protocol.Packet)`  
@@ -871,6 +1267,8 @@ Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (
   Implementa `mcnet.Receiver`.
 - `func (p *Player) SetRestricted(on bool, allowed ...string)`  
   Congela e esconde o jogador; só os comandos permitidos funcionam.
+- `func (p *Player) SetSaturation(s float32)`  
+  Muda a saturação, sem eventos.
 - `func (p *Player) SetSkin(props []protocol.Property)`  
   Troca as texturas assinadas e atualiza todos, mantendo posição e inventário. Os hooks `SkinChanged` atualizam o Tab.
 - `func (p *Player) SetValue(key, value any)`  
@@ -883,6 +1281,8 @@ Jogador online. Métodos marcados "qualquer goroutine" são seguros; os demais (
   Interrompe comer, mirar ou bloquear.
 - `func (p *Player) SyncInventory()`  
   Reenvia o inventário.
+- `func (p *Player) TriggerEffect(name string, amount float32) (float32, bool)`  
+  Passa a ação de um efeito ativo pelos hooks; false sem o efeito ou se recusada.
 - `func (p *Player) Teleport(w *World, loc protocol.Location)`  
   Move o jogador, até para outro mundo (`w` nil = atual). A troca ocorre logo após o handler.
 - `func (p *Player) Title(title, sub protocol.Text, fadeIn, stay, fadeOut int32)`  
@@ -919,6 +1319,39 @@ type PlayerInfo struct {
 
 Jogador online para painéis; `Info` vem de `Player.SetInfo`.
 
+#### Priority
+
+```go
+type Priority int
+
+const (
+	Lowest Priority = iota // o padrão
+	VeryLow
+	Low
+	BelowNormal
+	Normal
+	AboveNormal
+	High
+	VeryHigh
+	Highest
+	Max
+)
+```
+
+Os 10 níveis de um [Hook](#hook): o mais alto roda primeiro.
+
+#### RegenEvent
+
+```go
+type RegenEvent struct {
+	Cancel
+	Player *Player
+	Amount float32
+}
+```
+
+Regeneração natural prestes a curar; cancele ou mude `Amount`.
+
 #### Rules
 
 ```go
@@ -927,13 +1360,15 @@ type Rules struct {
 	OnVoid func(*Player)
 	Protected bool
 	Regen int
+	NoNaturalRegen bool
+	Starvation Starvation
 	FullBright bool
-	NoDayCycle bool
-	NoWeatherCycle bool
+	DayCycle bool
+	WeatherCycle bool
 }
 ```
 
-Limites de um mundo (zero mantém o padrão): `Void` (altura de queda no vazio, 0 = -64), `OnVoid` (decide o que acontece; senão volta ao spawn), `Protected` (sem quebrar/colocar, até em criativo), `Regen` (meio coração a cada N ticks), `FullBright` (chunks com luz total), `NoDayCycle` (sol parado), `NoWeatherCycle` (tempo não muda sozinho).
+Limites de um mundo (zero mantém o padrão): `Void` (altura de queda no vazio, 0 = -64), `OnVoid` (decide o que acontece; senão volta ao spawn), `Protected` (sem quebrar/colocar, até em criativo), `Regen` (meio coração a cada N ticks), `NoNaturalRegen` e `Starvation` (ver [Fome](#fome)), `FullBright` (chunks com luz total), `DayCycle` (o sol anda), `WeatherCycle` (o tempo muda sozinho).
 
 #### Server
 
@@ -1016,6 +1451,37 @@ type Snapshot struct {
 
 Cópia do estado do servidor; `TPS` é o do mundo mais lento.
 
+#### Starvation
+
+```go
+type Starvation uint8
+```
+
+Até onde a barra vazia tira vida, como as dificuldades do jogo.
+
+```go
+const (
+	StarveNormal Starvation = iota
+	StarveEasy
+	StarveHard
+	StarveNever
+)
+```
+
+Para em meio coração (padrão), em 5 corações, mata, ou nunca tira vida.
+
+#### StarveEvent
+
+```go
+type StarveEvent struct {
+	Cancel
+	Player *Player
+	Damage float32
+}
+```
+
+Dano de fome prestes a ser aplicado; cancele ou mude `Damage`.
+
 #### UseEvent
 
 ```go
@@ -1039,15 +1505,25 @@ type World struct {
 	Value  any
 	TrackRange float64
 	Manual bool
-	NoLocatorBar bool
+	LocatorBar bool
+	Hunger bool
+	Redstone bool
 	Rules Rules
 }
 ```
 
-Um mundo com goroutine própria. Exceto `Name`, `Server` e `Post`, os métodos rodam nela. `Blocks` são os blocos, `Value` é livre; `TrackRange` limita a distância de envio de entidades (0 = até onde há chunks); `Manual` desliga a replicação (quem opera o mundo envia tudo); `NoLocatorBar` esconde os outros da barra localizadora; `Rules` são os limites.
+Um mundo com goroutine própria. Exceto `Name`, `Server` e `Post`, os métodos rodam nela. `Blocks` são os blocos, `Value` é livre; `TrackRange` limita a distância de envio de entidades (0 = até onde há chunks); `Manual` desliga a replicação (quem opera o mundo envia tudo); `LocatorBar` mostra os outros na barra localizadora; `Hunger` liga a [fome](#fome) neste mundo; `Redstone` liga o [redstone](#redstone) nele; `UpdateRedstone(pos)` faz os blocos em volta relerem a energia; `Rules` são os limites.
 
 - `func (w *World) After(ticks int, fn func()) (cancel func())`  
   Roda `fn` após `ticks`.
+- `func (w *World) PrimeTNT(p protocol.BlockPos) bool`  
+  Acende TNT em `p`; `false` se um hook recusou.
+- `func (w *World) Vibrate(pos protocol.BlockPos, frequency int)`  
+  Faz os sensores sculk ouvirem um evento (frequência 1 a 15).
+- `func (w *World) PulseLectern(p protocol.BlockPos)`  
+  Pulso de página virada no atril.
+- `func (w *World) SetChestViewers(p protocol.BlockPos, n int)`  
+  Quantos olham o baú com armadilha.
 - `func (w *World) Age() int64`  
   Ticks rodados.
 - `func (w *World) Block(p protocol.BlockPos) uint16`  
@@ -1095,7 +1571,7 @@ Um mundo com goroutine própria. Exceto `Name`, `Server` e `Post`, os métodos r
 - `func (w *World) Server() *Server`  
   Servidor dono.
 - `func (w *World) SetWeather(to Weather, ticks ...int)`  
-  Muda o tempo. Com `ticks`, dura isso e depois limpa, mesmo com `NoWeatherCycle`.
+  Muda o tempo. Com `ticks`, dura isso e depois limpa, mesmo sem `WeatherCycle`.
 - `func (w *World) Weather() Weather`  
   Tempo atual: `Clear`, `Rain` ou `Thunder`.
 - `func (w *World) Strike(at protocol.Vec3)`  
@@ -1140,6 +1616,8 @@ Estado de um mundo, atualizado duas vezes por segundo; `TickTime` é o trabalho 
 
 ### Funções
 
+- `func Pass[A any](fn func(A)) func(A) bool` (e `Pass2`, `Pass3`)  
+  Adapta uma função sem retorno para um [Hook](#hook): ela nunca para a fila.
 - `func Console(ctx context.Context, current func() *Server, in io.Reader, out io.Writer)`  
   Terminal do servidor: cada linha de `in` é um comando, respostas em `out`. Retorna em "parar"/"stop" ou quando `ctx` acaba; fim da entrada só para de ler. `current` pode devolver nil com o servidor desligado.
 - `func SameItem(a, b protocol.ItemStack) bool`  

@@ -18,7 +18,7 @@ const (
 // spectators.
 func (w *World) onLocator(v, o *Player) bool {
 	e := o.Entity
-	if o == v || w.NoLocatorBar || v.restricted || o.restricted || o.sneaking ||
+	if o == v || !w.LocatorBar || v.restricted || o.restricted || o.sneaking ||
 		e.meta.Flags&protocol.FlagInvisible != 0 || e.hidden[v.eid()] {
 		return false
 	}
@@ -28,10 +28,8 @@ func (w *World) onLocator(v, o *Player) bool {
 	if e.VisibleTo != nil && !e.VisibleTo(v) {
 		return false
 	}
-	for _, h := range w.s.Hooks.CanSee {
-		if !h(v, e) {
-			return false
-		}
+	if !w.s.Hooks.CanSee.Run(func(h func(*Player, *Entity) bool) bool { return h(v, e) }) {
+		return false
 	}
 	return true
 }

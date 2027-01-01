@@ -20,7 +20,7 @@ func TestIdleKick(t *testing.T) {
 		Setup: func(s *server.Server) error {
 			// At join: exempting after the spawn would race the idle time,
 			// which a slow (-race) spawn outlasts.
-			s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) { p.SetIdleExempt(p.Name() == "Protegido") })
+			s.Hooks.Join.Add(server.Pass(func(p *server.Player) { p.SetIdleExempt(p.Name() == "Protegido") }))
 			_, err := s.NewWorld("spawn", world.NewFlat(4, 64))
 			return err
 		}})
@@ -67,9 +67,9 @@ func TestRequirePack(t *testing.T) {
 			h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0",
 				Server: server.Options{PackTimeout: timeout},
 				Setup: func(s *server.Server) error {
-					s.Hooks.EnterWorld = append(s.Hooks.EnterWorld, func(p *server.Player, _ *server.World) {
+					s.Hooks.EnterWorld.Add(server.Pass2(func(p *server.Player, _ *server.World) {
 						p.RequirePack(protocol.ResourcePack{URL: "http://localhost/p.zip"}, protocol.T("sem pack"))
-					})
+					}))
 					_, err := s.NewWorld("spawn", world.NewFlat(32, 64))
 					return err
 				}})

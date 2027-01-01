@@ -26,6 +26,10 @@ func (w *World) arrive(p *Player, loc protocol.Location, join bool) {
 	p.loc, p.sent, p.anchor = loc, loc, loc
 	p.vel = protocol.Vec3{}
 	p.using, p.meta.HandState = false, 0
+	p.hunger.meal = meal{}
+	if !w.Manual {
+		p.switchHunger()
+	}
 	switch {
 	case w.Manual:
 		p.stale = true
@@ -49,9 +53,7 @@ func (w *World) arrive(p *Player, loc protocol.Location, join bool) {
 		w.quit(p)
 		return
 	}
-	for _, h := range w.s.Hooks.EnterWorld {
-		w.actor.guard(func() { h(p, w) }, w.panicked)
-	}
+	tell2(&w.s.Hooks.EnterWorld, p, w, func(f func()) { w.actor.guard(f, w.panicked) })
 }
 
 // sendState sends everything a client needs after join or respawn.
@@ -66,7 +68,10 @@ func (p *Player) sendState() {
 	p.Send(w.timeUpdate())
 	p.sendWeather()
 	p.sendAbilities()
-	p.Send(&protocol.UpdateHealth{Health: p.health, Food: p.food, Saturation: 5})
+	if p.healthBoost != 0 {
+		p.sendMaxHealth()
+	}
+	p.sendHealth()
 	p.Send(&protocol.HeldItemChange{Slot: int8(p.inv.held)})
 	p.SyncInventory()
 	if p.xp > 0 { // games that draw the bar themselves never have any
@@ -103,9 +108,7 @@ func (p *Player) Teleport(w *World, loc protocol.Location) {
 	p.loc, p.anchor = loc, loc
 	p.updateChunks()
 	p.sendPosition(loc)
-	for _, h := range p.s.Hooks.Teleport {
-		h(p, loc)
-	}
+	tell2(&p.s.Hooks.Teleport, p, loc, nil)
 }
 
 // Transfer is Teleport callable from any goroutine.
@@ -205,9 +208,7 @@ func (p *Player) SetSkin(props []protocol.Property) {
 	for _, v := range w.players {
 		v.unsee(p.Entity) // respawned by the next sync
 	}
-	for _, h := range p.s.Hooks.SkinChanged {
-		h(p)
-	}
+	tell(&p.s.Hooks.SkinChanged, p, nil)
 	for _, e := range p.viewing {
 		p.unsee(e)
 	}
@@ -224,14 +225,29 @@ func (p *Player) Health() float32 { return p.health }
 
 // SetHealth updates the health bar. At 0 the client shows the death screen.
 func (p *Player) SetHealth(h float32) {
-	p.health = max(0, min(20, h))
-	p.Send(&protocol.UpdateHealth{Health: p.health, Food: p.food, Saturation: 5})
+	was := p.health
+	p.health = max(0, min(p.maxHealth(), h))
+	switch {
+	case was <= 0 && p.health > 0: // back to life, as a vanilla respawn
+		p.resetHunger()
+		if _, ok := p.effects[mcdata.EffectID("absorption")]; !ok {
+			p.setAbsorption(0)
+		}
+	case p.health <= 0:
+		p.stopUsing()
+		if was > 0 { // death ends every effect, as in vanilla
+			p.deathEffects()
+			p.ClearEffects()
+		}
+	}
+	p.sendHealth()
 	p.UpdateMeta(func(m *protocol.Metadata) { m.Health = p.health })
 }
 
 // SetFood sets the hunger bar (sprinting needs more than 6).
 func (p *Player) SetFood(f int32) {
-	p.food = max(0, min(20, f))
+	p.food = max(0, min(maxFood, f))
+	p.hunger.saturation = min(p.hunger.saturation, float32(p.food))
 	p.SetHealth(p.health)
 }
 
@@ -264,24 +280,16 @@ func (p *Player) sendAbilities() {
 		Flying: p.Flying(), AllowFlying: p.CanFly(), InstantBreak: m == protocol.Creative, FlySpeed: 0.05, WalkSpeed: 0.1})
 }
 
-// AddEffect applies a potion effect by name for ticks.
-func (p *Player) AddEffect(name string, amplifier int8, ticks int32, particles bool) {
-	id := mcdata.EffectID(name)
-	flags := int8(4) // icon
-	if particles {
-		flags |= 2
-	}
-	p.effects[id] = &effect{amplifier, ticks, flags}
-	p.Send(&protocol.EntityEffect{EntityID: p.eid(), Effect: id, Amplifier: amplifier, Ticks: ticks, Flags: flags})
-}
-
 // RemoveEffect ends an effect.
 func (p *Player) RemoveEffect(name string) { p.removeEffect(mcdata.EffectID(name)) }
 
 func (p *Player) removeEffect(id int8) {
 	if _, ok := p.effects[id]; ok {
+		e := p.effects[id]
 		delete(p.effects, id)
+		p.endEffect(mcdata.EffectName(id), e)
 		p.Send(&protocol.RemoveEntityEffect{EntityID: p.eid(), Effect: id})
+		p.clampHealth()
 	}
 }
 

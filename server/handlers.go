@@ -65,14 +65,19 @@ func (p *Player) tick() {
 		p.useTicks++
 	}
 	p.tickRules()
-	p.checkInventory()
+	p.tickHunger()
 	if !w.Manual {
+		p.checkInventory() // a manual world runs its own game
 		p.unstick()
 	}
 	if p.ticks%10 == 0 {
 		p.sendFakes(nil)
 	}
 	for id, e := range p.effects {
+		p.tickEffect(id, e)
+		if p.effects[id] != e {
+			continue // it ended meanwhile
+		}
 		if e.ticks > 0 {
 			if e.ticks--; e.ticks == 0 {
 				p.removeEffect(id)
@@ -87,10 +92,8 @@ func (p *Player) handle(pk protocol.Packet) {
 	if v, ok := pk.(*protocol.ResourcePackStatus); ok {
 		p.packStatus(v) // before the hooks: no game can skip it
 	}
-	for _, h := range p.s.Hooks.Packet {
-		if !h(p, pk) {
-			return
-		}
+	if !p.s.Hooks.Packet.Run(func(h func(*Player, protocol.Packet) bool) bool { return h(p, pk) }) {
+		return
 	}
 	if p.Entity.world.Manual {
 		switch pk.(type) {
@@ -146,9 +149,7 @@ func (p *Player) handle(pk protocol.Packet) {
 			anim = 3
 		}
 		p.Entity.world.SendViewers(p.Entity, &protocol.Animation{EntityID: p.eid(), Kind: anim})
-		for _, h := range p.s.Hooks.Swing {
-			h(p, v.Hand)
-		}
+		tell2(&p.s.Hooks.Swing, p, v.Hand, nil)
 	case *protocol.UseEntity:
 		p.handleUseEntity(v)
 	case *protocol.PlayerDig:
@@ -164,16 +165,12 @@ func (p *Player) handle(pk protocol.Packet) {
 			}
 			p.inv.held = int(v.Slot)
 			p.stopUsing()
-			for _, h := range p.s.Hooks.HeldSlot {
-				h(p, p.inv.held)
-			}
+			tell2(&p.s.Hooks.HeldSlot, p, p.inv.held, nil)
 		}
 	case *protocol.ClickWindow:
 		p.handleClick(v)
 	case *protocol.ClosedWindow:
-		for _, h := range p.s.Hooks.Closed {
-			h(p, v.WindowID)
-		}
+		tell2(&p.s.Hooks.Closed, p, v.WindowID, nil)
 		p.SyncInventory()
 	case *protocol.CreativeSlot:
 		if p.GameMode() == protocol.Creative && v.Slot >= 0 && int(v.Slot) < InventorySize {
@@ -188,9 +185,7 @@ func (p *Player) handle(pk protocol.Packet) {
 			p.SyncInventory()
 		}
 	case *protocol.ClientCommand:
-		for _, h := range p.s.Hooks.ClientCommand {
-			h(p, v.Action)
-		}
+		tell2(&p.s.Hooks.ClientCommand, p, v.Action, nil)
 	}
 }
 
@@ -240,9 +235,7 @@ func (p *Player) handleMove(m *protocol.PlayerMove) {
 		return
 	}
 	ev := &MoveEvent{Player: p, From: from, To: to, OnGround: m.OnGround}
-	for _, h := range p.s.Hooks.Move {
-		h(ev)
-	}
+	ask(&p.s.Hooks.Move, ev)
 	// A hook may also have teleported the player.
 	if p.pendingTeleport != 0 {
 		return
@@ -253,6 +246,7 @@ func (p *Player) handleMove(m *protocol.PlayerMove) {
 	}
 	p.dy = ev.To.Y - p.loc.Y
 	p.stride, p.strideAt = math.Hypot(ev.To.X-p.loc.X, ev.To.Z-p.loc.Z), p.ticks
+	p.moveExhaustion(ev.To.Vec3, ev.OnGround)
 	p.loc, p.onGround = ev.To, ev.OnGround
 	if p.checkVoid() {
 		return
@@ -284,9 +278,7 @@ func (p *Player) handleChat(line string) {
 		return
 	}
 	ev := &ChatEvent{Player: p, Message: msg}
-	for _, h := range p.s.Hooks.Chat {
-		h(ev)
-	}
+	ask(&p.s.Hooks.Chat, ev)
 	if !ev.Cancelled {
 		p.s.log.Info("chat", "name", p.name, "message", ev.Message)
 		p.s.Publish(Event{Kind: EventChat, Channel: "global", Player: p.name, UUID: p.uuid, World: p.Entity.world.name, Message: ev.Message})
@@ -321,9 +313,7 @@ func (p *Player) handleAction(a protocol.ActionKind) {
 			m.Flags |= protocol.FlagSprinting
 		}
 	})
-	for _, h := range p.s.Hooks.Action {
-		h(p, a)
-	}
+	tell2(&p.s.Hooks.Action, p, a, nil)
 }
 
 // Eye is the position of the player's eyes.
@@ -345,7 +335,7 @@ func (p *Player) handleUseEntity(v *protocol.UseEntity) {
 	ev := &InteractEvent{Player: p, Target: t, Hand: v.Hand}
 	switch v.Action {
 	case protocol.UseInteract:
-		p.fire(ev, p.s.Hooks.Interact, t.OnInteract)
+		p.fire(ev, &p.s.Hooks.Interact, t.OnInteract)
 		if v.Hand == protocol.MainHand {
 			p.click(ev)
 		}
@@ -354,7 +344,7 @@ func (p *Player) handleUseEntity(v *protocol.UseEntity) {
 		// Read before the hooks, which may change the sword or move the target.
 		sweeps, box := p.sweeps(), t.Box()
 		p.swungAt = p.ticks
-		p.fire(ev, p.s.Hooks.Attack, t.OnAttack)
+		p.fire(ev, &p.s.Hooks.Attack, t.OnAttack)
 		p.click(ev)
 		if sweeps && !ev.Cancelled {
 			p.sweep(t, box, v.Hand)
@@ -369,10 +359,8 @@ func (p *Player) click(ev *InteractEvent) {
 }
 
 // fire runs the hooks and then the entity's own callback.
-func (p *Player) fire(ev *InteractEvent, hooks []func(*InteractEvent), own func(*InteractEvent)) {
-	for _, h := range hooks {
-		h(ev)
-	}
+func (p *Player) fire(ev *InteractEvent, hooks *Hook[func(*InteractEvent) bool], own func(*InteractEvent)) {
+	ask(hooks, ev)
 	if t := ev.Target; own != nil && !ev.Cancelled && t.Alive() {
 		t.guard(func() { own(ev) })
 	}
@@ -385,24 +373,18 @@ func (p *Player) handleDig(v *protocol.PlayerDig) {
 	case protocol.DigStart, protocol.DigCancel, protocol.DigFinish:
 	case protocol.ReleaseUse:
 		if p.using {
-			for _, h := range p.s.Hooks.ReleaseUse {
-				h(p)
-			}
+			tell(&p.s.Hooks.ReleaseUse, p, nil)
 			p.stopUsing()
 		}
 		return
 	case protocol.Stab:
 		if p.canAct() {
-			for _, h := range p.s.Hooks.Stab {
-				h(p)
-			}
+			tell(&p.s.Hooks.Stab, p, nil)
 		}
 		return
 	case protocol.DropItem, protocol.DropStack, protocol.SwapHands:
 		ev := &ItemEvent{Player: p, Status: v.Status, Cancel: Cancel{v.Status != protocol.SwapHands || !p.canAct()}}
-		for _, h := range p.s.Hooks.Item {
-			h(ev)
-		}
+		ask(&p.s.Hooks.Item, ev)
 		main := SlotHotbar + p.inv.held
 		switch {
 		case ev.Cancelled:
@@ -431,9 +413,7 @@ func (p *Player) handleDig(v *protocol.PlayerDig) {
 	allowed := p.canAct() && mode != protocol.Adventure && p.inReach(v.Pos) && !p.protected()
 	ev := &DigEvent{Player: p, Pos: v.Pos, State: state, Status: v.Status, Cancel: Cancel{!allowed}}
 	if allowed && v.Status != protocol.DigCancel {
-		for _, h := range p.s.Hooks.Dig {
-			h(ev)
-		}
+		ask(&p.s.Hooks.Dig, ev)
 	}
 	// A block the held tool breaks within a tick gets no DigFinish.
 	breaks := v.Status == protocol.DigFinish || v.Status == protocol.DigStart && (mode == protocol.Creative || p.instaBreaks(state))
@@ -443,11 +423,11 @@ func (p *Player) handleDig(v *protocol.PlayerDig) {
 		p.Send(&protocol.BlockChange{Pos: v.Pos, State: state})
 	case breaks && state != 0:
 		w.SetBlock(v.Pos, 0)
+		w.Vibrate(v.Pos, vibrationDestroy)
 		w.BreakEffect(v.Pos, state, p)
 		ack(true)
-		for _, h := range p.s.Hooks.Broken {
-			h(p, v.Pos, state)
-		}
+		p.exhaust(0.005, ExhaustMine)
+		p.s.Hooks.Broken.Run(func(h func(*Player, protocol.BlockPos, uint16) bool) bool { return h(p, v.Pos, state) })
 	default:
 		ack(true)
 	}
@@ -509,21 +489,35 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 	}
 	p.blockUse = blockUse{at: p.ticks, hand: v.Hand, set: true}
 	use := &UseEvent{Player: p, Hand: v.Hand, Item: item, Block: v}
-	for _, h := range p.s.Hooks.Use {
-		h(use)
-	}
+	ask(&p.s.Hooks.Use, use)
 	if use.Cancelled {
 		deny()
+		return
+	}
+	// As in vanilla, sneaking with an item in hand places it instead.
+	if v.Hand == protocol.MainHand && (item.Empty() || !p.sneaking) && p.biteCake(v.Pos, v.Hand) {
+		p.sendSlot(slot)
+		return
+	}
+	if (item.Empty() || !p.sneaking) && p.useRedstone(v) {
+		p.sendSlot(slot)
 		return
 	}
 	if item.Empty() {
 		return
 	}
 	state, isBlock := mcdata.ItemBlock(item.ID)
+	// Dust is the one item here that places a block of another name.
+	if !isBlock && w.redstoneOn() && mcdata.ItemName(item.ID) == "redstone" {
+		state, isBlock = mcdata.State("redstone_wire"), true
+	}
 	if !isBlock {
 		return
 	}
 	state = orient(state, v, p.loc.Yaw, p.loc.Pitch)
+	if w.redstoneOn() {
+		state = w.placedState(target, state, p.loc.Yaw)
+	}
 	if p.protected() || p.GameMode() == protocol.Adventure || target.Y < 0 || target.Y >= world.Height || !replaceable(w.Block(target)) || w.Block(v.Pos) == 0 {
 		deny()
 		return
@@ -543,14 +537,13 @@ func (p *Player) handlePlace(v *protocol.PlayerPlace) {
 		}
 	}
 	ev := &PlaceEvent{Player: p, Pos: target, Against: v.Pos, State: state, Hand: v.Hand, Item: item}
-	for _, h := range p.s.Hooks.Place {
-		h(ev)
-	}
+	ask(&p.s.Hooks.Place, ev)
 	if ev.Cancelled {
 		deny()
 		return
 	}
 	w.SetBlock(target, ev.State)
+	w.afterPlaced(target)
 	p.placedBlock(ev.State)
 	if p.GameMode() == protocol.Survival {
 		item.Count--
@@ -573,10 +566,13 @@ func (p *Player) handleUse(hand protocol.Hand) {
 	ev := &UseEvent{Player: p, Hand: hand, Item: item,
 		Repeat: p.blockUse.set && p.blockUse.hand == hand && p.ticks-p.blockUse.at <= 1}
 	p.blockUse.set = false
-	for _, h := range p.s.Hooks.Use {
-		h(ev)
+	ask(&p.s.Hooks.Use, ev)
+	if ev.Cancelled || !p.canAct() || item.Empty() {
+		return
 	}
-	if !ev.Cancelled && p.canAct() && !item.Empty() && usable[mcdata.ItemName(item.ID)] {
+	p.hunger.meal = meal{}
+	eating, food := p.startMeal(hand, item)
+	if eating || !food && usable[mcdata.ItemName(item.ID)] {
 		p.using, p.useTicks = true, 0
 		p.UpdateMeta(func(m *protocol.Metadata) {
 			m.HandState = protocol.HandActive
@@ -596,16 +592,15 @@ func (p *Player) StopUsing() { p.stopUsing() }
 func (p *Player) stopUsing() {
 	if p.using {
 		p.using, p.useTicks = false, 0
+		p.hunger.meal = meal{}
 		p.UpdateMeta(func(m *protocol.Metadata) { m.HandState = 0 })
 	}
 }
 
 func (p *Player) handleClick(c *protocol.ClickWindow) {
 	if !p.restricted {
-		for _, h := range p.s.Hooks.Click {
-			if h(p, c) {
-				return
-			}
+		if !p.s.Hooks.Click.Run(func(h func(*Player, *protocol.ClickWindow) bool) bool { return h(p, c) }) {
+			return
 		}
 	}
 	p.SyncInventory()

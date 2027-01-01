@@ -137,9 +137,7 @@ func (s *Server) hand(p *Player, to *Server, cancel func()) {
 	online := slices.DeleteFunc(slices.Clone(s.Players()), func(o *Player) bool { return o == p })
 	s.online.Store(&online)
 	p.dropBossBars()
-	for _, h := range s.Hooks.Quit {
-		s.coord.guard(func() { h(p) }, nil)
-	}
+	tell(&s.Hooks.Quit, p, func(f func()) { s.coord.guard(f, nil) })
 	s.Publish(Event{Kind: EventQuit, Player: p.name, UUID: p.uuid})
 	s.free(p)
 	p.resetClient()

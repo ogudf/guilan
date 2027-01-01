@@ -19,7 +19,7 @@ func TestGroupMove(t *testing.T) {
 		h, err := guilan.Start(guilan.Config{Addr: "127.0.0.1:0", Group: g, Name: name,
 			Links: []guilan.Link{{Command: other, To: other}},
 			Setup: func(s *server.Server) error {
-				s.Hooks.Quit = append(s.Hooks.Quit, func(*server.Player) { quits <- name })
+				s.Hooks.Quit.Add(server.Pass(func(*server.Player) { quits <- name }))
 				_, err := s.NewWorld(name, world.NewFlat(32, 64))
 				return err
 			}})

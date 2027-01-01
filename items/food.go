@@ -49,6 +49,7 @@ var _ = func() bool {
 	add("enchanted_golden_apple", 4, 9.6, Effect{"regeneration", 2, 20 * tps}, Effect{"absorption", 4, 120 * tps},
 		Effect{"resistance", 1, 300 * tps}, Effect{"fire_resistance", 1, 300 * tps}).Always = true
 	add("golden_apple", 4, 9.6, Effect{"regeneration", 2, 5 * tps}, Effect{"absorption", 1, 120 * tps}).Always = true
+	add("glow_berries", 2, .4)
 	add("golden_carrot", 6, 14.4)
 	h := add("honey_bottle", 6, 1.2)
 	h.Ticks, h.Always, h.Remainder = 40, true, "glass_bottle"

@@ -103,7 +103,7 @@ func setupConcorrencia(s *server.Server) error {
 
 ## Regras
 
-1. Registre hooks em `Setup` e não os altere depois.
+1. Registre hooks em `Setup`. `Add` também pode ser chamado com o servidor no ar, de qualquer goroutine, e devolve a função que remove.
 2. Não modifique um pacote depois de enviado: ele é codificado em outra goroutine.
 3. Estado por jogador: `p.SetValue(chave{}, v)` e `p.Value(chave{})`, seguros de qualquer goroutine. Estado por mundo: `w.Value`, na goroutine do mundo.
 4. Um panic num tick é recuperado e logado; `Hooks.WorldPanic` avisa o jogo.

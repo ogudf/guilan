@@ -46,9 +46,9 @@ func Attach(s *server.Server, opt Options) *List {
 		opt.Visible = func(v, p *server.Player) bool { return v.World() == p.World() }
 	}
 	l := &List{s: s, opt: opt, views: map[*server.Player]*view{}}
-	s.Hooks.EnterWorld = append(s.Hooks.EnterWorld, func(p *server.Player, _ *server.World) { l.enter(p) })
-	s.Hooks.Quit = append(s.Hooks.Quit, l.quit)
-	s.Hooks.SkinChanged = append(s.Hooks.SkinChanged, l.skin)
+	s.Hooks.EnterWorld.Always(server.Pass2(func(p *server.Player, _ *server.World) { l.enter(p) }))
+	s.Hooks.Quit.Always(server.Pass(l.quit))
+	s.Hooks.SkinChanged.Always(server.Pass(l.skin))
 	s.Every(server.TickRate, l.Refresh)
 	return l
 }

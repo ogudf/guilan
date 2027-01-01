@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/ogudf/guilan/protocol"
@@ -54,20 +55,20 @@ func Bind[T any](s *server.Server, st *Store[T], b Binding[T]) *Players[T] {
 		}
 	}
 	m := &Players[T]{store: st, b: b}
-	s.Hooks.EnterWorld = append(s.Hooks.EnterWorld, m.enter)
-	s.Hooks.LeaveWorld = append(s.Hooks.LeaveWorld, func(p *server.Player, w *server.World) {
+	s.Hooks.EnterWorld.Always(server.Pass2(m.enter))
+	s.Hooks.LeaveWorld.Always(server.Pass2(func(p *server.Player, w *server.World) {
 		if b.World(w) {
 			m.save(p)
 			p.SetValue(playerKey{m}, nil)
 		}
-	})
-	s.Hooks.Tick = append(s.Hooks.Tick, func(w *server.World) {
+	}))
+	s.Hooks.Tick.Always(server.Pass(func(w *server.World) {
 		if w.Age()%every == 0 && b.World(w) {
 			for _, p := range w.Players() {
 				m.save(p)
 			}
 		}
-	})
+	}))
 	return m
 }
 
@@ -135,25 +136,35 @@ func (m *Players[T]) Ready(p *server.Player) bool {
 // function: do not call it from a world goroutine.
 func (m *Players[T]) Handover(p *server.Player) bool {
 	reply := make(chan *record, 1)
+	// Whoever claims first wins: a request given up on must not run later, or
+	// the player would never be saved again.
+	var claimed atomic.Bool
 	p.Do(func() {
+		if !claimed.CompareAndSwap(false, true) {
+			return
+		}
+		var answer *record
+		defer func() { reply <- answer }() // also if Snapshot panics
 		r := m.of(p)
 		if r == nil || !r.loaded {
-			reply <- &record{}
+			answer = &record{}
 			return
 		}
 		if m.b.Busy != nil && m.b.Busy(p) {
-			reply <- nil
 			return
 		}
 		m.save(p)
 		r.handed = true
-		reply <- r
+		answer = r
 	})
 	var r *record
 	select {
 	case r = <-reply:
 	case <-time.After(5 * time.Second):
-		return false
+		if claimed.CompareAndSwap(false, true) {
+			return false
+		}
+		r = <-reply // already running
 	}
 	if r == nil {
 		return false

@@ -38,9 +38,9 @@ Deixe em `127.0.0.1` ou proteja: não há autenticação.
 
 ```go
 func vigiar(s *server.Server) {
-	s.Hooks.WorldPanic = append(s.Hooks.WorldPanic, func(w *server.World, causa any) {
+	s.Hooks.WorldPanic.Add(server.Pass2(func(w *server.World, causa any) {
 		slog.Error("panic no mundo", "mundo", w.Name(), "causa", causa)
-	})
+	}))
 	s.Every(30*server.TickRate, func() {
 		if tps := s.Snapshot().TPS; tps < 18 {
 			slog.Warn("servidor lento", "tps", tps)

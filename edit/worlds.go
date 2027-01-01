@@ -78,9 +78,16 @@ func (m *Manager) visit(p *server.Player, short string) {
 		return
 	}
 	m.mu.Lock()
-	busy := m.loading[short]
-	m.loading[short] = true
+	// The files of a world being written are not all there yet.
+	busy, saving := m.loading[short], m.saving[short]
+	if !saving {
+		m.loading[short] = true
+	}
 	m.mu.Unlock()
+	if saving {
+		p.Message(red("O mundo ainda está sendo salvo; tente de novo em instantes."))
+		return
+	}
 	if busy {
 		return
 	}
@@ -150,13 +157,35 @@ func (m *Manager) save(p *server.Player) {
 		return
 	}
 	short := m.shortName(w)
-	w.SaveMCA(m.worldFile(short), func(err error) {
+	// Two writes at once would fight over the same folder.
+	if m.setSaving(short, true) {
+		p.Message(red("O mundo já está sendo salvo."))
+		return
+	}
+	queued := w.SaveMCA(m.worldFile(short), func(err error) {
+		m.setSaving(short, false)
 		if err != nil {
 			p.Message(red("Falha ao salvar: " + err.Error()))
 			return
 		}
 		p.Message(green("Mundo " + short + " salvo."))
 	})
+	if !queued {
+		m.setSaving(short, false)
+	}
+}
+
+// setSaving marks the world as being written and reports whether it was.
+func (m *Manager) setSaving(short string, on bool) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	was := m.saving[short]
+	if on {
+		m.saving[short] = true
+	} else {
+		delete(m.saving, short)
+	}
+	return was
 }
 
 // unload removes an empty custom world.
@@ -173,14 +202,14 @@ func (m *Manager) unload(p *server.Player, short string) {
 			p.Message(red("O mundo tem jogadores ou uma edição em andamento."))
 			return
 		}
+		// Both at once: the name has to be free as soon as the world is no
+		// longer found, or loading it again right away fails. Anyone arriving
+		// meanwhile is sent to the main world by the server.
 		m.mu.Lock()
 		delete(m.worlds, short)
+		m.srv.RemoveWorld(w)
 		m.mu.Unlock()
-		// Anyone arriving meanwhile is sent to the main world by the server.
-		m.srv.Post(func() {
-			m.srv.RemoveWorld(w)
-			p.Message(green("Mundo " + short + " descarregado (o que não foi salvo se perdeu)."))
-		})
+		p.Message(green("Mundo " + short + " descarregado (o que não foi salvo se perdeu)."))
 	})
 }
 

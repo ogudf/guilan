@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"log/slog"
+	"maps"
+	"slices"
 	"sync"
 	"time"
 )
@@ -30,10 +32,11 @@ type Store[T any] struct {
 	last   map[string][]byte // what was last read or queued, to skip no-ops
 	closed bool
 
-	writing sync.Mutex // one batch at a time
-	signal  chan struct{}
-	quit    chan struct{}
-	done    sync.WaitGroup
+	flushing sync.Mutex   // one batch at a time
+	writing  sync.RWMutex // held to write one record; shared by loads
+	signal   chan struct{}
+	quit     chan struct{}
+	done     sync.WaitGroup
 }
 
 // Open starts a store. log nil is the default one.
@@ -75,9 +78,10 @@ func (s *Store[T]) Save(key string, v T) {
 // Load reads a record, preferring one still waiting to be written. It blocks:
 // call it through Player.Async or Server.Async.
 func (s *Store[T]) Load(key string) (v T, found bool, err error) {
-	// Holding writing keeps a batch from being between the queue and the database.
-	s.writing.Lock()
-	defer s.writing.Unlock()
+	// Holding writing keeps a record from being between the queue and the
+	// database. Loads do not wait for one another.
+	s.writing.RLock()
+	defer s.writing.RUnlock()
 	s.mu.Lock()
 	v, found = s.queue[key]
 	s.mu.Unlock()
@@ -88,7 +92,9 @@ func (s *Store[T]) Load(key string) (v T, found bool, err error) {
 	if err == nil {
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if found {
+		if _, saved := s.queue[key]; saved {
+			// Saved while reading: last already describes the newer record.
+		} else if found {
 			s.last[key], _ = json.Marshal(v)
 		} else {
 			delete(s.last, key)
@@ -99,27 +105,41 @@ func (s *Store[T]) Load(key string) (v T, found bool, err error) {
 
 // Flush tries to write the queue now and reports whether nothing is left.
 func (s *Store[T]) Flush() bool {
+	s.flushing.Lock()
+	defer s.flushing.Unlock()
+	s.mu.Lock()
+	keys := slices.Collect(maps.Keys(s.queue))
+	s.mu.Unlock()
+	ok := true
+	for _, key := range keys {
+		ok = s.write(key) && ok
+	}
+	return ok
+}
+
+// write takes one record off the queue and stores it, putting it back if the
+// database refuses. Loads get in between two records, not after a whole batch.
+func (s *Store[T]) write(key string) bool {
 	s.writing.Lock()
 	defer s.writing.Unlock()
 	s.mu.Lock()
-	batch := s.queue
-	s.queue = map[string]T{}
+	v, queued := s.queue[key]
+	delete(s.queue, key)
 	s.mu.Unlock()
-	ok := true
-	for key, v := range batch {
-		err := s.backend.Put(key, v)
-		if err == nil {
-			continue
-		}
-		s.log.Error("store: save, will try again", "key", key, "err", err)
-		ok = false
-		s.mu.Lock()
-		if _, newer := s.queue[key]; !newer {
-			s.queue[key] = v
-		}
-		s.mu.Unlock()
+	if !queued {
+		return true
 	}
-	return ok
+	err := s.backend.Put(key, v)
+	if err == nil {
+		return true
+	}
+	s.log.Error("store: save, will try again", "key", key, "err", err)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, newer := s.queue[key]; !newer {
+		s.queue[key] = v
+	}
+	return false
 }
 
 func (s *Store[T]) run() {

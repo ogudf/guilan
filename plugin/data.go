@@ -47,8 +47,15 @@ func (c *Context) SaveConfig(v any) error {
 		return err
 	}
 	path := filepath.Join(dir, "config.json")
-	if err := os.WriteFile(path+".tmp", append(b, '\n'), 0o644); err != nil {
+	// A name of its own: saves may run at the same time.
+	f, err := os.CreateTemp(dir, "config-*.tmp")
+	if err != nil {
 		return err
 	}
-	return os.Rename(path+".tmp", path)
+	defer os.Remove(f.Name()) // no-op after the rename
+	_, err = f.Write(append(b, '\n'))
+	if err = errors.Join(err, f.Chmod(0o644), f.Close()); err != nil {
+		return err
+	}
+	return os.Rename(f.Name(), path)
 }

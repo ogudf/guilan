@@ -64,11 +64,11 @@ func setupTimes(s *server.Server) error {
 			c.Reply(protocol.C("red", err.Error()))
 		}
 	}})
-	s.Hooks.Attack = append(s.Hooks.Attack, func(e *server.InteractEvent) {
+	s.Hooks.Attack.Add(server.Pass(func(e *server.InteractEvent) {
 		if t := e.Target.Player(); t != nil && !e.Cancelled {
 			t.Damage(1, e.Player.Entity)
 		}
-	})
+	}))
 	return nil
 }
 ```
@@ -77,7 +77,7 @@ func setupTimes(s *server.Server) error {
 
 ## Moderação
 
-Sempre ligada. Cargos: jogador < mod < admin < console.
+Ligada por padrão; `guilan.Config.NoModeration` tira os comandos e as punições (os cargos continuam valendo). Cargos: jogador < mod < admin < console.
 
 | Comando | Quem |
 |---|---|
@@ -117,14 +117,14 @@ func (m *mutes) config() moderation.Config {
 }
 
 func (m *mutes) aplicar(s *server.Server) {
-	s.Hooks.Chat = append(s.Hooks.Chat, func(e *server.ChatEvent) {
+	s.Hooks.Chat.Add(server.Pass(func(e *server.ChatEvent) {
 		m.mu.Lock()
 		defer m.mu.Unlock()
 		if time.Now().Before(m.ate[strings.ToLower(e.Player.Name())]) {
 			e.Cancelled = true
 			e.Player.Message(protocol.C("red", "Você está mutado."))
 		}
-	})
+	}))
 }
 
 func iniciarModerado(addr string) (*guilan.Host, error) {
@@ -140,5 +140,7 @@ func iniciarModerado(addr string) (*guilan.Host, error) {
 	}})
 }
 ```
+
+Para punir, revogar ou consultar o histórico pelo código, veja [Punições pelo código](../../moderation/README.md#punições-pelo-código).
 
 Se o chat também tiver comando próprio de mensagem privada ou global, verifique o mute nele.

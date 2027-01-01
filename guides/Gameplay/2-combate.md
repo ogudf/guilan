@@ -6,7 +6,7 @@ O motor valida o ataque (alcance, visão, anticheat) e avisa em `Hooks.Attack`. 
 
 ```go
 func corpoACorpo(s *server.Server) {
-	s.Hooks.Attack = append(s.Hooks.Attack, func(e *server.InteractEvent) {
+	s.Hooks.Attack.Add(server.Pass(func(e *server.InteractEvent) {
 		alvo := e.Target.Player()
 		if alvo == nil || alvo.GameMode() != protocol.Survival {
 			return
@@ -43,7 +43,7 @@ func corpoACorpo(s *server.Server) {
 			alvo.World().SendViewers(alvo.Entity, &protocol.Animation{EntityID: alvo.EntityID(), Kind: 4})
 		}
 		ferir(s, alvo, atacante, float32(dano))
-	})
+	}))
 }
 ```
 
@@ -93,7 +93,7 @@ func ferir(s *server.Server, alvo, quem *server.Player, dano float32) {
 
 ```go
 func arco(s *server.Server) {
-	s.Hooks.ReleaseUse = append(s.Hooks.ReleaseUse, func(p *server.Player) {
+	s.Hooks.ReleaseUse.Add(server.Pass(func(p *server.Player) {
 		usando, ticks := p.UsingItem()
 		if !usando {
 			return
@@ -114,7 +114,7 @@ func arco(s *server.Server) {
 			e.Remove()
 		}
 		p.World().Sound(data.SoundEntityArrowShoot, p.Eye(), 1, 1)
-	})
+	}))
 }
 ```
 
@@ -138,14 +138,14 @@ func setupCombate(s *server.Server) error {
 		return err
 	}
 	// Os jogadores só se veem com a lista do tab: veja o guia "Jogadores".
-	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) { e.GameMode = protocol.Survival })
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.PreJoin.Add(server.Pass(func(e *server.JoinEvent) { e.GameMode = protocol.Survival }))
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		for i, nome := range []string{data.ItemIronSword, data.ItemBow} {
 			p.Inventory().Set(server.SlotHotbar+i, protocol.Stack(mcdata.ItemID(nome), 1))
 		}
 		p.Inventory().Set(server.SlotChestplate, protocol.Stack(mcdata.ItemID(data.ItemIronChestplate), 1))
 		p.Inventory().Set(server.SlotMain, protocol.Stack(mcdata.ItemID(data.ItemArrow), 64))
-	})
+	}))
 	corpoACorpo(s)
 	arco(s)
 	return nil

@@ -7,7 +7,7 @@ Gerado por `go test ./items -run Report -update`; não edite à mão. O que não
 - completo: o comportamento vanilla que importa em jogo está modelado.
 - parcial: falta o que diz a última coluna.
 
-Total: 238 itens, 218 completos, 20 parciais.
+Total: 239 itens, 219 completos, 20 parciais.
 
 ## bloco
 
@@ -221,6 +221,7 @@ Total: 238 itens, 218 completos, 20 parciais.
 | cookie | completo | cura | 47 |  |
 | dried_kelp | completo | cura | 393 |  |
 | enchanted_golden_apple | completo | cura | 47 |  |
+| glow_berries | completo | cura | 755 |  |
 | golden_apple | completo | cura | 47 |  |
 | golden_carrot | completo | cura | 47 |  |
 | honey_bottle | completo | cura | 573 |  |

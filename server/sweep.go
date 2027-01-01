@@ -48,6 +48,6 @@ func (p *Player) sweep(hit *Entity, box world.AABB, hand protocol.Hand) {
 			e.meta.StandFlags&protocol.StandMarker != 0 || math.Pow(e.loc.Distance(at.Vec3), 2) >= 9 {
 			continue
 		}
-		p.fire(&InteractEvent{Player: p, Target: e, Hand: hand, Sweep: true}, p.s.Hooks.Attack, e.OnAttack)
+		p.fire(&InteractEvent{Player: p, Target: e, Hand: hand, Sweep: true}, &p.s.Hooks.Attack, e.OnAttack)
 	}
 }

@@ -112,6 +112,10 @@ func Respawn(w *server.World, ticks int, spawn func() *server.Entity) (stop func
 			return
 		}
 		e := spawn()
+		if e == nil { // could not spawn now: try again later
+			w.After(ticks, next)
+			return
+		}
 		died := e.OnDeath
 		e.OnDeath = func(e, source *server.Entity) {
 			if died != nil {

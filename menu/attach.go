@@ -14,16 +14,16 @@ type Hub struct{}
 // Attach handles window clicks and closes; call it in Setup.
 func Attach(s *server.Server) *Hub {
 	h := &Hub{}
-	s.Hooks.Click = append(s.Hooks.Click, func(p *server.Player, c *protocol.ClickWindow) bool {
+	s.Hooks.Click.Always(func(p *server.Player, c *protocol.ClickWindow) bool {
 		m, _ := p.Value(key{h}).(*Menus)
-		return m != nil && m.Click(p, c)
+		return !(m != nil && m.Click(p, c))
 	})
-	s.Hooks.Closed = append(s.Hooks.Closed, func(p *server.Player, window byte) {
+	s.Hooks.Closed.Always(server.Pass2(func(p *server.Player, window byte) {
 		if m, _ := p.Value(key{h}).(*Menus); m != nil {
 			m.Closed(p, window)
 		}
-	})
-	s.Hooks.LeaveWorld = append(s.Hooks.LeaveWorld, func(p *server.Player, _ *server.World) { h.Close(p) })
+	}))
+	s.Hooks.LeaveWorld.Always(server.Pass2(func(p *server.Player, _ *server.World) { h.Close(p) }))
 	return h
 }
 

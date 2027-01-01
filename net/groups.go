@@ -126,13 +126,16 @@ func (g *group) run() {
 		case <-t.C:
 			tick = true
 		}
-		g.sched.mu.Lock()
-		g.members = append(g.members, g.join...)
-		g.join = nil
-		g.sched.mu.Unlock()
-
 		// Round robin: one bounded slice per session until no one has work.
+		// Joiners and ticks are taken on every pass: a group that never runs
+		// out of work must not starve them.
 		for more := true; more; {
+			g.absorb()
+			select {
+			case <-t.C:
+				tick = true
+			default:
+			}
 			more = false
 			for _, s := range slices.Clone(g.members) {
 				if g.serve(s, tick) {
@@ -150,6 +153,14 @@ func (g *group) run() {
 		}
 		g.sched.mu.Unlock()
 	}
+}
+
+// absorb makes members of the sessions assigned to g since the last call.
+func (g *group) absorb() {
+	g.sched.mu.Lock()
+	defer g.sched.mu.Unlock()
+	g.members = append(g.members, g.join...)
+	g.join = nil
 }
 
 func (g *group) leave(s *Session) {

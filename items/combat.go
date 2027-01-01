@@ -173,11 +173,14 @@ const (
 	DamageMelee DamageSource = iota
 	DamageProjectile
 	DamageExplosion
-	DamageFire   // contact with fire or lava
-	DamageBurn   // the burning status; ignores armor points
-	DamageFall   // ignores armor points
-	DamageMagic  // ignores armor points
-	DamageFreeze // ignores armor points
+	DamageFire        // contact with fire or lava
+	DamageBurn        // the burning status; ignores armor points
+	DamageFall        // ignores armor points
+	DamageMagic       // ignores armor points
+	DamageFreeze      // ignores armor points
+	DamageContact     // cactus, berry bush
+	DamageDrown       // ignores armor points
+	DamageSuffocation // ignores armor points
 )
 
 // Defend applies armor, the resistance effect and protection enchantments.
@@ -200,7 +203,7 @@ func Defend(armor []protocol.ItemStack, damage float64, src DamageSource, resist
 			epf += 3 * Level(it, "feather_falling")
 		}
 	}
-	if src <= DamageFire {
+	if src <= DamageFire || src == DamageContact {
 		d := min(20, max(points/5, points-damage/(2+tough/4)))
 		damage *= 1 - max(0, d/25-breach)
 	}

@@ -573,6 +573,28 @@ func writeAttributes(c *Codec, w *p.Writer, v *p.EntityAttributes) {
 	}
 }
 
+// TradeListMessage writes a TradeList as the plugin message the releases before
+// 1.14 read on channel.
+func TradeListMessage(c *Codec, channel string, v *p.TradeList) ([][]byte, error) {
+	w := c.Packet("custom_payload")
+	w.String(channel)
+	w.I32(int32(v.WindowID))
+	trades := v.Trades[:min(len(v.Trades), 255)]
+	w.Byte(byte(len(trades)))
+	for _, t := range trades {
+		c.rel.d.WriteSlot(c, w, t.Buy)
+		c.rel.d.WriteSlot(c, w, t.Sell)
+		w.Bool(!t.Buy2.Empty())
+		if !t.Buy2.Empty() {
+			c.rel.d.WriteSlot(c, w, t.Buy2)
+		}
+		w.Bool(t.Disabled)
+		w.I32(t.Uses)
+		w.I32(t.MaxUses)
+	}
+	return One(w)
+}
+
 func windows(d *Dialect) {
 	const s = p.StatePlay
 	named(d, "set_slot", func(c *Codec, w *p.Writer, v *p.SetSlot) {
@@ -599,11 +621,16 @@ func windows(d *Dialect) {
 			kind, slots = "minecraft:furnace", 3
 		case p.WindowAnvil:
 			kind, slots = "minecraft:anvil", 0
+		case p.WindowMerchant:
+			kind, slots = "minecraft:villager", 3
 		}
 		w.Byte(v.WindowID)
 		w.String(kind)
 		w.String(c.rel.d.Text(v.Title))
 		w.Byte(byte(slots))
+	})
+	On(d, s, func(c *Codec, v *p.TradeList) ([][]byte, error) {
+		return TradeListMessage(c, "MC|TrList", v)
 	})
 	named(d, "close_window", func(c *Codec, w *p.Writer, v *p.CloseWindow) { w.Byte(v.WindowID) })
 	named(d, "craft_progress_bar", func(c *Codec, w *p.Writer, v *p.WindowProperty) {

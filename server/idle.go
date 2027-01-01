@@ -22,9 +22,7 @@ func (p *Player) noteActivity(pk protocol.Packet) {
 		return
 	}
 	p.activeAt = p.ticks
-	for _, h := range p.s.Hooks.Activity {
-		h(p)
-	}
+	tell(&p.s.Hooks.Activity, p, nil)
 }
 
 func (p *Player) active(pk protocol.Packet) bool {

@@ -37,15 +37,15 @@ func blocoPassageiro(p *server.Player, pos protocol.BlockPos) {
 
 ```go
 func espiar(s *server.Server) {
-	s.Hooks.Packet = append(s.Hooks.Packet, func(p *server.Player, pk protocol.Packet) bool {
+	s.Hooks.Packet.Add(func(p *server.Player, pk protocol.Packet) bool {
 		if m, ok := pk.(*protocol.PluginMessage); ok {
 			s.Log().Info("plugin message", "nick", p.Name(), "canal", m.Channel, "bytes", len(m.Data))
 		}
 		return true
 	})
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		p.Send(&protocol.PluginMessage{Channel: "meujogo:ola", Data: []byte("oi")})
-	})
+	}))
 }
 ```
 
@@ -77,7 +77,7 @@ func setupPacotesVersoes(s *server.Server) error {
 		return err
 	}
 	espiar(s)
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		p.Do(func() {
 			aviso(p)
 			chuva(p, true)
@@ -85,7 +85,7 @@ func setupPacotesVersoes(s *server.Server) error {
 			esperaDoItem(p, data.ItemEnderPearl, 100)
 			blocoPassageiro(p, protocol.BlockPos{X: 1, Y: 64, Z: 1})
 		})
-	})
+	}))
 	return nil
 }
 ```

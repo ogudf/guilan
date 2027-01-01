@@ -56,22 +56,24 @@ type Player struct {
 	info    map[string]string
 
 	// world owned
-	viewing    map[int32]*Entity
-	waypoints  map[int32]protocol.Waypoint // locator bar dots on the client, by entity ID
-	chunks     map[world.ChunkPos]bool
-	center     world.ChunkPos
-	viewDist   int
-	inv        Inventory
-	health     float32
-	food       int32
-	xp         int // total experience points
-	effects    map[int8]*effect
-	mining     float64 // efficiency bonus the client was last told
-	allowFly   bool
-	flying     bool
-	restricted bool
-	allowed    map[string]bool
-	anchor     protocol.Location // restricted position
+	viewing     map[int32]*Entity
+	waypoints   map[int32]protocol.Waypoint // locator bar dots on the client, by entity ID
+	chunks      map[world.ChunkPos]bool
+	center      world.ChunkPos
+	viewDist    int
+	inv         Inventory
+	health      float32
+	food        int32
+	hunger      hungerState
+	xp          int // total experience points
+	effects     map[int8]*effect
+	healthBoost float32
+	mining      float64 // efficiency bonus the client was last told
+	allowFly    bool
+	flying      bool
+	restricted  bool
+	allowed     map[string]bool
+	anchor      protocol.Location // restricted position
 
 	teleportID      int32
 	pendingTeleport int32
@@ -108,6 +110,8 @@ type effect struct {
 	amplifier int8
 	ticks     int32
 	flags     int8
+	age       int32 // ticks active
+	flagged   bool  // the effect set the entity flag, and clears it
 }
 
 func newPlayer(s *Server, sess link, prof mcnet.Profile, release func()) *Player {
@@ -115,7 +119,7 @@ func newPlayer(s *Server, sess link, prof mcnet.Profile, release func()) *Player
 		s: s, sess: sess, name: prof.Name, online: prof.Online, release: release,
 		inbox:   make(chan protocol.Packet, inboxSize),
 		viewing: map[int32]*Entity{}, chunks: map[world.ChunkPos]bool{}, viewDist: s.opt.ViewDistance,
-		health: 20, food: 20, effects: map[int8]*effect{},
+		health: 20, food: maxFood, hunger: hungerState{saturation: spawnSaturation}, effects: map[int8]*effect{},
 	}
 	p.Entity = &Entity{id: s.eid.Add(1), uuid: prof.UUID, Type: playerType, Kind: protocol.KindPlayer, player: p,
 		meta: protocol.Metadata{Health: 20, SkinParts: 0x7f}}
@@ -345,12 +349,7 @@ func (p *Player) Kick(reason protocol.Text) {
 
 // Filter implements mcnet.Receiver.
 func (p *Player) Filter(pk protocol.Packet) bool {
-	for _, h := range p.s.Hooks.Inbound {
-		if !h(p, pk) {
-			return false
-		}
-	}
-	return true
+	return p.s.Hooks.Inbound.Run(func(h func(*Player, protocol.Packet) bool) bool { return h(p, pk) })
 }
 
 // Packet implements mcnet.Receiver; false when the queue is full.

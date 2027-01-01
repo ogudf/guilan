@@ -8,7 +8,7 @@ Mensagem começando com `!` vai para todos; as outras, só a quem está perto. O
 
 ```go
 func canais(s *server.Server) {
-	s.Hooks.Chat = append(s.Hooks.Chat, func(e *server.ChatEvent) {
+	s.Hooks.Chat.Add(server.Pass(func(e *server.ChatEvent) {
 		if e.Cancelled {
 			return
 		}
@@ -24,7 +24,7 @@ func canais(s *server.Server) {
 				p.Message(msg)
 			}
 		}
-	})
+	}))
 }
 ```
 

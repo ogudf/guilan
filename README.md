@@ -233,6 +233,8 @@ type Config struct {
 	Resync func(*server.Player) bool
 	Log    *slog.Logger
 	Roles *moderation.Roles
+	NoModeration bool
+	NoBuild      bool
 	Setup func(*server.Server) error
 	Build *edit.Options
 	OnBuild func(*edit.Manager)
@@ -241,7 +243,7 @@ type Config struct {
 }
 ```
 
-Descreve o servidor. `Addr`, `ReusePort` (outro processo pode assumir a porta, veja `Host.Drain`), `Server`, `Net` (lido a cada conexão e ping), `Containers`, `Drops`, `Group`/`Name`/`Links`, `LoginServer`/`LoginHome` (servidor do grupo que faz o login), `Fallback`, `TransferAddr`, `Accounts` (nil = qualquer um com qualquer nick), `NickSkins`, `AntiBot`, `AntiCheat`, `Movement`, `CheckBlocks`, `BreakTime`, `OnViolation`, `Target`, `Resync`, `Log`, `Roles` (moderação, sempre ligada), `Setup` (monta o jogo; precisa criar ao menos um mundo), `Build` e `OnBuild` (ferramentas de construção), `Plugins` e `PluginDir` (dados dos plugins; "" = `plugins`).
+Descreve o servidor. `Addr`, `ReusePort` (outro processo pode assumir a porta, veja `Host.Drain`), `Server`, `Net` (lido a cada conexão e ping), `Containers`, `Drops`, `Group`/`Name`/`Links`, `LoginServer`/`LoginHome` (servidor do grupo que faz o login), `Fallback`, `TransferAddr`, `Accounts` (nil = qualquer um com qualquer nick), `NickSkins`, `AntiBot`, `AntiCheat`, `Movement`, `CheckBlocks`, `BreakTime`, `OnViolation`, `Target`, `Resync`, `Log`, `Roles` (moderação, ligada por padrão), `NoModeration`, `NoBuild`, `Setup` (monta o jogo; precisa criar ao menos um mundo), `Build` e `OnBuild` (ferramentas de construção, ligadas por padrão), `Plugins` e `PluginDir` (dados dos plugins; "" = `plugins`).
 
 #### Group
 

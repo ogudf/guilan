@@ -38,7 +38,9 @@ func TestWorldLifecycle(t *testing.T) {
 		f.m.visit(f.p, spawnName)
 	})
 	f.until("saved", func(*server.World) bool {
-		return slices.Contains(files(filepath.Join(f.m.opt.Dir, "mundos"), ""), "arena")
+		f.m.mu.Lock()
+		defer f.m.mu.Unlock()
+		return !f.m.saving["arena"] && slices.Contains(files(filepath.Join(f.m.opt.Dir, "mundos"), ""), "arena")
 	})
 	f.until("at spawn", func(w *server.World) bool { return f.m.shortName(w) == spawnName })
 	f.do(func(*server.World) { f.m.unload(f.p, "arena") })

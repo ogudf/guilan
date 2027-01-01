@@ -126,7 +126,7 @@ func TestServerWorlds(t *testing.T) {
 		t.Fatal("duplicate name")
 	}
 	removed := 0
-	s.Hooks.WorldRemoved = append(s.Hooks.WorldRemoved, func(*World) { removed++ })
+	s.Hooks.WorldRemoved.Add(Pass(func(*World) { removed++ }))
 	p, _ := add(other, "Ana")
 	s.RemoveWorld(def) // ignored
 	s.RemoveWorld(other)

@@ -212,7 +212,7 @@ func (l *mcaLoader) region(path string, inFolder bool) error {
 		if err != nil {
 			return fail("%w", err)
 		}
-		if l.total += len(raw); l.total > mcaMaxTotal {
+		if l.total += len(raw); int64(l.total) > mcaMaxTotal {
 			return errors.New("mundo grande demais")
 		}
 		root, err := protocol.ReadNBT(raw, mcaNBTBudget)
@@ -601,7 +601,8 @@ func (w *World) saveMCA(path string) error {
 			return err
 		}
 	}
-	if exists(dir) {
+	kept := exists(dir)
+	if kept {
 		if err := os.RemoveAll(old); err != nil {
 			return err
 		}
@@ -610,6 +611,9 @@ func (w *World) saveMCA(path string) error {
 		}
 	}
 	if err := os.Rename(tmp, dir); err != nil {
+		if kept { // the world must not be left without its region folder
+			err = errors.Join(err, os.Rename(old, dir))
+		}
 		return err
 	}
 	levelPath := filepath.Join(worldDir, "level.dat")

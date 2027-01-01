@@ -13,14 +13,19 @@ type Rules struct {
 	Protected bool
 	// Regen heals half a heart every Regen ticks; 0 never does.
 	Regen int
+	// NoNaturalRegen stops a full hunger bar from healing.
+	NoNaturalRegen bool
+	// Starvation is how far an empty hunger bar drains health.
+	Starvation Starvation
 	// FullBright sends every chunk fully lit instead of computing its light.
 	// Chunks already sent keep what they had.
 	FullBright bool
-	// NoDayCycle stops the sun; World.SetTime still moves it.
-	NoDayCycle bool
-	// NoWeatherCycle stops the weather from changing by itself; World.SetWeather
-	// still changes it.
-	NoWeatherCycle bool
+	// DayCycle moves the sun (default: it stands still); World.SetTime moves
+	// it either way.
+	DayCycle bool
+	// WeatherCycle lets the weather change by itself (default: it does not);
+	// World.SetWeather changes it either way.
+	WeatherCycle bool
 }
 
 func (p *Player) protected() bool { return p.Entity.world.Rules.Protected }

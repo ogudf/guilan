@@ -3,7 +3,7 @@ package server
 import "testing"
 
 func TestWeather(t *testing.T) {
-	w := &World{Manual: true}
+	w := &World{Manual: true, Rules: Rules{WeatherCycle: true}}
 	for range clearMax {
 		if w.tickWeather(); w.Weather() != Clear {
 			break
@@ -12,7 +12,7 @@ func TestWeather(t *testing.T) {
 	if w.Weather() == Clear {
 		t.Fatal("the cycle never rained")
 	}
-	w.Rules.NoWeatherCycle = true
+	w.Rules.WeatherCycle = false
 	for range rainMax {
 		w.tickWeather()
 	}
@@ -29,7 +29,7 @@ func TestWeather(t *testing.T) {
 }
 
 func TestThunder(t *testing.T) {
-	w := &World{Manual: true, Rules: Rules{NoWeatherCycle: true}}
+	w := &World{Manual: true}
 	w.SetWeather(Thunder, 2*rainFade)
 	for range rainFade {
 		w.tickWeather()

@@ -1,6 +1,6 @@
 # moderation
 
-Cargos (console, admin, mod) e punições, sempre ligados. Ninguém pune um cargo igual ou acima do seu.
+Cargos (console, admin, mod) e punições, ligados por padrão (`guilan.Config.NoModeration` desliga comandos e punições; os cargos seguem valendo). Ninguém pune um cargo igual ou acima do seu.
 
 Comandos: `/banir`, `/desbanir`, `/kick`, `/warn`, `/mutar`, `/desmutar`, `/historico` para a equipe; `/setmod` para admins; `/setadmin` só no console.
 
@@ -29,6 +29,35 @@ func cargos(ctx context.Context, cfg *guilan.Config) error {
 }
 ```
 
+## Punições pelo código
+
+`Punish` dá e aplica, `Revoke` retira, `Active` e `History` consultam. Com `Accounts` ou `Config.DB` o guilan grava sozinho. Para gravar no seu banco, use `Config.Save` e devolva os registros com `Load`:
+
+```go
+import (
+	"context"
+	"time"
+
+	"github.com/ogudf/guilan"
+	"github.com/ogudf/guilan/moderation"
+)
+
+func punicoes(cfg *guilan.Config, salvar func(moderation.PunishRow), salvas []moderation.PunishRow) {
+	roles := moderation.New(moderation.Config{Save: salvar}) // salvar não pode bloquear
+	cfg.Roles = roles
+	roles.Load(salvas...)
+}
+
+func banir(ctx context.Context, h *guilan.Host) ([]moderation.PunishRow, error) {
+	if _, err := h.Roles.Punish(moderation.KindBan, "ana", "uso de cheat", "anticheat", 24*time.Hour); err != nil {
+		return nil, err
+	}
+	return h.Roles.History(ctx, "ana")
+}
+```
+
+Identifique cada registro por `Nick`, `Kind` e `CreatedAt`: `Save` é chamado de novo quando a punição é retirada ou o aviso é visto.
+
 ## API
 
 Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
@@ -43,6 +72,7 @@ type Config struct {
 	DB *auth.DBConfig
 	Mute   func(nick string, d time.Duration, reason string, restored bool)
 	Unmute func(nick string) bool
+	Save   func(PunishRow)
 }
 ```
 
@@ -117,6 +147,18 @@ Cargos, banimentos e mutes em memória, apoiados no banco. Punições valem na h
 
 - `func New(cfg Config) *Roles`  
   Cria os cargos; `guilan.Start` os anexa ao servidor.
+- `func (m *Roles) Punish(kind, nick, reason, by string, d time.Duration) (PunishRow, error)`  
+  Dá e aplica uma punição; `d` é a duração de ban ou mute (0 = permanente). Não confere permissão.
+- `func (m *Roles) Revoke(kind, nick, by string) bool`  
+  Retira o ban ou mute; `false` se não havia.
+- `func (m *Roles) Active(kind, nick string) (PunishRow, bool)`  
+  O ban ou mute em vigor.
+- `func (m *Roles) History(ctx context.Context, nick string) ([]PunishRow, error)`  
+  Todas as punições do nick, da mais nova à mais antiga. Bloqueia.
+- `func (m *Roles) Load(rows ...PunishRow)`  
+  Devolve registros salvos pelo jogo (sem o banco do guilan). Chame no `Setup` ou depois.
+- `func (m *Roles) Disable()`  
+  Desliga a moderação; chame antes de `Options` e `Attach`.
 - `func (m *Roles) Attach(srv *server.Server)`  
   Registra comandos e hooks; chame antes dos do jogo.
 - `func (m *Roles) Close()`  
@@ -166,6 +208,8 @@ Tipos de punição.
 
 ```go
 var ErrNoDB = errors.New("banco indisponível, tente mais tarde")
+var ErrDisabled = errors.New("moderação desligada")
+var ErrInvalid = errors.New("punição inválida")
 ```
 
-Banco indisponível.
+Banco indisponível, moderação desligada e punição inválida.

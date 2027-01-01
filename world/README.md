@@ -57,7 +57,7 @@ func partidas() ([]*world.World, error) {
 
 ## Luz, dia e tempo
 
-Este pacote calcula a luz dos blocos (`Light`). O relógio e o tempo são do mundo em execução, o `server.World`, que também manda a luz aos jogadores. Tudo vem ligado e cada mundo ajusta o seu:
+Este pacote calcula a luz dos blocos (`Light`). O relógio e o tempo são do mundo em execução, o `server.World`, que também manda a luz aos jogadores. O sol e o clima vêm parados e cada mundo ajusta o seu:
 
 ```go
 import "github.com/ogudf/guilan/server"
@@ -72,14 +72,14 @@ func ambiente(w *server.World) {
 		w.SetWeather(server.Clear)
 	}
 
-	w.Rules.NoDayCycle = true     // o sol para
-	w.Rules.NoWeatherCycle = true // o tempo não muda sozinho
+	w.Rules.DayCycle = true     // o sol anda
+	w.Rules.WeatherCycle = true // o tempo muda sozinho
 	w.Rules.FullBright = true     // sem cálculo de luz: tudo claro
 }
 ```
 
 - O dia tem 20 minutos e começa ao meio-dia.
-- Com duração, o tempo limpa no fim dela, mesmo com `NoWeatherCycle`.
+- Com duração, o tempo limpa no fim dela, mesmo sem `WeatherCycle`.
 - `w.Strike(posição)` solta um raio só visual: não queima nem fere.
 - Lajes e escadas barram a luz pelas faces que preenchem.
 - Mundos `Manual` não recebem hora, tempo nem luz: quem os opera envia.
@@ -189,6 +189,8 @@ Mundo esparso de voxels; chunk ausente é ar. `Spawn` é onde os jogadores apare
   Visão imutável de uma coluna de chunk, para envio.
 - `func (w *World) TakeChanges() []protocol.BlockPos`  
   Devolve e esquece as posições mudadas desde a última chamada.
+- `func (w *World) TakeUpdates() []protocol.BlockPos`  
+  Posições mudadas desde a última chamada, em ordem, para simular blocos ([redstone](../server/README.md#redstone)); separado de `TakeChanges`. A primeira chamada começa o registro.
 - `func (w *World) Track()`  
   Começa a registrar mudanças para `TakeChanges`.
 

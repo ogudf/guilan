@@ -33,9 +33,12 @@ type World struct {
 	chunks map[ChunkPos]*chunk
 	track  bool
 	dirty  map[protocol.BlockPos]struct{}
-	light  map[ChunkPos]*protocol.ChunkLight
-	stale  map[ChunkPos]*protocol.ChunkLight
-	clone  sync.Mutex // serialises Clone of a shared template
+	// watch keeps every change, in order, for TakeUpdates.
+	watch   bool
+	updates []protocol.BlockPos
+	light   map[ChunkPos]*protocol.ChunkLight
+	stale   map[ChunkPos]*protocol.ChunkLight
+	clone   sync.Mutex // serialises Clone of a shared template
 }
 
 // New returns an empty (void) world.
@@ -69,6 +72,18 @@ func (w *World) Block(p protocol.BlockPos) uint16 {
 
 // SetBlock changes a block and reports whether anything changed.
 func (w *World) SetBlock(p protocol.BlockPos, state uint16) bool {
+	if !w.SetSimulated(p, state) {
+		return false
+	}
+	if w.watch {
+		w.updates = append(w.updates, p)
+	}
+	return true
+}
+
+// SetSimulated is SetBlock for the simulation of blocks itself: the change is
+// left out of TakeUpdates.
+func (w *World) SetSimulated(p protocol.BlockPos, state uint16) bool {
 	if p.Y < 0 || p.Y >= Height || int(state) >= mcdata.States() {
 		return false
 	}
@@ -182,6 +197,16 @@ func (w *World) TakeChanges() []protocol.BlockPos {
 		out = append(out, p)
 	}
 	clear(w.dirty)
+	return out
+}
+
+// TakeUpdates returns, in order, the positions changed since the last call,
+// for the simulation of blocks; it is apart from TakeChanges. The first call
+// starts the recording and returns nothing.
+func (w *World) TakeUpdates() []protocol.BlockPos {
+	w.watch = true
+	out := w.updates
+	w.updates = nil
 	return out
 }
 

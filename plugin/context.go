@@ -31,6 +31,7 @@ type Context struct {
 	listeners []*listener
 	services  []any
 	live, off bool
+	active    atomic.Bool // live, read without the lock
 	onUnload  []func()
 	commands  []server.Command // waiting for Load to return
 	removers  []func()
@@ -219,6 +220,7 @@ func (c *Context) enable() error {
 		}
 	}
 	c.commands, c.live = nil, true
+	c.active.Store(true)
 	for _, t := range c.timers {
 		c.start(t)
 	}
@@ -232,6 +234,7 @@ func (c *Context) disable() {
 	c.mu.Lock()
 	removers, timers, last := c.removers, c.timers, c.onUnload
 	c.off, c.live = true, false
+	c.active.Store(false)
 	c.removers, c.timers, c.onUnload, c.commands, c.services = nil, nil, nil, nil, nil
 	c.listeners = nil
 	c.mu.Unlock()
@@ -263,6 +266,8 @@ func (c *Context) call(fn func(*Context) error) (err error) {
 	}()
 	return fn(c)
 }
+
+func (c *Context) running() bool { return c.active.Load() }
 
 // guard keeps a panic of the plugin from reaching the server.
 func (c *Context) guard(fn func()) {

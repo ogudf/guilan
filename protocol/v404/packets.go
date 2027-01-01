@@ -119,6 +119,12 @@ func packets(d *v110.Dialect) {
 		return &p.TabCompleteRequest{Transaction: r.VarInt(), Text: r.String(32500)}
 	})
 	v110.On(d, s, declareCommands)
+	v110.On(d, s, func(c *v110.Codec, v *p.TradeList) ([][]byte, error) {
+		return v110.TradeListMessage(c, "minecraft:trader_list", v)
+	})
+	d.Read(s, "select_trade", func(_ *v110.Codec, r *p.Reader) p.Packet {
+		return &p.SelectTrade{Index: r.VarInt()}
+	})
 	v110.On(d, s, func(c *v110.Codec, v *p.StopSound) ([][]byte, error) {
 		name := strings.TrimPrefix(v.Name, "minecraft:")
 		if name != "" {

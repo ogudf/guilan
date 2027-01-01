@@ -83,20 +83,20 @@ func Attach(s *server.Server, opt Options) (*Manager, error) {
 	}
 	m := &Manager{s: s, opt: opt, hall: hall, seats: map[*server.Player]*room{}, rooms: map[*server.World]*room{}}
 	h := &s.Hooks
-	h.EnterWorld = append(h.EnterWorld, m.enter)
-	h.LeaveWorld = append(h.LeaveWorld, m.leave)
-	h.Quit = append(h.Quit, m.release)
-	h.Chat = append(h.Chat, m.chat)
-	h.SkinChanged = append(h.SkinChanged, m.skin)
-	h.Move = append(h.Move, func(e *server.MoveEvent) {
+	h.EnterWorld.Always(server.Pass2(m.enter))
+	h.LeaveWorld.Always(server.Pass2(m.leave))
+	h.Quit.Always(server.Pass(m.release))
+	h.Chat.Default(server.Pass(m.chat))
+	h.SkinChanged.Always(server.Pass(m.skin))
+	h.Move.Always(server.Pass(func(e *server.MoveEvent) {
 		if e.Player.World() == hall { // nobody falls while waiting
 			e.Cancelled = true
 		}
-	})
-	h.CanSee = append(h.CanSee, func(v *server.Player, e *server.Entity) bool {
+	}))
+	h.CanSee.Always(func(v *server.Player, e *server.Entity) bool {
 		return e.Player() == nil || v.World() != hall
 	})
-	h.Listed = append(h.Listed, m.Together)
+	h.Listed.Always(m.Together)
 	s.Commands.Register(server.Command{Name: "votekick", Help: "/votekick <nick> - vota para tirar alguém deste mundo", Run: m.call,
 		Complete: func(c *server.CommandContext) []string {
 			var nicks []string

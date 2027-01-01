@@ -25,14 +25,14 @@ Seus hooks precisam ignorar quem ainda está na sala de login:
 
 ```go
 func soAutenticados(s *server.Server) {
-	s.Hooks.EnterWorld = append(s.Hooks.EnterWorld, func(p *server.Player, w *server.World) {
+	s.Hooks.EnterWorld.Add(server.Pass2(func(p *server.Player, w *server.World) {
 		if guilan.InLogin(w) || guilan.InVerify(w) {
 			return
 		}
 		if p.Online() {
 			p.Message(protocol.T("Conta original verificada."))
 		}
-	})
+	}))
 }
 ```
 
@@ -109,9 +109,11 @@ O vigia de movimento não depende do anticheat: remove quem flutua sem cair, par
 
 Checa movimento, voo, velocidade, alcance, mira, cliques, blocos e inventário. Alertas vão para a equipe e para `OnViolation`.
 
-Se o jogo dá efeitos, voo ou itens que mudam o movimento, **informe em `Movement`**, ou jogadores legítimos serão puxados de volta.
+O anticheat já considera `CanFly` e os efeitos do servidor (velocidade, lentidão, pulo, queda lenta e levitação). Se o jogo muda o movimento de outro jeito (itens próprios, efeitos só por pacote), **informe em `Movement`**, ou jogadores legítimos serão puxados de volta.
 
 ```go
+type chaveTurbo struct{}
+
 func anticheatLigado(c *guilan.Config) {
 	c.AntiCheat = func() anticheat.Config {
 		cfg := anticheat.DefaultConfig()
@@ -119,11 +121,11 @@ func anticheatLigado(c *guilan.Config) {
 		return cfg
 	}
 	c.Movement = func(p *server.Player) (anticheat.Movement, bool) {
-		amp, rapido := p.Effect(data.EffectSpeed)
-		if !rapido {
+		// chaveTurbo é do jogo: marca quem está com um item de velocidade.
+		if p.Value(chaveTurbo{}) != true {
 			return anticheat.Movement{}, false // false: usa o padrão
 		}
-		return anticheat.Movement{Flying: p.CanFly(), SpeedFactor: 1 + 0.2*float64(amp+1)}, true
+		return anticheat.Movement{Flying: p.CanFly(), SpeedFactor: 1.6}, true
 	}
 	// Só verifica cavar/colocar fora do mundo de construção.
 	c.CheckBlocks = func(w *server.World) bool { return w.Name() != "guilan:construcao" }

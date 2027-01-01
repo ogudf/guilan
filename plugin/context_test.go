@@ -36,8 +36,8 @@ func TestTimersAndEvents(t *testing.T) {
 			default:
 			}
 		})
-		c.OnCommand(func(e *server.CommandEvent) { panic("isolado") })
-		c.OnCommand(func(e *server.CommandEvent) { e.Cancelled = e.Command == "version" })
+		c.OnCommand(func(e *server.CommandEvent) bool { panic("isolado") })
+		c.OnCommand(func(e *server.CommandEvent) bool { return e.Command != "version" })
 		return nil
 	}})
 	if err != nil {
@@ -68,7 +68,7 @@ func TestGameWithoutPlugin(t *testing.T) {
 	s, m := start(t)
 	g := m.Game()
 	heard := ""
-	g.OnCommand(func(e *server.CommandEvent) { heard += e.Name })
+	g.OnCommand(func(e *server.CommandEvent) bool { heard += e.Name; return true })
 	if err := g.Command(server.Command{Name: "oi", Run: func(x *server.CommandContext) { x.Reply(protocol.T("oi")) }}); err != nil {
 		t.Fatal(err)
 	}

@@ -16,24 +16,25 @@ type (
 
 func (m *Manager) hooks() {
 	h := &m.srv.Hooks
-	h.Dig = append(h.Dig, m.dig)
-	h.Broken = append(h.Broken, m.broken)
-	h.Place = append(h.Place, m.place)
-	h.Use = append(h.Use, m.use)
-	h.Move = append(h.Move, m.move)
-	h.Click = append(h.Click, m.click)
-	h.Closed = append(h.Closed, func(p *server.Player, id byte) {
+	h.Dig.Default(server.Pass(m.dig))
+	h.Broken.Default(server.Pass3(m.broken))
+	h.Place.Default(server.Pass(m.place))
+	h.Use.Default(server.Pass(m.use))
+	h.Move.Default(server.Pass(m.move))
+	h.Click.Always(func(p *server.Player, c *protocol.ClickWindow) bool { return !m.click(p, c) })
+	h.Closed.Always(server.Pass2(func(p *server.Player, id byte) {
 		if s := m.peek(p); s != nil {
 			s.menu.Closed(p, id)
 		}
-	})
-	h.Packet = append(h.Packet, m.answer, m.guard)
-	h.Item = append(h.Item, func(e *server.ItemEvent) {
+	}))
+	h.Packet.Always(m.answer)
+	h.Packet.Always(m.guard)
+	h.Item.Always(server.Pass(func(e *server.ItemEvent) {
 		if m.Building(e.Player) {
 			e.Cancelled = true // the tools cannot be thrown or swapped away
 		}
-	})
-	h.EnterWorld = append(h.EnterWorld, func(p *server.Player, w *server.World) {
+	}))
+	h.EnterWorld.Always(server.Pass2(func(p *server.Player, w *server.World) {
 		p.SetValue(stepKey{}, nil)
 		if s := m.peek(p); s != nil {
 			m.mu.Lock()
@@ -50,8 +51,8 @@ func (m *Manager) hooks() {
 		if IsCustom(w) && m.rules.survival(m.ruleName(w)) {
 			p.SetGameMode(protocol.Survival)
 		}
-	})
-	h.LeaveWorld = append(h.LeaveWorld, func(p *server.Player, w *server.World) {
+	}))
+	h.LeaveWorld.Always(server.Pass2(func(p *server.Player, w *server.World) {
 		if !m.Editable(w) {
 			return
 		}
@@ -66,9 +67,9 @@ func (m *Manager) hooks() {
 		if !m.leaveBuild(p, false) && IsCustom(w) && p.GameMode() == protocol.Survival {
 			p.SetGameMode(protocol.Adventure)
 		}
-	})
+	}))
 	// Whoever loses the role or dies stops building.
-	h.Tick = append(h.Tick, func(w *server.World) {
+	h.Tick.Always(server.Pass(func(w *server.World) {
 		if w.Age()%server.TickRate != 0 || !m.Editable(w) {
 			return
 		}
@@ -77,8 +78,8 @@ func (m *Manager) hooks() {
 				m.leaveBuild(p, true)
 			}
 		}
-	})
-	h.Quit = append(h.Quit, func(p *server.Player) {
+	}))
+	h.Quit.Always(server.Pass(func(p *server.Player) {
 		m.mu.Lock()
 		var records []*record
 		if s := m.sessions[p.ID()]; s != nil {
@@ -89,7 +90,7 @@ func (m *Manager) hooks() {
 		for _, r := range records {
 			r.remove()
 		}
-	})
+	}))
 }
 
 // builder reports a moderator in build mode, who bypasses permissions.

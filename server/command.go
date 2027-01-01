@@ -155,14 +155,12 @@ func (c *Commands) dispatch(p *Player, line string, reply func(protocol.Text)) {
 		return
 	}
 	name = strings.ToLower(name)
-	if len(c.s.Hooks.Command) > 0 {
+	if len(c.s.Hooks.Command.All()) > 0 {
 		ev := &CommandEvent{Player: p, Name: name, Command: cmd.Name}
 		if !cmd.Secret {
 			ev.Line = strings.TrimSpace(rest)
 		}
-		for _, h := range c.s.Hooks.Command {
-			h(ev)
-		}
+		ask(&c.s.Hooks.Command, ev)
 		if ev.Cancelled {
 			return
 		}
@@ -201,10 +199,8 @@ func (c *Commands) complete(p *Player, req *protocol.TabCompleteRequest) {
 	} else if !cmd.Secret {
 	players:
 		for _, o := range c.s.Players() {
-			for _, h := range c.s.Hooks.Listed {
-				if !h(p, o) {
-					continue players
-				}
+			if !c.s.Hooks.Listed.Run(func(h func(_, _ *Player) bool) bool { return h(p, o) }) {
+				continue players
 			}
 			cand = append(cand, o.name)
 		}

@@ -26,13 +26,22 @@ type World struct {
 	// movement and respawns itself. The server keeps keep-alive, ping, chat and
 	// commands. Set it before the first player arrives.
 	Manual bool
-	// NoLocatorBar hides other players from the locator bar (1.21.6+), which
-	// is on by default. It reaches past TrackRange. Set it on the world
-	// goroutine or before the first player arrives.
-	NoLocatorBar bool
-	// NoAdvancements turns advancements off in this world: the screen empties
-	// and none are earned. Set it before the first player arrives.
-	NoAdvancements bool
+	// LocatorBar shows the other players in the locator bar (1.21.6+), off by
+	// default. It reaches past TrackRange. Set it on the world goroutine or
+	// before the first player arrives.
+	LocatorBar bool
+	// Advancements turns advancements on in this world; Options.Advancements
+	// turns them on in all. Off by default: the screen is empty and none are
+	// earned. Set it before the first player arrives.
+	Advancements bool
+	// Hunger turns hunger on in this world; Options.Hunger turns it on in all.
+	// Off by default. Set it on the world goroutine or before the first player
+	// arrives.
+	Hunger bool
+	// Redstone turns redstone on in this world; Options.Redstone turns it on
+	// in all. Off by default. Set it on the world goroutine or before the
+	// first player arrives.
+	Redstone bool
 	// Rules are the world's own limits; set them on the world goroutine or
 	// before the first player arrives.
 	Rules Rules
@@ -45,6 +54,7 @@ type World struct {
 	s          *Server
 	actor      *actor
 	timers     timers
+	red        *redstone // nil until redstone runs
 	players    map[int32]*Player
 	entities   map[int32]*Entity
 	moves      []move
@@ -147,7 +157,29 @@ func (w *World) Sound(name string, at protocol.Vec3, volume, pitch float32) {
 }
 
 // SetBlock changes a block; players are told at the end of the tick.
-func (w *World) SetBlock(p protocol.BlockPos, state uint16) bool { return w.Blocks.SetBlock(p, state) }
+// With redstone on, the change acts on its neighbours as in the vanilla game;
+// Blocks.SetBlock only has them look again on the next tick.
+func (w *World) SetBlock(p protocol.BlockPos, state uint16) bool {
+	if !w.redstoneOn() {
+		return w.Blocks.SetBlock(p, state)
+	}
+	if state != 0 {
+		if shaped := w.shapeFromNeighbours(p, state); shaped != 0 {
+			state = shaped
+		}
+	}
+	old := w.Block(p)
+	if !w.setState(p, state, updateAll) {
+		return false
+	}
+	// Levers and buttons set by code act as if used.
+	for _, s := range [2]uint16{old, state} {
+		if name := mcdata.BlockName(s); name == "lever" || isButton(name) {
+			w.updateConnected(p, s, name)
+		}
+	}
+	return true
+}
 
 // Block state at p.
 func (w *World) Block(p protocol.BlockPos) uint16 { return w.Blocks.Block(p) }
@@ -189,9 +221,7 @@ func (w *World) start() {
 }
 
 func (w *World) panicked(r any) {
-	for _, h := range w.s.Hooks.WorldPanic {
-		w.actor.guard(func() { h(w, r) }, nil)
-	}
+	tell2(&w.s.Hooks.WorldPanic, w, r, func(f func()) { w.actor.guard(f, nil) })
 }
 
 // Commands handled per player and tick: isolated players get few and come
@@ -225,9 +255,9 @@ func (w *World) tick() {
 			w.actor.guard(func() { e.Tick(e) }, w.panicked)
 		}
 	}
-	for _, h := range w.s.Hooks.Tick {
-		w.actor.guard(func() { h(w) }, w.panicked)
-	}
+	tell(&w.s.Hooks.Tick, w, func(f func()) { w.actor.guard(f, w.panicked) })
+	w.flushMoves()
+	w.actor.guard(w.tickRedstone, w.panicked)
 	w.flushMoves()
 	w.carry()
 	if !w.Manual {
@@ -270,9 +300,7 @@ func (w *World) flushMoves() {
 
 // remove takes a player out of the world (it stays online).
 func (w *World) remove(p *Player) {
-	for _, h := range w.s.Hooks.LeaveWorld {
-		w.actor.guard(func() { h(p, w) }, w.panicked)
-	}
+	tell2(&w.s.Hooks.LeaveWorld, p, w, func(f func()) { w.actor.guard(f, w.panicked) })
 	p.unmount()
 	p.visit++
 	p.fakes = nil
@@ -313,10 +341,8 @@ func (w *World) visible(v *Player, e *Entity) bool {
 	if r := w.TrackRange; r > 0 && (math.Abs(e.loc.X-v.loc.X) > r || math.Abs(e.loc.Z-v.loc.Z) > r) {
 		return false
 	}
-	for _, h := range w.s.Hooks.CanSee {
-		if !h(v, e) {
-			return false
-		}
+	if !w.s.Hooks.CanSee.Run(func(h func(*Player, *Entity) bool) bool { return h(v, e) }) {
+		return false
 	}
 	return true
 }

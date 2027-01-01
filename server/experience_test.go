@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"testing"
 
 	"github.com/ogudf/guilan/protocol"
@@ -24,7 +25,7 @@ func TestExperience(t *testing.T) {
 	}
 	p.AddExperience(-100)
 	p.xp = maxExperience - 1
-	p.AddExperience(1 << 62)
+	p.AddExperience(math.MaxInt)
 	if total, _ := p.Experience(); total != maxExperience {
 		t.Fatal("overflow", total)
 	}

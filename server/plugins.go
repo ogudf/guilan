@@ -72,7 +72,7 @@ func (c *Commands) registerPlugins() {
 	c.Register(Command{Name: "version", Aliases: []string{"ver", "about"}, Help: "/version [plugin]",
 		Run: func(c *CommandContext) {
 			if len(c.Args) == 0 {
-				c.Reply(protocol.T("This server is running Guilan version 0"))
+				replyVersion(c, engineVersion())
 				return
 			}
 			for _, line := range c.Server.pluginVersion(c.Args[0]) {

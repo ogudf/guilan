@@ -1,6 +1,6 @@
 # 2. Construção (`/build`)
 
-Todo servidor tem as ferramentas. Um admin digita `/build on`, recebe a hotbar (varinha, blocos, operações, copiar, desfazer, esquemas, regras) e `/build off` devolve o inventário. Uso detalhado em [CONSTRUCAO.md](../CONSTRUCAO.md).
+As ferramentas vêm ligadas em todo servidor (`guilan.Config.NoBuild` as deixa de fora). Um admin digita `/build on`, recebe a hotbar (varinha, blocos, operações, copiar, desfazer, esquemas, regras) e `/build off` devolve o inventário. Uso detalhado em [CONSTRUCAO.md](../CONSTRUCAO.md).
 
 ## Ajustar
 
@@ -46,7 +46,7 @@ func interceptar(c *guilan.Config, bloquear func(protocol.Packet) bool) {
 	c.OnBuild = func(m *edit.Manager) { ferramentas = m }
 	anterior := c.Setup
 	c.Setup = func(s *server.Server) error {
-		s.Hooks.Packet = append(s.Hooks.Packet, func(p *server.Player, pk protocol.Packet) bool {
+		s.Hooks.Packet.Add(func(p *server.Player, pk protocol.Packet) bool {
 			if ferramentas != nil && ferramentas.Passthrough(p, pk) {
 				return true
 			}

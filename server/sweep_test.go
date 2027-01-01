@@ -40,11 +40,11 @@ func TestSweep(t *testing.T) {
 	spawn("zombie", 6)
 	spawn("item", 1.2)
 	var swept []*Entity
-	s.Hooks.Attack = append(s.Hooks.Attack, func(e *InteractEvent) {
+	s.Hooks.Attack.Add(Pass(func(e *InteractEvent) {
 		if e.Sweep {
 			swept = append(swept, e.Target)
 		}
-	})
+	}))
 	p.sweep(hit, hit.Box(), protocol.MainHand)
 	if len(swept) != 1 || swept[0] != near {
 		t.Fatal("swept", len(swept))

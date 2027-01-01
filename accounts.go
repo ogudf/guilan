@@ -108,7 +108,7 @@ func (h *Host) addRoom(name string, blocks *world.World, to **server.World) (*se
 // It runs before Setup.
 func (h *Host) admission() {
 	hooks := &h.Server.Hooks
-	hooks.PreJoin = append(hooks.PreJoin, func(e *server.JoinEvent) {
+	hooks.PreJoin.Always(server.Pass(func(e *server.JoinEvent) {
 		p := e.Player
 		if p.Virtual() {
 			return
@@ -126,9 +126,9 @@ func (h *Host) admission() {
 			p.SetValue(gateKey{}, h.accounts.accounts.Gate(p.Name()))
 			e.World, e.Restricted, e.Allowed = h.login, true, []string{"login", "registrar"}
 		}
-	})
-	hooks.EnterWorld = append(hooks.EnterWorld, h.entered)
-	hooks.Tick = append(hooks.Tick, func(w *server.World) {
+	}))
+	hooks.EnterWorld.Always(server.Pass2(h.entered))
+	hooks.Tick.Always(server.Pass(func(w *server.World) {
 		for _, p := range w.Players() {
 			switch w {
 			case h.verify:
@@ -141,7 +141,7 @@ func (h *Host) admission() {
 				}
 			}
 		}
-	})
+	}))
 }
 
 func (h *Host) entered(p *server.Player, w *server.World) {

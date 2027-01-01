@@ -41,10 +41,10 @@ type at struct {
 func Attach(s *server.Server) *Set {
 	set := &Set{worlds: map[*server.World][]*Region{}}
 	h := &s.Hooks
-	h.Move = append(h.Move, set.move)
-	h.Teleport = append(h.Teleport, func(p *server.Player, l protocol.Location) { set.update(p, p.World(), l.Vec3) })
-	h.EnterWorld = append(h.EnterWorld, func(p *server.Player, w *server.World) { set.update(p, w, p.Location().Vec3) })
-	h.LeaveWorld = append(h.LeaveWorld, func(p *server.Player, _ *server.World) {
+	h.Move.Always(server.Pass(set.move))
+	h.Teleport.Always(server.Pass2(func(p *server.Player, l protocol.Location) { set.update(p, p.World(), l.Vec3) }))
+	h.EnterWorld.Always(server.Pass2(func(p *server.Player, w *server.World) { set.update(p, w, p.Location().Vec3) }))
+	h.LeaveWorld.Always(server.Pass2(func(p *server.Player, _ *server.World) {
 		st := set.of(p)
 		for _, r := range st.inside {
 			if r.Leave != nil {
@@ -52,12 +52,12 @@ func Attach(s *server.Server) *Set {
 			}
 		}
 		p.SetValue(key{set}, nil)
-	})
-	h.WorldRemoved = append(h.WorldRemoved, func(w *server.World) {
+	}))
+	h.WorldRemoved.Always(server.Pass(func(w *server.World) {
 		set.mu.Lock()
 		defer set.mu.Unlock()
 		delete(set.worlds, w)
-	})
+	}))
 	return set
 }
 

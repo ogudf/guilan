@@ -6,19 +6,19 @@
 
 ```go
 func entrada(s *server.Server, lobby *server.World) {
-	s.Hooks.PreJoin = append(s.Hooks.PreJoin, func(e *server.JoinEvent) {
+	s.Hooks.PreJoin.Add(server.Pass(func(e *server.JoinEvent) {
 		e.World = lobby
 		e.Location = protocol.At(0.5, 64, 0.5) // zero = spawn do mundo
 		e.GameMode = protocol.Survival          // o padrão é Adventure
-	})
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	}))
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		p.Inventory().Set(server.SlotHotbar, protocol.Stack(mcdata.ItemID(data.ItemCompass), 1))
 		p.Message(protocol.C("gold", "Bem-vindo, "+p.Name()+"!"))
 		p.Do(func() { p.World().Message(protocol.T(p.Name() + " chegou.")) })
-	})
-	s.Hooks.Quit = append(s.Hooks.Quit, func(p *server.Player) {
+	}))
+	s.Hooks.Quit.Add(server.Pass(func(p *server.Player) {
 		s.Broadcast(protocol.C("gray", p.Name()+" saiu."))
-	})
+	}))
 }
 ```
 
@@ -35,20 +35,20 @@ func listaDeJogadores(s *server.Server) {
 	um := func(p *server.Player) *protocol.PlayerInfo {
 		return &protocol.PlayerInfo{Action: protocol.InfoAdd, Entries: []protocol.PlayerInfoEntry{entrada(p)}}
 	}
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		for _, o := range s.Players() { // inclui o próprio p
 			p.Send(um(o))
 			if o != p {
 				o.Send(um(p))
 			}
 		}
-	})
-	s.Hooks.Quit = append(s.Hooks.Quit, func(p *server.Player) {
+	}))
+	s.Hooks.Quit.Add(server.Pass(func(p *server.Player) {
 		s.SendAll(&protocol.PlayerInfo{Action: protocol.InfoRemove,
 			Entries: []protocol.PlayerInfoEntry{{UUID: p.ID()}}})
-	})
+	}))
 	// Skin trocada: recriar a entrada.
-	s.Hooks.SkinChanged = append(s.Hooks.SkinChanged, func(p *server.Player) { s.SendAll(um(p)) })
+	s.Hooks.SkinChanged.Add(server.Pass(func(p *server.Player) { s.SendAll(um(p)) }))
 }
 ```
 
@@ -78,6 +78,8 @@ func status(p *server.Player) string {
 
 `p.RemoveEffect(nome)` encerra um efeito só, e `p.Experience()` devolve pontos e nível.
 
+A [fome](../../server/README.md#fome) vem desligada. Num modo de sobrevivência, ligue com `World.Hunger`.
+
 ## Recargas
 
 `Cooldown` arma uma recarga com o nome que você quiser e devolve `false` enquanto ela não termina. `ItemCooldown` acinzenta o item no cliente.
@@ -106,7 +108,7 @@ func marcar(p *server.Player, pos protocol.BlockPos) {
 }
 ```
 
-O anticheat precisa saber o que o jogo permite (velocidade, voo): veja `Config.Movement` no [Contas, antibot e anticheat](../Contas%20e%20Seguran%C3%A7a/1-contas-e-protecao.md).
+O anticheat já conhece o voo e os efeitos do servidor; o que mudar o movimento de outro jeito precisa ser informado a ele: veja `Config.Movement` no [Contas, antibot e anticheat](../Contas%20e%20Seguran%C3%A7a/1-contas-e-protecao.md).
 
 ## Mover e expulsar
 

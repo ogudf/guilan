@@ -73,11 +73,11 @@ func lojaMenu(p *server.Player) menu.Menu {
 }
 
 func ligarMenus(s *server.Server, menus *menu.Menus) {
-	s.Hooks.Click = append(s.Hooks.Click, func(p *server.Player, c *protocol.ClickWindow) bool {
-		return menus.Click(p, c)
+	s.Hooks.Click.Add(func(p *server.Player, c *protocol.ClickWindow) bool {
+		return !menus.Click(p, c)
 	})
-	s.Hooks.Closed = append(s.Hooks.Closed, func(p *server.Player, janela byte) { menus.Closed(p, janela) })
-	s.Hooks.LeaveWorld = append(s.Hooks.LeaveWorld, func(p *server.Player, _ *server.World) { menus.Forget(p.ID()) })
+	s.Hooks.Closed.Add(server.Pass2(func(p *server.Player, janela byte) { menus.Closed(p, janela) }))
+	s.Hooks.LeaveWorld.Add(server.Pass2(func(p *server.Player, _ *server.World) { menus.Forget(p.ID()) }))
 }
 ```
 
@@ -129,7 +129,7 @@ func chover(d *drops.Manager, w *server.World, em protocol.Vec3) {
 }
 ```
 
-`drops.Loot(estado, ferramenta)` diz o que um bloco solta; `drops.Stack(entidade)`, o que um item no chão contém. Largar com Q vem cancelado; libere em `Hooks.Item` **no `Setup`**, que roda antes dos drops.
+`drops.Loot(estado, ferramenta)` diz o que um bloco solta; `drops.Stack(entidade)`, o que um item no chão contém. Largar com Q vem cancelado; libere com `e.Cancelled = false` em `Hooks.Item`: os drops agem depois de todos os ganchos.
 
 ## Juntando
 

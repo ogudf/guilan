@@ -3,7 +3,7 @@
 Ferramentas para construir e configurar o comportamento de blocos direto no jogo, sem plugin no cliente. Fazem parte do **motor** (`guilan/edit`) e funcionam em qualquer servidor feito com ele. Por padrão, **só admins** usam; moderadores não têm acesso.
 
 ## Uso em outro servidor
-`guilan.Start` liga as ferramentas em todo servidor; por padrão só os admins (`/setadmin`) constroem. Para mudar:
+`guilan.Start` liga as ferramentas em todo servidor (`Config.NoBuild` as deixa de fora); por padrão só os admins (`/setadmin`) constroem. Para mudar:
 ```go
 guilan.Start(guilan.Config{
 	// ...

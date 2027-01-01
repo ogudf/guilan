@@ -11,14 +11,15 @@ import (
 
 func TestAdvancements(t *testing.T) {
 	f := start(t)
+	f.do(func() { f.w.Advancements = true })
 	var saved []server.AdvancementProgress
 	var earned []string
-	f.h.Server.Hooks.Criterion = append(f.h.Server.Hooks.Criterion, func(_ *server.Player, r server.AdvancementProgress) {
+	f.h.Server.Hooks.Criterion.Add(server.Pass2(func(_ *server.Player, r server.AdvancementProgress) {
 		saved = append(saved, r)
-	})
-	f.h.Server.Hooks.Advancement = append(f.h.Server.Hooks.Advancement, func(_ *server.Player, id string) {
+	}))
+	f.h.Server.Hooks.Advancement.Add(server.Pass2(func(_ *server.Player, id string) {
 		earned = append(earned, id)
-	})
+	}))
 	bot, err := testbot.Dial(f.h.Addr(), testbot.Options{Name: "ana"})
 	if err != nil {
 		t.Fatal(err)
@@ -52,7 +53,7 @@ func TestAdvancements(t *testing.T) {
 		if !p.HasAdvancement("minecraft:story/mine_stone") || len(earned) != 2 {
 			t.Error("loading", earned)
 		}
-		f.w.NoAdvancements = true
+		f.w.Advancements = false
 		p.GrantAdvancement("minecraft:story/smelt_iron")
 		if p.HasAdvancement("minecraft:story/smelt_iron") {
 			t.Error("earned while off")

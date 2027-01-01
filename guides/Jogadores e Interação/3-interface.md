@@ -52,7 +52,7 @@ func particulas(w *server.World, em protocol.Vec3) {
 func barraDeTempo(s *server.Server, w *server.World) {
 	barra := server.NewBossBar(protocol.T("Tempo restante"), server.BarGreen)
 	barra.SetStyle(server.BarNotched10)
-	s.Hooks.Join = append(s.Hooks.Join, barra.Add) // quem desconecta sai sozinho
+	s.Hooks.Join.Add(server.Pass(barra.Add)) // quem desconecta sai sozinho
 
 	restante := 600
 	w.Every(server.TickRate, func() {
@@ -130,11 +130,11 @@ Clientes 1.17+ baixam o pacote da URL que você mandar; os mais antigos não rec
 
 ```go
 func texturas(s *server.Server, url, sha1 string) {
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		aviso := protocol.T("Este servidor usa texturas próprias.")
 		p.Send(&protocol.ResourcePack{URL: url, Hash: sha1, Prompt: &aviso})
-	})
-	s.Hooks.Packet = append(s.Hooks.Packet, func(p *server.Player, pk protocol.Packet) bool {
+	}))
+	s.Hooks.Packet.Add(func(p *server.Player, pk protocol.Packet) bool {
 		if r, ok := pk.(*protocol.ResourcePackStatus); ok {
 			switch r.Status {
 			case protocol.PackLoaded:
@@ -161,7 +161,7 @@ func setupInterface(s *server.Server) error {
 		return err
 	}
 	barraDeTempo(s, w)
-	s.Hooks.Join = append(s.Hooks.Join, func(p *server.Player) {
+	s.Hooks.Join.Add(server.Pass(func(p *server.Player) {
 		p.Do(func() {
 			textos(p)
 			anunciar(p)
@@ -169,7 +169,7 @@ func setupInterface(s *server.Server) error {
 			criarPlacar(p).atualizar(p, "§7Kills: §f0", "§7Mortes: §f0")
 			particulas(p.World(), p.Location().Add(protocol.Vec3{X: 2, Y: 1}))
 		})
-	})
+	}))
 	texturas(s, "https://exemplo.com/texturas.zip", strings.Repeat("0", 40))
 	holograma(w) // Setup roda antes do Start, então ainda ninguém mais usa w
 	return nil

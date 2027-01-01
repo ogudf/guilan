@@ -46,7 +46,7 @@ func TestCommandComplete(t *testing.T) {
 	p, l := add(w, "Ana")
 	add(w, "Beto")
 	hidden, _ := add(w, "Bia")
-	s.Hooks.Listed = append(s.Hooks.Listed, func(_, o *Player) bool { return o != hidden })
+	s.Hooks.Listed.Add(func(_, o *Player) bool { return o != hidden })
 	s.Commands.Register(Command{Name: "tell", Run: func(*CommandContext) {}})
 	s.Commands.Register(Command{Name: "login", Secret: true, Run: func(*CommandContext) {}})
 	ask := func(text string) *protocol.TabCompleteResponse {
@@ -91,7 +91,7 @@ func TestCommandAddAndEvent(t *testing.T) {
 		t.Fatal(added)
 	}
 	var seen CommandEvent
-	s.Hooks.Command = append(s.Hooks.Command, func(e *CommandEvent) { seen, e.Cancelled = *e, e.Name == "casa" })
+	s.Hooks.Command.Add(Pass(func(e *CommandEvent) { seen, e.Cancelled = *e, e.Name == "casa" }))
 	dispatch := func(line string) { ran = ""; s.Commands.dispatch(nil, line, func(protocol.Text) {}) }
 	if dispatch("casa x"); ran != "" || seen.Line != "x" {
 		t.Fatal("not cancelled", ran, seen)

@@ -43,7 +43,7 @@ func TestHooks(t *testing.T) {
 			e := &server.MoveEvent{Player: p, OnGround: true,
 				From: protocol.Location{Vec3: protocol.Vec3{X: from, Y: y, Z: 1}},
 				To:   protocol.Location{Vec3: protocol.Vec3{X: to, Y: y, Z: 1}}}
-			for _, h := range f.h.Server.Hooks.Move {
+			for _, h := range f.h.Server.Hooks.Move.All() {
 				h(e)
 			}
 			return !e.Cancelled
@@ -67,10 +67,10 @@ func TestHooks(t *testing.T) {
 		log = nil
 		// Teleports are never refused.
 		allow = false
-		for _, h := range f.h.Server.Hooks.Teleport {
+		for _, h := range f.h.Server.Hooks.Teleport.All() {
 			h(p, protocol.Location{Vec3: protocol.Vec3{X: 5, Y: y, Z: 1}})
 		}
-		for _, h := range f.h.Server.Hooks.LeaveWorld {
+		for _, h := range f.h.Server.Hooks.LeaveWorld.All() {
 			h(p, f.w)
 		}
 		if want := []string{"enter", "leave"}; !slices.Equal(log, want) {
