@@ -57,6 +57,9 @@ type PacketIDs struct{ Clientbound, Serverbound map[string]int32 }
 type Release struct {
 	Protocol int32
 	Name     string
+	// Snapshot is the number the client of an April Fools snapshot sends in the
+	// handshake, 0 for a release. Protocol is then the release it counts as.
+	Snapshot int32
 	IDs      map[p.State]PacketIDs
 	// ByteDimension: Join Game has a byte dimension (1.9.0).
 	ByteDimension bool
@@ -217,9 +220,14 @@ func (d *Dialect) Register(releases ...Release) {
 				r.in[state][id] = name
 			}
 		}
-		p.Register(r.Protocol, func() p.Codec {
+		factory := func() p.Codec {
 			return &Codec{rel: &r, pings: map[int16]int32{}, alive: map[int32]int64{}}
-		})
+		}
+		if r.Snapshot != 0 {
+			p.RegisterSnapshot(r.Snapshot, factory)
+		} else {
+			p.Register(r.Protocol, factory)
+		}
 	}
 }
 

@@ -28,5 +28,9 @@ Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
 
 ### Funções
 
+- `func With(t *Tables) *v110.Dialect`  
+  Dialeto da 1.19.4 com outras tabelas, já completas.
+- `func PlayIDs() v110.PacketIDs`  
+  Números dos pacotes de jogo da 1.19.4.
 - `func New() *v110.Dialect`  
   Devolve o dialeto da 1.19.4.

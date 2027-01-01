@@ -73,7 +73,7 @@ Uma pasta por assunto, na ordem abaixo; a numeração recomeça em 1 em cada pas
 | [2](Testes%20e%20Protocolo/2-pacotes-e-versoes.md) | Pacotes crus e versões do cliente |
 | [3](Testes%20e%20Protocolo/3-monitoramento.md) | TPS, painel HTTP, falhas |
 
-Referências: [construção](CONSTRUCAO.md), [mundos `.mca`](MCA.md) e [cobertura de itens](COBERTURA.md).
+Referências: [construção](CONSTRUCAO.md) e [mundos `.mca`](MCA.md).
 
 ## Como usar os exemplos
 

@@ -33,3 +33,15 @@ func TestRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSnapshots(t *testing.T) {
+	const number = -7
+	RegisterSnapshot(number, func() Codec { return &fakeCodec{} })
+	defer delete(snapshots, number)
+	if _, ok := NewCodec(number); !ok {
+		t.Fatal("snapshot not found by its handshake number")
+	}
+	if !slices.Contains(Snapshots(), number) || slices.Contains(Versions(), number) {
+		t.Fatal(Snapshots(), Versions())
+	}
+}

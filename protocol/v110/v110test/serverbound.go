@@ -66,6 +66,9 @@ func (g *writer) value(typ any, sc *scope, arg any) any {
 		case "restBuffer":
 			g.w.Bytes([]byte{1, 2})
 			return nil
+		case "compressedNbt": // none
+			g.w.I16(-1)
+			return nil
 		case "nbt", "optionalNbt", "anonymousNbt", "anonOptionalNbt":
 			g.w.Byte(0)
 			return nil

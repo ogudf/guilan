@@ -30,6 +30,8 @@ Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
 
 - `func New() *v110.Dialect`  
   Dialeto da 1.21.11.
+- `func Table(version int32) *table.Release`  
+  Cópia das tabelas de uma release. Os mapas e listas são compartilhados: troque-os, não os altere.
 - `func TextNBT(t p.Text) p.Compound`  
   Componente da 1.21.5, com eventos renomeados e argumentos achatados.
 - `func With(r *table.Release, version int32) *v110.Dialect`  

@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"strconv"
 	"testing"
 	"time"
 
@@ -73,8 +74,11 @@ func TestLoginThroughListener(t *testing.T) {
 	}
 }
 
-func login(t *testing.T, addr string, n int32, release *v110.Release) {
+// login plays as the client that sends wire in the handshake; release has the
+// numbers of its packets.
+func login(t *testing.T, addr string, wire int32, release *v110.Release) {
 	t.Helper()
+	n := release.Protocol
 	conn, err := net.Dial("tcp", addr)
 	if err != nil {
 		t.Fatal(err)
@@ -82,10 +86,10 @@ func login(t *testing.T, addr string, n int32, release *v110.Release) {
 	defer conn.Close()
 	conn.SetDeadline(time.Now().Add(20 * time.Second))
 	c := &testClient{t: t, n: n, conn: conn, r: bufio.NewReader(conn), threshold: -1}
-	name := "Bot" + string(rune('a'+n-764))
+	name := "Bot" + strconv.Itoa(int(wire))
 
 	c.send(0, func(w *p.Writer) { // handshake
-		w.VarInt(n)
+		w.VarInt(wire)
 		w.String("localhost")
 		w.U16(25565)
 		w.VarInt(2)

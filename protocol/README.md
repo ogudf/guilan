@@ -2,10 +2,12 @@
 
 A fronteira entre o jogo e os clientes. Aqui ficam os pacotes em forma independente de versão (`BlockChange`, `ChatMessage`...), texto, NBT, itens, vetores e a interface `Codec`.
 
-O jogo só lida com esses tipos. Cada pasta `vNNN` traduz para uma faixa de versões, partindo da anterior e mudando apenas o que mudou:
+O jogo só lida com esses tipos. Cada pasta `vNNN` traduz para uma faixa de versões, partindo de uma vizinha e mudando apenas o que difere. A cadeia começa em `v110`: as mais novas partem da anterior, e `v47` e `v4` descem da seguinte:
 
 | Pasta | Versões |
 |---|---|
+| [v4](v4/) | 1.7.2 – 1.7.10 |
+| [v47](v47/) | 1.8 – 1.8.9 |
 | [v110](v110/) | 1.9 – 1.9.4 |
 | [v210](v210/) | 1.10 – 1.10.2 |
 | [v316](v316/) | 1.11 – 1.11.2 |
@@ -20,6 +22,21 @@ O jogo só lida com esses tipos. Cada pasta `vNNN` traduz para uma faixa de vers
 | [v763](v763/) | 1.20 – 1.20.6 |
 | [v767](v767/) | 1.21 – 1.21.11 |
 | [v775](v775/) | 26.1 – 26.4.1 |
+
+Os snapshots de 1º de abril ficam em `april/`. O cliente entra e joga como na versão em que o snapshot se baseia; o que ele acrescentou não tem suporte:
+
+| Pasta | Snapshot | Conta como |
+|---|---|---|
+| [a15](april/a15/) | 15w14a | 1.8 |
+| [a19](april/a19/) | 3D Shareware v1.34 | 1.14 |
+| [a20](april/a20/) | 20w14infinite | 1.16.1 |
+| [a22](april/a22/) | 22w13oneblockatatime | 1.18.2 |
+| [a23](april/a23/) | 23w13a_or_b | 1.19.4 |
+| [a24](april/a24/) | 24w14potato | 1.20.6 |
+| [a25](april/a25/) | 25w14craftmine | 1.21.5 |
+| [a26](april/a26/) | 26w14a | 26.1 |
+
+`Codec.Protocol()` e `p.Protocol()` devolvem a versão da última coluna, não o número que o cliente manda. `Versions` não lista os snapshots; `Snapshots`, sim. A 2.0 (2013) e a 1.RV-Pre1 (2016) ficam de fora: a primeira é anterior ao protocolo da 1.7.2 e a segunda usa o mesmo número da 1.9.1.
 
 O número no nome é o do protocolo. A regra é um pacote por versão cheia. Para registrar todas, importe [all](all/); o `guilan` já faz isso.
 
@@ -1915,6 +1932,10 @@ Acrescenta tipos de rede big-endian em `B`.
   Há algo que `Linkify` tornaria clicável.
 - `func Register(protocol int32, factory func() Codec)`  
   Registra uma versão; chame em `init`.
+- `func RegisterSnapshot(number int32, factory func() Codec)`  
+  Registra um snapshot pelo número que o cliente manda; o `Protocol` do codec é o da versão em que ele se baseia.
+- `func Snapshots() []int32`  
+  Números dos snapshots registrados, em ordem.
 - `func Versions() []int32`  
   Protocolos registrados, em ordem.
 

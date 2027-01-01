@@ -2,7 +2,7 @@
 
 Codec da Java Edition 1.9 – 1.9.4 (protocolo 107 a 110).
 
-É a raiz da cadeia. Uma versão é um `Dialect`: um valor com os handlers dos pacotes, os formatos e as tabelas. `New` devolve um novo, então quem deriva muda só o que difere sem afetar o anterior. O comentário em `dialect.go` mostra como escrever o próximo elo.
+É a raiz da cadeia ([v47](../v47/) e [v4](../v4/) descem dela). Uma versão é um `Dialect`: um valor com os handlers dos pacotes, os formatos e as tabelas. `New` devolve um novo, então quem deriva muda só o que difere sem afetar o anterior. O comentário em `dialect.go` mostra como escrever o próximo elo.
 
 Também cuida dos itens "disfarçados": os que o cliente antigo não tem aparecem como outro item, assinado para ser reconhecido na volta. As tabelas saem de `tools/gen112`.
 
@@ -47,6 +47,8 @@ Atende uma conexão de uma versão.
   Dialeto da conexão.
 - `func (c *Codec) Encode(state p.State, pk p.Packet) ([][]byte, error)`  
   Implementa `protocol.Codec`.
+- `func (c *Codec) Effect(id int8) (int8, bool)`  
+  Efeito mostrado para um do motor, false se a versão não tem.
 - `func (c *Codec) EntityType(t int32) (int32, bool)`  
   Número de rede do mob mostrado para um tipo do motor.
 - `func (c *Codec) HasConfigPhase() bool`  
@@ -212,10 +214,11 @@ type Release struct {
 	IDs      map[p.State]PacketIDs
 	ByteDimension bool
 	NoChunkEntities bool
+	Snapshot int32
 }
 ```
 
-Um número de protocolo de um `Dialect`.
+Um número de protocolo de um `Dialect`. Com `Snapshot`, registra-se por esse número e `Protocol` é a versão em que o snapshot se baseia.
 
 #### SessionKeys
 
@@ -265,6 +268,14 @@ Mob que é um valor de metadata de outro tipo.
 
 ### Funções
 
+- `func Affixes(prefix, suffix p.Text) (string, string)`  
+  Divide o prefixo de um time entre os 16 caracteres do prefixo e do sufixo.
+- `func ColorNumber(color string) (int8, bool)`  
+  Número de uma cor antes da 1.13.
+- `func MinecartData(entity string) int32`  
+  Dado do Spawn Object que distingue um vagonete antes da 1.14.
+- `func Short(t p.Text, n int) string`  
+  Texto com códigos de cor num campo de até n caracteres.
 - `func Disguise(s p.ItemStack, shown int32) (p.ItemStack, p.Compound)`  
   Prepara uma pilha enviada como o item de rede `shown`: cópia nomeada como o que é e tags a somar ao NBT.
 - `func Drop[T any](d *Dialect, state p.State)`  

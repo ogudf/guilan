@@ -36,7 +36,11 @@ func TestNothingVanishes(t *testing.T) {
 			b := enc(&protocol.BlockChange{State: uint16(s)})
 			r := &protocol.Reader{B: b}
 			r.VarInt()
-			r.I64()
+			if v < 47 {
+				r.Bytes(4 + 1 + 4) // x, y and z
+			} else {
+				r.I64()
+			}
 			if r.VarInt() == 0 {
 				k := "block " + n
 				if !slices.Contains(gone[k], v) {

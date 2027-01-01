@@ -10,6 +10,7 @@ import (
 
 // The schema of the serverbound packets of each release of the chain.
 var schemas = map[int32]string{
+	4: "v4/testdata/1.7", 5: "v4/testdata/1.7", 47: "v47/testdata/1.8",
 	107: "v110/testdata/1.9", 108: "v110/testdata/1.9.2", 109: "v110/testdata/1.9.2", 110: "v110/testdata/1.9.4",
 	210: "v210/testdata/1.10", 315: "v316/testdata/1.11", 316: "v316/testdata/1.11",
 	335: "v340/testdata/1.12", 338: "v340/testdata/1.12.1", 340: "v340/testdata/1.12.2",

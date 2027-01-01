@@ -257,7 +257,7 @@ func packets(d *v110.Dialect, t *tables, version int32) {
 	// which is the guilan's 20, moved up.
 	open := v110.EncoderOf[p.OpenWindow](d, play)
 	v110.On(d, play, func(c *v110.Codec, v *p.OpenWindow) ([][]byte, error) {
-		if v.Type <= 20 {
+		if v.Type <= 20 || t.OneSmithingMenu {
 			return open(c, v)
 		}
 		n := *v

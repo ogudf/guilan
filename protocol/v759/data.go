@@ -28,6 +28,7 @@ type tables struct {
 	BaseServer               map[string]int32 // same
 	Codec, Tags              []byte           // registry codec NBT, Tags packet body
 	Plains, Generic          int32            // biome and damage type registry IDs
+	OneSmithingMenu          bool             // no legacy smithing menu
 }
 
 //go:embed data.gob.gz

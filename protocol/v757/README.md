@@ -50,6 +50,8 @@ O que o pacote de chunk de uma release numera por conta própria: bioma, flags, 
 
 - `func BlockEntities() map[string]int32`  
   Cópia dos tipos de block entity da 1.18.
+- `func Content1182() *v404.Content`  
+  Conteúdo da 1.18.2. É compartilhado: não altere.
 - `func New() *v110.Dialect`  
   Dialeto da 1.18.
 - `func UseChunks(d *v110.Dialect, o Chunks)`  

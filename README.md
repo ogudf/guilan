@@ -2,7 +2,7 @@
 
 Motor de servidor de Minecraft (Java Edition) escrito em Go. Não é um fork nem um plugin: o protocolo, o mundo, a física, o login e as proteções são implementados aqui. Um jogo é um programa Go que importa o motor e diz o que acontece nele.
 
-Aceita clientes da 1.9 à 26.4.1. A lógica do jogo não precisa saber qual versão está do outro lado.
+Aceita clientes da 1.7.2 à 26.4.1. A lógica do jogo não precisa saber qual versão está do outro lado.
 
 ## Instalar
 

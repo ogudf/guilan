@@ -1,7 +1,7 @@
 // Package items describes the vanilla behavior of a closed catalog of items as
 // tables and pure functions. It holds no game state: the game calls it and
 // applies the results, and bounds explosions, fire, teleports and projectiles
-// to the area it allows. guides/COBERTURA.md is generated from these tables.
+// to the area it allows. Report lists what the tables cover.
 package items
 
 import (

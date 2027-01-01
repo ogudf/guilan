@@ -62,7 +62,7 @@ all := data.Releases()           // de "1.7.2" em diante
 | `var PreNetty map[string]int32` | versões anteriores à 1.7.2 e seus protocolos |
 
 - A tabela lista versões existentes, **não** as suportadas pelo motor; para essas, use `protocol.Versions()`.
-- Snapshots não entram.
+- Snapshots não entram, nem os de 1º de abril que o motor aceita (`protocol.Snapshots()`).
 - `PreNetty` é separada porque a numeração recomeçou na 1.7.2 (47 é tanto a 1.4.2 quanto a 1.8). `Protocol` também reconhece essas versões, mas nenhum cliente delas consegue entrar.
 - Não modifique os mapas nem as listas.
 

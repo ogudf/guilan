@@ -4,6 +4,7 @@
 package v110test
 
 import (
+	"bytes"
 	"compress/gzip"
 	"encoding/json"
 	"errors"
@@ -11,6 +12,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -133,6 +135,8 @@ func (s *schema) read(r *p.Reader, typ any, sc *scope, arg any) any {
 			return int64(r.Byte())
 		case "i16":
 			return int64(r.I16())
+		case "u16":
+			return int64(r.U16())
 		case "i32":
 			return int64(r.I32())
 		case "u32":
@@ -162,6 +166,8 @@ func (s *schema) read(r *p.Reader, typ any, sc *scope, arg any) any {
 			return anonymousNBT(r)
 		case "optionalNbt":
 			return r.NBT()
+		case "compressedNbt": // a short length, -1 for none, and gzip (1.7)
+			return compressedNBT(r)
 		}
 		def, ok := s.types[name]
 		if !ok || def == "native" {
@@ -191,6 +197,8 @@ func (s *schema) read(r *p.Reader, typ any, sc *scope, arg any) any {
 			return s.read(r, opt, sc, arg)
 		}
 		return nil
+	case "count": // the length of an array that comes later
+		return s.read(r, m["type"], sc, nil)
 	case "mapper":
 		v := s.read(r, m["type"], sc, nil).(int64)
 		return m["mappings"].(map[string]any)[strconv.FormatInt(v, 10)]
@@ -263,7 +271,7 @@ func (s *schema) read(r *p.Reader, typ any, sc *scope, arg any) any {
 		return out
 	case "entityMetadataLoop":
 		var out []any
-		for r.Err == nil && len(r.B) > 0 && r.B[0] != 0xff {
+		for r.Err == nil && len(r.B) > 0 && r.B[0] != endMark(m) {
 			out = append(out, s.read(r, m["type"], sc, nil))
 		}
 		r.Byte()
@@ -281,6 +289,36 @@ func (s *schema) read(r *p.Reader, typ any, sc *scope, arg any) any {
 		return out
 	}
 	panic("unknown kind " + kind)
+}
+
+// endMark ends a metadata list: 127 before 1.9, 255 after.
+func endMark(m map[string]any) byte {
+	if v, ok := m["endVal"].(float64); ok {
+		return byte(v)
+	}
+	return 0xff
+}
+
+func compressedNBT(r *p.Reader) any {
+	n := r.I16()
+	if n < 0 {
+		return nil
+	}
+	z, err := gzip.NewReader(bytes.NewReader(r.Bytes(int(n))))
+	var b []byte
+	if err == nil {
+		b, err = io.ReadAll(z)
+	}
+	if err != nil {
+		r.Err = err
+		return nil
+	}
+	inner := p.Reader{B: b}
+	v := inner.NBT()
+	if r.Err = inner.Err; r.Err == nil && len(inner.B) != 0 {
+		r.Err = p.ErrBad
+	}
+	return v
 }
 
 // anonymousNBT reads a nameless root tag (1.20.2+): the codecs write
@@ -330,6 +368,17 @@ func stack(name string) p.ItemStack { return p.Stack(mcdata.ItemID(name), 1) }
 // release, by protocol number. extra are packets only some releases have.
 func Schema(t *testing.T, releases map[int32]string, extra ...p.Packet) {
 	t.Helper()
+	Older(t, releases, nil, extra...)
+}
+
+// Older is Schema for releases that have nothing for the packets of the types
+// of lacks: those must encode to nothing.
+func Older(t *testing.T, releases map[int32]string, lacks []p.Packet, extra ...p.Packet) {
+	t.Helper()
+	missing := map[reflect.Type]bool{}
+	for _, pk := range lacks {
+		missing[reflect.TypeOf(pk)] = true
+	}
 	text := p.T("oi").WithHover(p.T("x"))
 	name := p.C("red", "nome")
 	sword := stack("diamond_sword")
@@ -418,7 +467,7 @@ func Schema(t *testing.T, releases map[int32]string, extra ...p.Packet) {
 		c, _ := p.NewCodec(version)
 		for _, pk := range packets {
 			out, err := c.Encode(p.StatePlay, pk)
-			if err != nil || len(out) == 0 {
+			if err != nil || (len(out) == 0) != missing[reflect.TypeOf(pk)] {
 				t.Fatalf("%d: %T: %d packets, %v", version, pk, len(out), err)
 			}
 			for _, raw := range out {

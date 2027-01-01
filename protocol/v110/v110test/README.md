@@ -47,5 +47,7 @@ Schema dos pacotes serverbound de jogo de uma release.
 
 ### Funções
 
+- `func Older(t *testing.T, releases map[int32]string, lacks []p.Packet, extra ...p.Packet)`  
+  `Schema` para versões sem os pacotes de `lacks`, que não podem gerar nada.
 - `func Schema(t *testing.T, releases map[int32]string, extra ...p.Packet)`  
   Exige que um pacote de cada tipo seja lido pelo schema de cada release.

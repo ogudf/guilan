@@ -5,12 +5,12 @@ import (
 	"strings"
 )
 
-// Report renders guides/COBERTURA.md.
+// Report renders the coverage of the catalog as Markdown.
 func Report() string {
 	var b strings.Builder
 	b.WriteString(`# Cobertura do catálogo de itens
 
-Gerado por ` + "`go test ./items -run Report -update`" + `; não edite à mão. O que não está aqui é recusado por ` + "`Sanitize`" + `.
+Gerado por ` + "`items.Report`" + `; não edite à mão. O que não está aqui é recusado por ` + "`Sanitize`" + `.
 
 **Atenção:** a marca diz o que ` + "`guilan/items`" + ` modela (tabelas e funções). Não diz que um jogo já usa: a ligação é feita por cada jogo, e os testes cobrem só parte das funções. Nada foi conferido com um cliente Minecraft real; os números vêm de conhecimento do vanilla, não de extração do jogo.
 

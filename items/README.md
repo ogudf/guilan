@@ -4,7 +4,7 @@ O comportamento vanilla dos itens, como tabelas e funções puras: dano e armadu
 
 O pacote não guarda estado de jogo. Quem chama aplica o resultado e decide os limites, por exemplo onde uma explosão pode destruir ou até onde a água escorre.
 
-O catálogo é fechado: `Sanitize` recusa o que vem do cliente e não está nele. A lista do que está coberto, completa ou parcialmente, fica em [COBERTURA.md](../guides/COBERTURA.md), gerada por `go test ./items -run Report -update`.
+O catálogo é fechado: `Sanitize` recusa o que vem do cliente e não está nele. A lista do que está coberto, completa ou parcialmente, sai de `Report`.
 
 ## Exemplo
 
@@ -636,7 +636,7 @@ Dano e velocidade de ataque.
 - `func Replaceable(state uint16) bool`  
   Bloco que colocação ou fluido podem sobrescrever.
 - `func Report() string`  
-  Gera o texto de `guides/COBERTURA.md`.
+  Cobertura do catálogo, item a item, em Markdown.
 - `func ResetsFall(state uint16) bool`  
   Bloco que cancela a queda.
 - `func Sanitize(in protocol.ItemStack) (protocol.ItemStack, bool)`  
@@ -710,10 +710,10 @@ const (
 Outros efeitos de projéteis.
 
 ```go
-const Oldest int32 = 107
+const Oldest int32 = 4
 ```
 
-Protocolo mais antigo suportado (1.9).
+Protocolo mais antigo suportado (1.7.2).
 
 ```go
 const PotionKey = "Potion"

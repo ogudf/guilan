@@ -357,7 +357,11 @@ func TestEffectsExist(t *testing.T) {
 				}
 				continue
 			}
-			r.VarInt()
+			if n < 47 {
+				r.I32()
+			} else {
+				r.VarInt()
+			}
 			var wire int32
 			if n >= 758 {
 				wire = r.VarInt()
@@ -433,6 +437,12 @@ func TestEnchantmentsExist(t *testing.T) {
 	})
 }
 
+// oldParticles are the particle names of 1.7.
+var oldParticles = strings.Fields("explode largeexplode hugeexplosion fireworksSpark bubble splash wake suspended " +
+	"depthsuspend crit magicCrit smoke largesmoke spell instantSpell mobSpell mobSpellAmbient witchMagic dripWater " +
+	"dripLava angryVillager happyVillager townaura note portal enchantmenttable flame lava footstep cloud reddust " +
+	"snowballpoof snowshovel slime heart")
+
 func TestParticlesExist(t *testing.T) {
 	bad := newReport(t)
 	each(t, func(rel *release, n int32) {
@@ -440,6 +450,14 @@ func TestParticlesExist(t *testing.T) {
 			r := body(t, n, &p.Particles{Name: name, Count: 1, Item: p.Stack(mcdata.ItemID("stone"), 1),
 				Block: mcdata.State("stone")})
 			if r == nil {
+				continue
+			}
+			if n < 47 { // by name, some with the item or block in it
+				got := r.String(64)
+				kind, _, _ := strings.Cut(got, "_")
+				if !slices.Contains(oldParticles, got) && !slices.Contains([]string{"iconcrack", "blockcrack", "blockdust"}, kind) {
+					bad.add(n, "particle %s: %q does not exist", name, got)
+				}
 				continue
 			}
 			var wire int32

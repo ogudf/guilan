@@ -28,5 +28,7 @@ Assinaturas geradas a partir do código; tudo o que o pacote exporta está aqui.
 
 ### Funções
 
+- `func With(r *table.Release, version int32) *v110.Dialect`  
+  Dialeto com os formatos de um protocolo e as tabelas de `r`, para os snapshots baseados nele; os estados, blocos e itens de `r` já devem estar estendidos.
 - `func New() *v110.Dialect`  
   Devolve o dialeto da 26.4.1.

@@ -33,8 +33,9 @@ var names = map[int32]string{release119: "1.19", release1192: "1.19.2", release1
 // New returns the dialect of 1.19.4.
 func New() *v110.Dialect { return build(release1194) }
 
-func build(version int32) *v110.Dialect {
-	t := load()[version]
+func build(version int32) *v110.Dialect { return assemble(load()[version], version) }
+
+func assemble(t *tables, version int32) *v110.Dialect {
 	d := v757.New()
 	content := t.content()
 	v404.Use(d, func(int32) *v404.Content { return content })

@@ -7,9 +7,9 @@ import (
 	"github.com/ogudf/guilan/protocol"
 )
 
-// Oldest is the oldest supported protocol (1.9): requirements up to it
+// Oldest is the oldest supported protocol (1.7.2): requirements up to it
 // exclude nobody.
-const Oldest int32 = 107
+const Oldest int32 = 4
 
 // since13.txt lists the items without a form of their own before 1.13. Built by
 // tools/gen112.
@@ -25,11 +25,12 @@ var since13 = func() map[string]bool {
 	return m
 }()
 
-// ancient is reported for content of 1.8 or earlier.
-const ancient int32 = 47
+// ancient is reported for content of 1.7 or earlier.
+const ancient int32 = 4
 
 // Protocols of the releases that introduced content.
 const (
+	v1_8    int32 = 47
 	v1_9    int32 = 107
 	v1_10   int32 = 210
 	v1_11   int32 = 315
@@ -47,8 +48,13 @@ const (
 	v26_4   int32 = 778
 )
 
-// added lists the items newer than 1.8 that no name pattern covers.
+// added lists the items newer than 1.7 that no name pattern covers.
 var added = map[string]int32{
+	"slime_block": v1_8, "barrier": v1_8, "iron_trapdoor": v1_8, "prismarine": v1_8, "prismarine_bricks": v1_8,
+	"dark_prismarine": v1_8, "sea_lantern": v1_8, "prismarine_shard": v1_8, "prismarine_crystals": v1_8,
+	"armor_stand": v1_8, "mutton": v1_8, "cooked_mutton": v1_8, "rabbit": v1_8, "cooked_rabbit": v1_8,
+	"rabbit_foot": v1_8, "rabbit_hide": v1_8, "rabbit_stew": v1_8, "granite": v1_8, "polished_granite": v1_8,
+	"diorite": v1_8, "polished_diorite": v1_8, "andesite": v1_8, "polished_andesite": v1_8, "wet_sponge": v1_8,
 	"shield": v1_9, "elytra": v1_9, "end_crystal": v1_9, "spectral_arrow": v1_9, "tipped_arrow": v1_9,
 	"lingering_potion": v1_9, "splash_potion": v1_9, "chorus_fruit": v1_9, "beetroot": v1_9, "beetroot_soup": v1_9,
 	"end_stone_bricks": v1_9,
@@ -86,8 +92,21 @@ func nameMin(n string) int32 {
 		return v1_12
 	case since13[n]:
 		return v1_13
+	case strings.HasSuffix(n, "_banner") || strings.Contains(n, "red_sandstone") || newerWood(n):
+		return v1_8
 	}
 	return ancient
+}
+
+// newerWood reports the doors, fences and gates of the woods that 1.7 only has
+// in oak.
+func newerWood(n string) bool {
+	for _, wood := range []string{"spruce", "birch", "jungle", "acacia", "dark_oak"} {
+		if kind, ok := strings.CutPrefix(n, wood+"_"); ok {
+			return kind == "door" || kind == "fence" || kind == "fence_gate"
+		}
+	}
+	return false
 }
 
 // EffectMin is the protocol that introduced an effect.
@@ -112,6 +131,8 @@ func EffectMin(name string) int32 {
 // EnchantMin is the protocol that introduced an enchantment.
 func EnchantMin(name string) int32 {
 	switch strings.TrimPrefix(name, "minecraft:") {
+	case "depth_strider":
+		return v1_8
 	case "frost_walker", "mending":
 		return v1_9
 	case "binding_curse", "vanishing_curse", "sweeping":

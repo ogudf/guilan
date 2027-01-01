@@ -266,7 +266,7 @@ func (l *Listener) status(c net.Conn, br *bufio.Reader, ip netip.Addr, version i
 
 func (l *Listener) statusJSON(version int32) string {
 	opt, info := l.cfg.Options(), l.cfg.Backend.Status()
-	name := "1.9"
+	name := "1.7.2"
 	if codec, ok := protocol.NewCodec(version); ok {
 		name = codec.VersionName()
 	} else if v := protocol.Versions(); len(v) > 0 {
@@ -306,6 +306,9 @@ func (l *Listener) claim(ip netip.Addr, onePerIP bool) (release func(), ok bool)
 	}), true
 }
 
+// compressionProtocol is 1.8, which added packet compression.
+const compressionProtocol = 47
+
 // origin is what the handshake said of a login.
 type origin struct {
 	host     string
@@ -327,9 +330,10 @@ func (l *Listener) login(c net.Conn, br *bufio.Reader, ip netip.Addr, version in
 
 	codec, ok := protocol.NewCodec(version)
 	if !ok {
-		no("Versão não suportada. Use o Minecraft 1.9 ou mais novo.")
+		no("Versão não suportada. Use o Minecraft 1.7.2 ou mais novo.")
 		return
 	}
+	version = codec.Protocol() // of an April Fools snapshot, the release it counts as
 	read := func() protocol.Packet {
 		data, err := ReadFrame(br, -1, maxLoginSize)
 		if err != nil {
@@ -517,7 +521,7 @@ func (l *Listener) login(c net.Conn, br *bufio.Reader, ip netip.Addr, version in
 		}
 	}
 	threshold := opt.CompressionThreshold
-	if threshold >= 0 {
+	if threshold >= 0 && version >= compressionProtocol {
 		if !send(&protocol.SetCompression{Threshold: int32(threshold)}, -1) {
 			return
 		}

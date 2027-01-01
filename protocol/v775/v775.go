@@ -55,8 +55,12 @@ var load = sync.OnceValue(func() map[int32]*table.Release {
 // New returns the dialect of 26.4.1.
 func New() *v110.Dialect { return build(release2641) }
 
-func build(version int32) *v110.Dialect {
-	r := load()[version]
+func build(version int32) *v110.Dialect { return With(load()[version], version) }
+
+// With is the dialect of the formats of a protocol with the numbers of r, for
+// the April Fools snapshots built on it. The states, blocks and items of r
+// must be extended (mcdata.ExtendStates and the like).
+func With(r *table.Release, version int32) *v110.Dialect {
 	d := v767.With(r, version)
 	g := &release{version: version, r: r, text: v767.TextNBT}
 	g.login(d)
